@@ -1,0 +1,135 @@
+{
+  "$comment": "SINGLE SOURCE OF TRUTH for every network parameter rendered on the portal. Never hard-code chain IDs or RPC URLs in MDX — use {{network.field}} tokens inside code blocks / inline code, or the <NetworkCards/> family of components. null = not yet published (rendered as a visible 'Pending' placeholder). Verified values were checked against the live RPCs on 2026-11-27.",
+  "defaultTestnet": "coral",
+  "networks": [
+    {
+      "id": "mainnet",
+      "name": "MST Mainnet",
+      "shortName": "Mainnet",
+      "purpose": "Production network. Real MSTC, real value.",
+      "status": "live",
+      "statusLabel": "Live",
+      "kind": "mainnet",
+      "chainId": 4646,
+      "token": {
+        "name": "MST Native Coin",
+        "symbol": "MSTC",
+        "decimals": 18
+      },
+      "rpc": {
+        "http": [
+          {
+            "url": "https://mariorpc.mstblockchain.com",
+            "label": "Primary",
+            "provider": "MST (official)",
+            "official": true,
+            "rateLimit": null
+          }
+        ],
+        "ws": []
+      },
+      "explorer": {
+        "name": "MSTScan",
+        "url": "https://mstscan.com",
+        "apiUrl": "https://mstscan.com/api",
+        "engine": "Blockscout"
+      },
+      "faucet": null,
+      "evmVersion": "osaka",
+      "solidity": {
+        "evmVersion": "osaka",
+        "minVersion": "0.8.29",
+        "notes": "solc 0.8.29 added the osaka target; 0.8.31+ uses it by default."
+      },
+      "blockTimeSeconds": 3,
+      "finality": "Fast finality: the `finalized` block tag trails `latest` by ~1 block (~3–6 s).",
+      "blockGasLimit": 30000000,
+      "txGasCap": 16777216,
+      "clientVersion": "Geth/v1.7.8 (MST)",
+      "lastVerified": "2026-11-27"
+    },
+    {
+      "id": "coral",
+      "name": "Coral Testnet",
+      "shortName": "Coral",
+      "purpose": "Current testnet — first ocean-species upgrade. Mirrors Mainnet execution rules.",
+      "status": "pending",
+      "statusLabel": "Recommended Testnet",
+      "kind": "testnet",
+      "chainId": null,
+      "token": {
+        "name": null,
+        "symbol": "tMSTC",
+        "decimals": 18
+      },
+      "rpc": {
+        "http": [],
+        "ws": []
+      },
+      "explorer": null,
+      "faucet": null,
+      "evmVersion": "osaka",
+      "solidity": {
+        "evmVersion": "osaka",
+        "minVersion": "0.8.29",
+        "notes": null
+      },
+      "blockTimeSeconds": 3,
+      "finality": null,
+      "blockGasLimit": null,
+      "txGasCap": 16777216,
+      "clientVersion": null,
+      "lastVerified": null
+    },
+    {
+      "id": "legacy",
+      "name": "Legacy Testnet",
+      "shortName": "Legacy",
+      "purpose": "Previous MST testnet. Pre-Osaka (Cancun-level) execution rules — migrate to Coral.",
+      "status": "live",
+      "statusLabel": "Legacy",
+      "kind": "testnet",
+      "chainId": 91562037,
+      "token": {
+        "name": "MST Native Coin",
+        "symbol": "tMSTC",
+        "decimals": 18
+      },
+      "rpc": {
+        "http": [
+          {
+            "url": "https://testnetrpc.mstblockchain.com",
+            "label": "Primary",
+            "provider": "MST (official)",
+            "official": true,
+            "rateLimit": null
+          }
+        ],
+        "ws": []
+      },
+      "explorer": {
+        "name": "MSTScan Testnet",
+        "url": "https://testnet.mstscan.com",
+        "apiUrl": "https://testnet.mstscan.com/api",
+        "engine": "Blockscout"
+      },
+      "faucet": {
+        "url": "https://faucet.mstblockchain.com",
+        "dripAmount": null,
+        "rateLimit": null
+      },
+      "evmVersion": "cancun",
+      "solidity": {
+        "evmVersion": "cancun",
+        "minVersion": "0.8.24",
+        "notes": "CLZ, P-256 precompile and Prague BLS precompiles are NOT available here."
+      },
+      "blockTimeSeconds": 3,
+      "finality": "No fast finality: the `finalized` tag is not served. Wait for confirmations.",
+      "blockGasLimit": 55000000,
+      "txGasCap": null,
+      "clientVersion": "Geth/v1.7.3 (MST)",
+      "lastVerified": "2026-11-27"
+    }
+  ]
+}

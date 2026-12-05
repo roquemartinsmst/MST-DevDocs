@@ -1,0 +1,140 @@
+---
+title: "Quickstart: Foundry"
+description: Scaffold with forge, deploy with forge create, interact with cast and verify on MSTScan in under 15 minutes.
+type: tutorial
+icon: Terminal
+networks: [coral, mainnet]
+lastReviewed: "2026-11-27"
+---
+
+<PendingNetworkNotice />
+
+**You'll build:** the Foundry `Counter` template, deployed to the testnet and verified.
+**You need:** [Foundry](https://getfoundry.sh) (`foundryup`), [test tokens](/docs/start-here/faucet), and about 10 minutes.
+
+<Steps>
+<Step>
+
+### Scaffold
+
+```bash
+forge init mst-counter && cd mst-counter
+forge build
+forge test
+```
+
+</Step>
+<Step>
+
+### Point Foundry at MST
+
+```toml title="foundry.toml"
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.31"
+evm_version = "{{testnet.evmVersion}}"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+coral = "{{coral.rpc}}"
+mst_mainnet = "{{mainnet.rpc}}"
+```
+
+Confirm you are talking to the right chain:
+
+```bash
+cast chain-id --rpc-url coral
+# expected: {{coral.chainId}}
+```
+
+</Step>
+<Step>
+
+### Store your deployer key safely
+
+Import a **testnet-only** key into Foundry's encrypted keystore instead of pasting it into commands:
+
+```bash
+cast wallet import mst-dev --interactive
+```
+
+</Step>
+<Step>
+
+### Deploy
+
+```bash
+forge create src/Counter.sol:Counter \
+  --rpc-url coral \
+  --account mst-dev \
+  --broadcast
+```
+
+Note the `Deployed to:` address.
+
+</Step>
+<Step>
+
+### Interact with cast
+
+```bash
+cast send <DEPLOYED_ADDRESS> "increment()" --rpc-url coral --account mst-dev
+cast call <DEPLOYED_ADDRESS> "number()(uint256)" --rpc-url coral
+```
+
+</Step>
+<Step>
+
+### Verify on MSTScan
+
+MSTScan runs Blockscout, so use Foundry's Blockscout verifier:
+
+```bash
+forge verify-contract <DEPLOYED_ADDRESS> src/Counter.sol:Counter \
+  --chain-id {{coral.chainId}} \
+  --verifier blockscout \
+  --verifier-url {{coral.explorerApi}}/ \
+  --watch
+```
+
+</Step>
+</Steps>
+
+## Scripted deployments
+
+For anything beyond one contract, use a Solidity script. It's reproducible and can be reviewed in a PR:
+
+```solidity title="script/Deploy.s.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+import {Script} from "forge-std/Script.sol";
+import {Counter} from "../src/Counter.sol";
+
+contract Deploy is Script {
+    function run() external {
+        vm.startBroadcast();
+        new Counter();
+        vm.stopBroadcast();
+    }
+}
+```
+
+```bash
+forge script script/Deploy.s.sol --rpc-url coral --account mst-dev --broadcast \
+  --verify --verifier blockscout --verifier-url {{coral.explorerApi}}/
+```
+
+<Callout type="warn" title="Osaka gas cap">
+Each transaction on Mainnet and Coral is capped at **16,777,216 gas**. Large deployments that exceed it fail before execution. Split oversized contracts into libraries or deploy in stages.
+</Callout>
+
+## What's next
+
+<Cards>
+  <Card title="Fork testing" href="/docs/build/testing-and-forking" description="Run tests against live Mainnet state with anvil --fork-url." />
+  <Card title="Deploy to Mainnet" href="/docs/production/deploy-to-mainnet" description="Production deployment with scripts and multisig ownership." />
+</Cards>

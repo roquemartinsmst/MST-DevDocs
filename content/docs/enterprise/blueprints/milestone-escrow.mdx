@@ -1,0 +1,41 @@
+---
+title: "Blueprint: Milestone escrow and B2B disbursements"
+description: Reference architecture for milestone-locked B2B escrow, procurement payments and transparent grant or NGO disbursements on MST.
+type: explanation
+icon: Handshake
+networks: [mainnet]
+lastReviewed: "2026-12-05"
+---
+
+**Goal:** lock project funds in an auditable on-chain escrow and release tranches only when agreed milestones are verified—giving sponsors, auditors and recipients a single source of truth.
+
+## Architecture
+
+```text
+ Sponsor / Donor ── deposit(projectId, amount) ──▶ MilestoneEscrow (ERC-20 / MSTC)
+                                                      ▲
+ Approver multisig / Inspector ── approveMilestone() ─┤  releases tranche (pull payment)
+                                                      ▼
+                                                Recipient / Vendor ──▶ Public impact dashboard
+```
+
+## Components
+
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `MilestoneEscrow` | On | Holds escrowed funds per project, enforces sequential or independent milestone caps, supports pull claims |
+| Approver / Auditor | Off + On | Reviews off-chain deliverables (invoices, site photos, reports) and records approval + document hash on-chain |
+| Dispute / Timeout guardian | On | Allows refund or arbitration via multisig if a milestone passes its deadline |
+| Public dashboard | Off | Reads `Deposited`, `MilestoneApproved`, `Released` and `Refunded` events for transparent reporting |
+
+## Design decisions
+
+- **Pull payments (`withdraw`)**: credit approved milestone balances internally and let recipients call `withdraw()`. Avoid pushing funds inside approval loops, which can revert or exceed the **16,777,216 gas cap** when paying many vendors.
+- **Hash deliverables, not files**: store `keccak256(invoiceOrReport)` alongside milestone approvals on-chain, and keep sensitive commercial contracts or recipient PII in encrypted off-chain storage.
+- **Multisig and timelocks**: require M-of-N sign-off for milestone approvals, refunds, and emergency pauses (`Pausable` + `ReentrancyGuard`).
+- **Finality before shipping**: suppliers and grant administrators should wait for the **finalized** block (~1 block behind head on Mainnet) before treating a deposit or release as settled.
+- **Predictable accounting**: at 1 gwei gas price, releasing dozens of small vendor or grant tranches stays negligible in cost. Model your transaction volume in the [cost estimator](/docs/enterprise/cost-estimator).
+
+## Build it fast
+
+Scaffold a project with `npx create-mst-app my-escrow --template token` (or `--template blank`) to get Hardhat, Next.js, OpenZeppelin `AccessControl`, `Pausable`, `ReentrancyGuard` and MST network configs wired up, then add your milestone state machine. See [create-mst-app](/docs/build/create-mst-app) and [Pre-Mainnet checklist](/docs/production/mainnet-checklist).

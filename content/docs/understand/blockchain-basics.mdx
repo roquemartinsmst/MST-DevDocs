@@ -1,0 +1,58 @@
+---
+title: Blockchain basics (Web2 to Web3)
+description: A primer for developers new to blockchains, covering what changes moving from Web2 to Web3, the trade-offs, and where MST fits.
+type: explanation
+icon: GraduationCap
+lastReviewed: "2026-11-27"
+---
+
+If you build web apps today, most of what you know still applies. What changes is **where state lives and who can change it**.
+
+## Web2 vs Web3
+
+| | Web2 | Web3 |
+| --- | --- | --- |
+| Control | The platform operator | Users and communities, by protocol rules |
+| Data storage | Company databases | Replicated public ledger |
+| Payments | Banks and gateways | Native coins, tokens, smart contracts |
+| Security | Operator-managed | Cryptography and consensus. Tamper-evident. |
+| Identity | Email + password | Wallet key pairs |
+
+Think of these as a spectrum, not absolutes. Real systems mix both.
+
+## Centralized vs decentralized trade-offs
+
+| | Centralized | Decentralized |
+| --- | --- | --- |
+| Raw speed | Fastest | Bounded by consensus (MST: 3 s blocks) |
+| Single point of failure | Yes | No |
+| Censorship / gatekeeping | Possible | Hard |
+| Coordinating upgrades | Easy | Requires network-wide adoption |
+| Dispute resolution | Operator decides | Code and governance decide |
+
+## Why build on a blockchain?
+
+- **Ownership**: users hold their assets and identities directly.
+- **Transparency**: anyone can audit state and code.
+- **Composability**: contracts call other contracts permissionlessly.
+- **Global settlement**: value moves without intermediaries.
+
+## Known limits, and how MST addresses them
+
+| Limit | MST's approach |
+| --- | --- |
+| Slow confirmation | 3.0 s blocks with fast finality about 1 block behind head |
+| High fees | 1 gwei gas price. A transfer costs 0.000021 MSTC. |
+| Developer friction | Full EVM compatibility: Solidity, Hardhat, Foundry, ethers, viem, MetaMask |
+| Scalability | Bounded validator set and 30M-gas blocks |
+
+## Hybrid apps
+
+Most production apps are **hybrid**. They keep high-volume or private data off-chain (database, IPFS) and put ownership, settlement and proofs on-chain. A common pattern is anchoring a document hash on MST to prove it existed at a point in time. See the [Digital certificates blueprint](/docs/enterprise/blueprints/digital-certificates).
+
+## Next
+
+<Cards>
+  <Card title="Architecture" href="/docs/understand/architecture" description="How MST works end to end." />
+  <Card title="Deploy your first contract" href="/docs/start-here/quickstart-remix" description="No install required." />
+</Cards>

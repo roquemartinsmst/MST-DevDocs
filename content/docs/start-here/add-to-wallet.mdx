@@ -1,0 +1,135 @@
+---
+title: Add MST to your wallet
+description: One-click network setup for MetaMask and BridgeKey using EIP-6963 discovery. It only adds or switches networks and never requests keys or signatures.
+type: how-to
+icon: Wallet
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+## One click
+
+<div className="not-prose my-6 grid gap-3 sm:grid-cols-3">
+  <div className="rounded-xl border border-fd-border bg-fd-card p-4">
+    <p className="eyebrow">Production</p>
+    <p className="mt-1 mb-3 font-display font-semibold">MST Mainnet</p>
+    <AddToWalletButton network="mainnet" />
+  </div>
+  <div className="rounded-xl border border-fd-border bg-fd-card p-4">
+    <p className="eyebrow">Recommended testnet</p>
+    <p className="mt-1 mb-3 font-display font-semibold">Coral Testnet</p>
+    <AddToWalletButton network="coral" />
+  </div>
+  <div className="rounded-xl border border-fd-border bg-fd-card p-4">
+    <p className="eyebrow">Legacy</p>
+    <p className="mt-1 mb-3 font-display font-semibold">Legacy Testnet</p>
+    <AddToWalletButton network="legacy" variant="outline" />
+  </div>
+</div>
+
+## What the button does
+
+<Steps>
+<Step>
+
+### Discover your wallet
+
+The page listens for [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963) announcements, so MetaMask and BridgeKey are detected even when both are installed. If you have more than one wallet, you choose which one to use. On phones without an injected wallet, you get a MetaMask deep link or the BridgeKey app link instead.
+
+</Step>
+<Step>
+
+### Switch, or add if needed
+
+It calls `wallet_switchEthereumChain` ([EIP-3326](https://eips.ethereum.org/EIPS/eip-3326)). If the wallet doesn't know the chain yet (error `4902`), it calls `wallet_addEthereumChain` ([EIP-3085](https://eips.ethereum.org/EIPS/eip-3085)) with the exact chain ID, RPC URLs, currency and explorer from the network registry.
+
+</Step>
+<Step>
+
+### Verify
+
+It reads `eth_chainId` back from the wallet and shows exactly one of these results:
+
+| State | Meaning |
+| --- | --- |
+| **Network added** | The network was new and is now active. |
+| **Already added, switched** | The wallet already knew the network and switched to it. |
+| **Request dismissed** | You declined in the wallet. Nothing changed, and this isn't an error. |
+| **Install a wallet** | No wallet was detected. The button links to official downloads. |
+| **Chain ID mismatch** | The wallet reports a different chain after the request. Check for a conflicting custom network with the same name. |
+
+</Step>
+</Steps>
+
+<Callout type="info" title="Non-custodial by design">
+These buttons send only `eth_chainId`, `wallet_switchEthereumChain` and `wallet_addEthereumChain`. They never call `eth_requestAccounts`, never ask for a signature, and never see your keys or seed phrase. Nothing on this portal will ever ask for them.
+</Callout>
+
+## Add it manually
+
+Some wallets don't support programmatic network addition. In that case, add a custom network with these values:
+
+<Tabs items={['Mainnet', 'Coral Testnet', 'Legacy Testnet']} groupId="network" persist>
+<Tab value="Mainnet">
+
+| Field | Value |
+| --- | --- |
+| Network name | `{{mainnet.name}}` |
+| RPC URL | `{{mainnet.rpc}}` |
+| Chain ID | `{{mainnet.chainId}}` |
+| Currency symbol | `{{mainnet.symbol}}` |
+| Block explorer | `{{mainnet.explorer}}` |
+
+</Tab>
+<Tab value="Coral Testnet">
+
+| Field | Value |
+| --- | --- |
+| Network name | `{{coral.name}}` |
+| RPC URL | `{{coral.rpc}}` |
+| Chain ID | `{{coral.chainId}}` |
+| Currency symbol | `{{coral.symbol}}` |
+| Block explorer | `{{coral.explorer}}` |
+
+</Tab>
+<Tab value="Legacy Testnet">
+
+| Field | Value |
+| --- | --- |
+| Network name | `{{legacy.name}}` |
+| RPC URL | `{{legacy.rpc}}` |
+| Chain ID | `{{legacy.chainId}}` |
+| Currency symbol | `{{legacy.symbol}}` |
+| Block explorer | `{{legacy.explorer}}` |
+
+</Tab>
+</Tabs>
+
+## Add it from your dApp
+
+Use the same calls in your own frontend. See [Frontend integration](/docs/build/frontend) for wagmi/viem. With a raw EIP-1193 provider:
+
+```ts title="add-mst.ts"
+const params = {
+  chainId: '{{mainnet.chainIdHex}}',
+  chainName: '{{mainnet.name}}',
+  nativeCurrency: { name: '{{mainnet.tokenName}}', symbol: '{{mainnet.symbol}}', decimals: 18 },
+  rpcUrls: ['{{mainnet.rpc}}'],
+  blockExplorerUrls: ['{{mainnet.explorer}}'],
+};
+
+try {
+  await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: params.chainId }] });
+} catch (err: any) {
+  if (err.code === 4902) {
+    await provider.request({ method: 'wallet_addEthereumChain', params: [params] });
+  } else if (err.code !== 4001) {
+    throw err; // 4001 = user rejected
+  }
+}
+```
+
+## Wallet downloads
+
+- **MetaMask**: [metamask.io/download](https://metamask.io/download/)
+- **BridgeKey**: [Chrome extension](https://chromewebstore.google.com/detail/bridgekey/bfjojdcfenehemjgjlepdjomkpginlkg) · [Android](https://play.google.com/store/apps/details?id=com.bridgekey). BridgeKey is a non-custodial wallet with built-in MST support ([bridgekey.io](https://bridgekey.io/)).

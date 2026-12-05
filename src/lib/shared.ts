@@ -1,14 +1,37 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'My App';
+export const appName = 'MST Developer Docs';
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 
-// fill this with your actual GitHub info, for example:
+/**
+ * GitHub repository used for "Edit this page" links.
+ * Set `user`/`repo` once the docs repository is public; links are hidden while `user` is empty.
+ */
 export const gitConfig = {
-  user: 'fuma-nama',
-  repo: 'fumadocs',
+  user: '',
+  repo: 'mst-developer-docs',
   branch: 'main',
+};
+
+export const githubRepoUrl = gitConfig.user
+  ? `https://github.com/${gitConfig.user}/${gitConfig.repo}`
+  : undefined;
+
+export const external = {
+  website: 'https://mstblockchain.com',
+  ecosystem: 'https://build.mstblockchain.com',
+  validatorPortal: 'https://mstblockchain.com/portal/',
+  bridgekey: 'https://bridgekey.io/',
+  buddy: 'https://buddy.mstblockchain.com/',
+  telegram: 'https://t.me/s/mstblockchain',
+  vibeKitNpm: 'https://www.npmjs.com/package/@mstblockchain/mst-vibe-kit',
+  sdkNpm: 'https://www.npmjs.com/package/@mstblockchain/mst-sdk',
+  sdkPypi: 'https://pypi.org/project/mst-sdk-python/',
+  sdkPyGithub: 'https://github.com/Masterstroke-technosoft/mst-sdk-python',
+  vibeKitGithub: 'https://github.com/Masterstroke-technosoft/mst-vibe-kit',
+  mcp: 'https://mcp.mstblockchain.com/sse',
 };
 
 const getImageUrl = createGetUrl(docsImageRoute);

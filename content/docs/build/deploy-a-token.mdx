@@ -1,0 +1,67 @@
+---
+title: Deploy an MEP-20 token
+description: Generate an ERC-20 compatible MEP-20 token with the OpenZeppelin Wizard, deploy it from Remix, and verify it on MSTScan.
+type: tutorial
+icon: Coins
+networks: [coral, mainnet]
+lastReviewed: "2026-11-27"
+---
+
+<PendingNetworkNotice />
+
+**You'll build:** your own fungible token (MEP-20, the MST name for ERC-20) on the testnet.
+**You need:** MetaMask or BridgeKey with the testnet [added](/docs/start-here/add-to-wallet) and [funded](/docs/start-here/faucet).
+
+<Steps>
+<Step>
+
+### Generate the contract
+
+Open the [OpenZeppelin Wizard → ERC20](https://wizard.openzeppelin.com/#erc20):
+
+- **Name**: `MyToken`, **Symbol**: `MTK`
+- **Premint**: `1000000`
+- Optional features: *Mintable* (adds an owner-only `mint`), *Burnable*, *Pausable*, *Permit*
+
+Click **Open in Remix**.
+
+</Step>
+<Step>
+
+### Compile
+
+In Remix's **Solidity Compiler**, choose `0.8.31`, set **EVM version** to `{{testnet.evmVersion}}`, and click **Compile**.
+
+</Step>
+<Step>
+
+### Deploy
+
+1. **Deploy & Run Transactions → Environment → Injected Provider** (MetaMask or BridgeKey).
+2. Confirm your wallet shows the testnet (chain ID `{{testnet.chainId}}`).
+3. Select `MyToken`, enter constructor arguments (for example `initialOwner` = your address), and click **Deploy**.
+4. Approve in your wallet, then copy the address under **Deployed Contracts**.
+
+</Step>
+<Step>
+
+### Add the token to your wallet
+
+In MetaMask choose **Import tokens** and paste the contract address. Symbol and decimals fill in automatically. You'll see the 1,000,000 MTK premint.
+
+</Step>
+<Step>
+
+### Verify and share
+
+Verify the source so anyone can read it. See [Verify contracts → Remix](/docs/build/verify-contracts#remix-or-manual-verification). Then share `{{testnet.explorer}}/token/<ADDRESS>`.
+
+</Step>
+</Steps>
+
+## Before launching a real token
+
+- Decide the supply model (fixed, mintable, capped) and who holds the mint role. Use a **multisig**.
+- Remove or restrict `Pausable` and `Mintable` if holders need guarantees.
+- Run through the [Pre-Mainnet checklist](/docs/production/mainnet-checklist).
+- Want a production starter with tests? `npx create-mst-app --template token`. See [create-mst-app](/docs/build/create-mst-app).

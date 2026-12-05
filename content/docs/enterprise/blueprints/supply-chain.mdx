@@ -1,0 +1,44 @@
+---
+title: "Blueprint: Supply chain and provenance"
+description: Reference architecture for tracking custody, inspections and recalls of physical goods on MST, with public QR-code verification.
+type: explanation
+icon: Truck
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+**Goal:** give every product a tamper-evident history (registration, custody transfers, inspections, certification, delivery and recalls) that anyone can verify by scanning a QR code.
+
+## Architecture
+
+```text
+ Manufacturer ─ registerProduct(id, metaHash) ─┐
+ Logistics    ─ transferCustody(id, to)        ├─▶ SupplyChain contract ──events──▶ Indexer
+ Inspector    ─ addCheckpoint(id, kind, hash)  │        (participant-gated)            │
+ Owner        ─ recall(id)                     ┘                                       ▼
+                                                    Public /track/[productId] page ◀─ QR code on package
+```
+
+## Data model
+
+| On-chain | Off-chain |
+| --- | --- |
+| Product ID, current custodian, status, checkpoint hashes, timestamps | Photos, certificates, sensor logs, PDFs (IPFS or object storage) |
+
+Store **hashes** of documents on-chain and the files themselves off-chain. Anyone can recompute the hash to prove a document wasn't altered.
+
+## Build it fast
+
+```bash
+npx create-mst-app my-trace --template supplychain
+```
+
+The template includes product registration, participant-gated custody transfer, inspection, certification and delivery checkpoints, owner-only recall, and a public `/track/[productId]` page with QR codes.
+
+## Design decisions
+
+- **Roles**: separate `MANUFACTURER`, `LOGISTICS` and `INSPECTOR` roles with `AccessControl`. Revoke roles when partners leave.
+- **Gas-free participants**: sponsor partners' transactions with a relayer (ERC-2771) so warehouse staff never handle MSTC. See [Gas model](/docs/understand/gas#gasless-ux-meta-transactions).
+- **Batching**: register pallets or lots, not individual items, when volume is high. Keep batches under the per-transaction gas cap.
+- **Cost**: at 1 gwei, a checkpoint costs a fraction of a cent. Model your volume with the [estimator](/docs/enterprise/cost-estimator) using the *data anchoring* type.
+- **Recalls**: emit a `Recalled` event and show it prominently on the public tracking page.

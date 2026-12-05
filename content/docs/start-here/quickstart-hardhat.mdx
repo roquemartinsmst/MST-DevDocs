@@ -1,0 +1,186 @@
+---
+title: "Quickstart: Hardhat"
+description: Deploy and verify a Solidity contract on the MST testnet with Hardhat in under 15 minutes.
+type: tutorial
+icon: Hammer
+networks: [coral, mainnet]
+lastReviewed: "2026-11-27"
+---
+
+<PendingNetworkNotice />
+
+**You'll build:** a `Counter` contract deployed to the testnet and verified on MSTScan.
+**You need:** Node.js 20+, a wallet with [test tokens](/docs/start-here/faucet), and about 15 minutes.
+
+<Callout type="warn" title="Use a throwaway key">
+Create a fresh account for development and never put a Mainnet key in a `.env` file. The steps below keep the key out of source control.
+</Callout>
+
+<Steps>
+<Step>
+
+### Create the project
+
+```bash
+mkdir mst-counter && cd mst-counter
+npm init -y
+npm install --save-dev hardhat@hh2 @nomicfoundation/hardhat-toolbox@hh2 dotenv
+npx hardhat init
+```
+
+When prompted, choose **Create a JavaScript project** and accept the defaults.
+
+<Callout title="Hardhat 2 vs Hardhat 3">
+This guide pins **Hardhat 2** (`@hh2` dist-tag), the setup used by `create-mst-app` and earlier MST docs. Hardhat 3 also works with MST because it's a standard EVM chain, but its config format is different.
+</Callout>
+
+</Step>
+<Step>
+
+### Configure the MST networks
+
+Replace `hardhat.config.js`. The compiler targets the **Osaka** EVM, which Mainnet runs.
+
+```js title="hardhat.config.js"
+require('@nomicfoundation/hardhat-toolbox');
+require('dotenv').config();
+
+const accounts = process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [];
+
+module.exports = {
+  solidity: {
+    version: '0.8.31',
+    settings: {
+      evmVersion: '{{testnet.evmVersion}}',
+      optimizer: { enabled: true, runs: 200 },
+    },
+  },
+  networks: {
+    coral: {
+      url: '{{coral.rpc}}',
+      chainId: {{coral.chainId}},
+      accounts,
+    },
+    mstMainnet: {
+      url: '{{mainnet.rpc}}',
+      chainId: {{mainnet.chainId}},
+      accounts,
+    },
+  },
+  etherscan: {
+    // MSTScan is a Blockscout explorer, so no API key is needed
+    apiKey: { coral: 'empty', mstMainnet: 'empty' },
+    customChains: [
+      {
+        network: 'coral',
+        chainId: {{coral.chainId}},
+        urls: { apiURL: '{{coral.explorerApi}}', browserURL: '{{coral.explorer}}' },
+      },
+      {
+        network: 'mstMainnet',
+        chainId: {{mainnet.chainId}},
+        urls: { apiURL: '{{mainnet.explorerApi}}', browserURL: '{{mainnet.explorer}}' },
+      },
+    ],
+  },
+  sourcify: { enabled: false },
+};
+```
+
+Create `.env` and make sure Git ignores it:
+
+```bash title=".env"
+PRIVATE_KEY=0xYOUR_TESTNET_ONLY_KEY
+```
+
+```bash
+echo ".env" >> .gitignore
+```
+
+</Step>
+<Step>
+
+### Write the contract
+
+```solidity title="contracts/Counter.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+contract Counter {
+    uint256 public count;
+    event Incremented(address indexed by, uint256 newCount);
+
+    function increment() external {
+        count += 1;
+        emit Incremented(msg.sender, count);
+    }
+}
+```
+
+```bash
+npx hardhat compile
+```
+
+</Step>
+<Step>
+
+### Deploy
+
+```js title="scripts/deploy.js"
+const hre = require('hardhat');
+
+async function main() {
+  const { chainId } = await hre.ethers.provider.getNetwork();
+  console.log(`Deploying to chain ${chainId}…`);
+
+  const counter = await hre.ethers.deployContract('Counter');
+  await counter.waitForDeployment();
+  console.log('Counter deployed to:', await counter.getAddress());
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
+```
+
+```bash
+npx hardhat run scripts/deploy.js --network coral
+```
+
+</Step>
+<Step>
+
+### Verify on MSTScan
+
+```bash
+npx hardhat verify --network coral <DEPLOYED_ADDRESS>
+```
+
+Open `{{coral.explorer}}/address/<DEPLOYED_ADDRESS>`. The **Contract** tab shows your verified source.
+
+</Step>
+<Step>
+
+### Interact
+
+```bash
+npx hardhat console --network coral
+```
+
+```js
+const c = await ethers.getContractAt('Counter', '<DEPLOYED_ADDRESS>');
+await (await c.increment()).wait();
+await c.count(); // 1n
+```
+
+</Step>
+</Steps>
+
+## What's next
+
+<Cards>
+  <Card title="Testing and forking" href="/docs/build/testing-and-forking" description="Unit tests and Mainnet-fork tests with Hardhat." />
+  <Card title="Verify contracts" href="/docs/build/verify-contracts" description="Standard JSON input, Foundry and troubleshooting verification." />
+  <Card title="Go to Mainnet" href="/docs/production/mainnet-checklist" description="The pre-launch checklist." />
+</Cards>

@@ -1,23 +1,29 @@
 {
-  "name": "scaffold",
-  "version": "0.0.69",
+  "name": "mst-developer-docs",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "gen:rpc": "node scripts/generate-rpc-pages.mjs",
+    "predev": "npm run gen:rpc",
     "dev": "next dev",
+    "prebuild": "npm run gen:rpc",
+    "build": "next build",
     "start": "next start",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "cn": "^0.5.2",
     "fumadocs-core": "16.19.7",
     "fumadocs-mdx": "15.6.4",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
     "lucide-react": "^1.71.0",
+    "mipd": "^0.0.7",
     "next": "16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -25,11 +31,11 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "postcss": "^8.5.32",
-    "tailwindcss": "^4.3.5",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^9.39.4",
-    "eslint-config-next": "16.4.6"
+    "eslint-config-next": "16.4.6",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

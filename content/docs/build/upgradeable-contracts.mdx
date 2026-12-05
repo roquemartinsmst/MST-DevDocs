@@ -1,0 +1,92 @@
+---
+title: Upgradeable contracts and access control
+description: Use UUPS and Transparent proxies, role-based access control and multisig ownership safely on MST.
+type: how-to
+icon: Layers
+lastReviewed: "2026-11-27"
+---
+
+Contract code is immutable. **Proxies** let you fix bugs or ship features by pointing a stable address at new logic. They also add risk: whoever controls upgrades controls your users' funds.
+
+## Choose a pattern
+
+| Pattern | Upgrade logic lives in | Use when |
+| --- | --- | --- |
+| **UUPS** ([ERC-1822](https://eips.ethereum.org/EIPS/eip-1822)) | Implementation | Default choice. Cheaper calls, smaller proxy. |
+| **Transparent** | Proxy + `ProxyAdmin` | You want admin and user calls strictly separated |
+| **Immutable** | — | Tokens and anything holders must trust not to change |
+
+## UUPS with OpenZeppelin
+
+```bash
+npm install @openzeppelin/contracts-upgradeable @openzeppelin/hardhat-upgrades
+```
+
+```solidity title="contracts/VaultV1.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+
+contract VaultV1 is UUPSUpgradeable, AccessControlUpgradeable {
+    bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
+
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() { _disableInitializers(); }
+
+    function initialize(address admin) external initializer {
+        __AccessControl_init();
+        __UUPSUpgradeable_init();
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
+        _grantRole(UPGRADER_ROLE, admin);
+    }
+
+    function _authorizeUpgrade(address) internal override onlyRole(UPGRADER_ROLE) {}
+}
+```
+
+```js title="scripts/deploy-proxy.js"
+const { ethers, upgrades } = require('hardhat');
+
+const Vault = await ethers.getContractFactory('VaultV1');
+const proxy = await upgrades.deployProxy(Vault, [process.env.ADMIN], { kind: 'uups' });
+await proxy.waitForDeployment();
+console.log('Proxy:', await proxy.getAddress());
+```
+
+Upgrading later:
+
+```js
+const V2 = await ethers.getContractFactory('VaultV2');
+await upgrades.upgradeProxy(PROXY_ADDRESS, V2); // validates storage layout first
+```
+
+## Access control
+
+- Prefer **`AccessControl`** roles (`MINTER_ROLE`, `PAUSER_ROLE`, `UPGRADER_ROLE`) over a single `Ownable` owner.
+- Grant roles to **multisigs**, not EOAs.
+- Put a **timelock** (`TimelockController`) in front of upgrades so users can react before changes take effect.
+
+## Multisig ownership
+
+Before Mainnet, transfer every admin role and the proxy admin to a multisig wallet:
+
+```js
+await vault.grantRole(DEFAULT_ADMIN_ROLE, MULTISIG);
+await vault.grantRole(UPGRADER_ROLE, MULTISIG);
+await vault.renounceRole(UPGRADER_ROLE, deployer);
+await vault.renounceRole(DEFAULT_ADMIN_ROLE, deployer);
+```
+
+<Callout type="warn" title="Multisig availability on MST">
+No canonical multisig deployment (for example Safe) is listed for MST yet. Check [Canonical contracts](/docs/understand/precompiles#canonical-contracts). If none is listed, deploy and audit your own multisig, and verify it on MSTScan before transferring roles.
+</Callout>
+
+## Upgrade safety rules
+
+1. Never reorder, remove or change the type of existing storage variables. Only append new ones.
+2. Keep `_disableInitializers()` in implementation constructors.
+3. Run `upgrades.validateUpgrade` (Hardhat) or `@openzeppelin/upgrades-core` checks in CI.
+4. Rehearse every upgrade on a [Mainnet fork](/docs/build/testing-and-forking) first.
+5. Upgrades are transactions too. Keep them under the **16,777,216 gas** cap.

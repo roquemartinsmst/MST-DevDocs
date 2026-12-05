@@ -1,0 +1,85 @@
+---
+title: RPC reliability and rate-limit strategy
+description: Move from the shared public endpoint to production-grade RPC with fallbacks, caching and retries.
+type: how-to
+icon: Gauge
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+The public endpoint (`{{mainnet.rpc}}`) is perfect for development, wallets and light traffic. Production apps should treat any single endpoint as a dependency that can slow down or fail.
+
+## The production stack
+
+```text
+            ┌────────────── your app ──────────────┐
+            │  cache (reads)  →  fallback transport │
+            └───────┬──────────────┬───────────────┘
+                    ▼              ▼
+          dedicated provider   your own node   →  public RPC (last resort)
+```
+
+1. **Dedicated capacity**: your own MST node or a dedicated provider endpoint.
+2. **Fallback**: automatically fail over between endpoints.
+3. **Caching**: most reads, such as finalized blocks, receipts and code, never change.
+4. **Backoff**: retry transient errors with jitter, and don't retry user errors (reverts).
+
+## Fallback transport (viem)
+
+```ts title="lib/client.ts"
+import { createPublicClient, fallback, http } from 'viem';
+import { mstMainnet } from './chains';
+
+export const client = createPublicClient({
+  chain: mstMainnet,
+  transport: fallback(
+    [
+      http(process.env.MST_RPC_PRIMARY),   // your node / dedicated provider
+      http('{{mainnet.rpc}}'),             // official public endpoint
+    ],
+    { rank: true, retryCount: 3 },
+  ),
+  batch: { multicall: false }, // no canonical Multicall3 on MST yet
+});
+```
+
+With ethers v6 use `FallbackProvider`:
+
+```ts
+import { FallbackProvider, JsonRpcProvider } from 'ethers';
+
+const provider = new FallbackProvider([
+  { provider: new JsonRpcProvider(process.env.MST_RPC_PRIMARY, {{mainnet.chainId}}), priority: 1, weight: 2 },
+  { provider: new JsonRpcProvider('{{mainnet.rpc}}', {{mainnet.chainId}}), priority: 2, weight: 1 },
+]);
+```
+
+## What to cache
+
+| Data | Cache for |
+| --- | --- |
+| `eth_chainId`, contract bytecode | Forever (per deployment) |
+| Blocks and receipts at or below `finalized` | Forever |
+| `eth_call` at a finalized block number | Forever |
+| `latest` reads (balances, `eth_blockNumber`) | One block time (~3 s) |
+| `eth_gasPrice` | ~30 s (it's stable at 1 gwei) |
+
+Pin reads to a block number instead of `latest` when you want cacheable, consistent results across several calls.
+
+## Reduce request volume
+
+- **JSON-RPC batching**: send several requests in one HTTP call (`http(url, { batch: true })`).
+- **Bounded `eth_getLogs`**: page by block range. See [Indexing](/docs/build/indexing).
+- **`eth_getBlockReceipts`** instead of one receipt request per transaction.
+- **Poll at block time**. Polling faster than every 3 s just returns the same block.
+
+## Known limits of the public endpoint
+
+| Limit | Status |
+| --- | --- |
+| Published rate limit | Not published. Assume shared, best-effort capacity. |
+| WebSocket | No public WebSocket endpoint yet |
+| Debug and trace APIs | Not exposed |
+| CORS | Allowed (`*`), so browser dApps can call it directly |
+
+When MST publishes official rate limits or additional endpoints, they'll appear on [Network settings](/docs/start-here/networks).

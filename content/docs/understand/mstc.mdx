@@ -1,0 +1,66 @@
+---
+title: MSTC, the native coin
+description: What MSTC is used for, its denominations, supply history and the validator block-reward halving schedule.
+type: explanation
+icon: Coins
+lastReviewed: "2026-11-27"
+---
+
+**MSTC** is MST Blockchain's native coin. Like ETH on Ethereum, it isn't an ERC-20 contract. It lives in account balances and is read with `eth_getBalance`.
+
+## What MSTC does
+
+| Role | How |
+| --- | --- |
+| **Gas** | Every transaction pays `gasUsed × gasPrice` in MSTC |
+| **Security** | Validators stake MSTC. Misbehavior is slashed. |
+| **Rewards** | Validators earn block rewards plus fees |
+| **Governance** | Staked MSTC carries voting power in on-chain governance |
+| **Payments** | dApps, marketplaces and DeFi protocols use it as a settlement asset |
+
+On testnets the equivalent is **tMSTC**, which has no market value.
+
+## Denominations
+
+MSTC has **18 decimals**, the same as ETH, so ethers/viem helpers like `parseEther` and `formatEther` work unchanged.
+
+| Unit | Value in MSTC | Typical use |
+| --- | --- | --- |
+| wei | 10⁻¹⁸ | Raw on-chain amounts |
+| gwei | 10⁻⁹ | Gas prices (1 gwei on MST) |
+| MSTC | 1 | Balances and transfers |
+
+```ts
+import { parseEther, formatGwei } from 'viem';
+parseEther('1.5');          // 1500000000000000000n wei
+formatGwei(1_000_000_000n); // "1"
+```
+
+## Supply
+
+- **50,000,000,000 MSTC** were minted at launch.
+- On **31 December 2024**, a burn event reduced the circulating supply to **8,401,387,498 MSTC**.
+
+## Block rewards and halving
+
+Validators currently receive a fixed reward per block. The reward **halves every two years**, measured in blocks:
+
+```text
+blocks per day      = 86,400 s ÷ 3 s        = 28,800
+blocks per year     = 28,800 × 365          = 10,512,000
+halving interval    = 10,512,000 × 2        = 21,024,000 blocks
+halvings so far (n) = floor(blockHeight ÷ 21,024,000)
+reward              = 200 MSTC ÷ 2ⁿ
+```
+
+| Era | Reward per block |
+| --- | --- |
+| Initial | 200 MSTC |
+| After 1st halving | 100 MSTC |
+| After 2nd halving | 50 MSTC |
+| After 3rd halving | 25 MSTC |
+| After 4th halving | 12.5 MSTC |
+
+<Callout type="info">
+The schedule counts **blocks**, not calendar time. Downtime or a block-time change would shift the calendar dates of halvings. Mainnet's height passed 21,024,000 in 2026. Confirm the reward currently paid by checking a recent block's validator rewards on MSTScan.
+</Callout>

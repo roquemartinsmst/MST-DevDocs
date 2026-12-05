@@ -24,3 +24,9 @@ yarn-error.log*
 .env*.local
 .vercel
 next-env.d.ts
+.env
+examples/out
+examples/cache
+# Word documents and lock files
+*.docx
+~$*

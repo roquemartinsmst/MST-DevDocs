@@ -1,0 +1,55 @@
+---
+title: Accounts and keys
+description: Externally-owned accounts vs contract accounts, how addresses are derived from keys, and how wallets relate to accounts.
+type: explanation
+icon: KeyRound
+lastReviewed: "2026-11-27"
+---
+
+MST uses Ethereum's account model. Every address is an **account** with a balance and a nonce. There are two kinds.
+
+| | Externally-owned account (EOA) | Contract account |
+| --- | --- | --- |
+| Controlled by | A private key | Its deployed code |
+| Can start a transaction | Yes | No. It only reacts to calls. |
+| Creation cost | Free (generate a key pair) | Gas for deployment and storage |
+| Has code | No | Yes (immutable bytecode, unless proxied) |
+
+## Account state
+
+| Field | EOA | Contract |
+| --- | --- | --- |
+| `nonce` | Transactions sent | Contracts created |
+| `balance` | MSTC in wei | MSTC in wei |
+| `codeHash` | Hash of empty code | Hash of the bytecode |
+| `storageRoot` | Empty | Root of the contract's storage trie |
+
+You can inspect all of this, with Merkle proofs, using [`eth_getProof`](/docs/reference/json-rpc/eth-getproof).
+
+## From key to address
+
+```text
+private key   256-bit random number (64 hex chars) — keep secret
+   │ secp256k1 elliptic-curve multiplication
+public key    64 bytes
+   │ keccak256, take the last 20 bytes
+address       0x + 40 hex chars, e.g. 0x5e97870f263700f46aa00d967821199b9bc5a120
+```
+
+Display addresses with an [EIP-55](https://eips.ethereum.org/EIPS/eip-55) checksum. Mixed case catches typos.
+
+**Contract addresses** are deterministic. `CREATE` derives them from the deployer's address and nonce. `CREATE2` derives them from the deployer, a salt and the init-code hash, so you can know an address before deploying.
+
+<Callout type="error" title="Never paste a private key into a website">
+No legitimate tool, faucet, explorer or this portal will ever ask for your private key or seed phrase. Sign locally in your wallet or with an encrypted keystore (`cast wallet import`).
+</Callout>
+
+## Same address, every network
+
+A key controls the same address on Mainnet and every testnet. Balances, nonces and contracts are separate per network. **Use separate keys for development and production.** Testnet keys tend to end up in `.env` files, CI logs and shared machines.
+
+## Wallets
+
+A wallet is software or hardware that **stores keys and signs**. It doesn't hold coins; balances live on-chain. MST works with any EVM wallet. [BridgeKey](https://bridgekey.io/) and MetaMask are first-class options in these docs.
+
+Validators use a separate **consensus key** for signing blocks. It's different from any account key. See [Validator operations](/docs/production/validators).

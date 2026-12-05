@@ -1,0 +1,49 @@
+---
+title: JSON-RPC API
+description: Every JSON-RPC method served by the public MST endpoints, with MST-specific behavior and a live Try It panel on each page.
+type: reference
+icon: Braces
+networks: [mainnet, legacy]
+lastReviewed: "2026-11-27"
+---
+
+MST nodes speak the standard [Ethereum JSON-RPC](https://ethereum.org/en/developers/docs/apis/json-rpc/) over HTTP `POST`. Any Ethereum library works: ethers, viem, web3.py, go-ethereum `rpc`, and others.
+
+```bash title="Your first call"
+curl -s -X POST {{mainnet.rpc}} \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+# {"jsonrpc":"2.0","id":1,"result":"{{mainnet.chainIdHex}}"}
+```
+
+## Endpoints
+
+| Network | HTTP endpoint | Chain ID |
+| --- | --- | --- |
+| Mainnet | `{{mainnet.rpc}}` | `{{mainnet.chainId}}` |
+| Coral Testnet | `{{coral.rpc}}` | `{{coral.chainId}}` |
+| Legacy Testnet | `{{legacy.rpc}}` | `{{legacy.chainId}}` |
+
+The public endpoints expose the `eth`, `net`, `web3` and `rpc` namespaces and allow browser requests (CORS `*`). For production traffic, read [RPC reliability](/docs/production/rpc-reliability).
+
+## How MST differs from Ethereum
+
+- **Fees.** Blocks carry `baseFeePerGas`, but it's `0x0`. `eth_gasPrice` and `eth_maxPriorityFeePerGas` both return 1 gwei. Legacy (type 0) and EIP-1559 (type 2) transactions both work. Details are in the [Gas model](/docs/understand/gas).
+- **Per-transaction gas cap.** On Osaka networks (Mainnet, Coral), `eth_estimateGas`, `eth_call` and transactions are limited to **16,777,216** gas.
+- **Fast finality.** `eth_getBlockByNumber("finalized")` trails the head by about 1 block on Mainnet. The MST-specific [`eth_getFinalizedBlock`](/docs/reference/json-rpc/eth-getfinalizedblock) lets you choose an attestation threshold.
+- **Extra header field.** Block headers include `milliTimestamp` (block time in milliseconds) alongside `timestamp`.
+- **No debug or trace APIs** on public endpoints. Use the explorer API or run your own node for tracing.
+
+## All methods
+
+<RpcMethodIndex />
+
+## Error format
+
+Errors follow JSON-RPC 2.0:
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "error": { "code": -32601, "message": "the method debug_traceBlockByNumber does not exist/is not available" } }
+```
+
+Codes and fixes are listed in the [Error code reference](/docs/reference/error-codes).

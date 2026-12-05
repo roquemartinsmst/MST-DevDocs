@@ -1,0 +1,105 @@
+---
+title: Python SDK
+description: Reference for mst-sdk-python, a client, provider and signer for MST built on web3.py and eth-account with built-in network selection.
+type: reference
+icon: FileCodeCorner
+networks: [mainnet, legacy]
+lastReviewed: "2026-11-27"
+---
+
+| | |
+| --- | --- |
+| Package | [`mst-sdk-python`](https://pypi.org/project/mst-sdk-python/) on PyPI |
+| Import name | `mst_blockchain_sdk` |
+| Current version | `1.0.1` |
+| Built on | `web3.py`, `eth-account` |
+| Source | [GitHub](https://github.com/Masterstroke-technosoft/mst-sdk-python) |
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install mst-sdk-python
+```
+
+<Callout type="warn" title="Keys belong in your environment, not your code">
+Pass the private key from an environment variable or secrets manager, for example `os.environ["MST_PRIVATE_KEY"]`. Never hard-code it or commit it.
+</Callout>
+
+## Quick start
+
+```python
+import os
+from mst_blockchain_sdk import Client
+
+client = Client("mainnet", os.environ["MST_PRIVATE_KEY"])   # or "testnet"
+
+print(client.provider.get_block_number())
+print(client.provider.get_balance("0x…"))  # wei
+```
+
+### Send MSTC
+
+```python
+to = "0x…"
+amount = "1000000000000000000"  # 1 MSTC in wei
+
+gas = client.signer.estimate_gas("sendNative", [to, amount])
+tx_hash = client.signer.send_native(to, amount)
+receipt = client.provider.wait_for_transaction(tx_hash)
+```
+
+### Deploy a contract
+
+```python
+tx_hash = client.signer.deploy(abi, bytecode, ["constructor arg"])
+receipt = client.provider.wait_for_transaction(tx_hash)
+print("Deployed at", receipt.contractAddress)
+```
+
+## Networks
+
+`Client` resolves the RPC endpoint from a network name. Unknown names raise `ValueError`.
+
+| Name | RPC used by the SDK |
+| --- | --- |
+| `"testnet"` (default) | `{{legacy.rpc}}` (Legacy Testnet) |
+| `"mainnet"` | `{{mainnet.rpc}}` |
+
+<Callout type="info" title="Coral support">
+The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Coral will need an SDK update once its RPC is published. Until then, use web3.py directly for any custom endpoint.
+</Callout>
+
+## API
+
+### `Client`
+
+| Member | Description |
+| --- | --- |
+| `Client(network="testnet", private_key=None)` | Resolves the RPC and builds a provider and signer |
+| `Client.create_random(network="testnet")` | Client with a fresh random key. For tests only. |
+| `client.provider` / `client.signer` | See below |
+
+### Provider (read-only)
+
+| Method | Returns |
+| --- | --- |
+| `get_block_number()` | Latest block |
+| `get_balance(address)` | Balance in wei |
+| `get_transaction_receipt(tx_hash)` | Receipt |
+| `wait_for_transaction(tx_hash)` | Receipt once mined |
+| `estimate_gas(transaction)` | Gas estimate |
+
+### Signer
+
+| Method | Description |
+| --- | --- |
+| `Signer.create_random(provider)` | New random signer |
+| `estimate_gas(method, args)` | For `"sendNative"`, `"sendToken"`, `"deploy"` |
+| `send_native(to, amount)` | Transfer MSTC |
+| `send_token(token, to, amount)` | Transfer an ERC-20 / MEP-20 token |
+| `deploy(abi, bytecode, args)` | Deploy a contract |
+| `send_transaction(tx)` | Sign and broadcast a transaction |
+| `get_private_key()` | Returns the key. Avoid logging it. |
+
+Errors mirror the JavaScript SDK: `ProviderError`, `TransactionError`, `WalletError`.
+
+Links: [PyPI](https://pypi.org/project/mst-sdk-python/) · [GitHub](https://github.com/Masterstroke-technosoft/mst-sdk-python) · [Issues](https://github.com/Masterstroke-technosoft/mst-sdk-python/issues)

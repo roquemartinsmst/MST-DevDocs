@@ -1,0 +1,46 @@
+---
+title: Network settings
+description: Chain IDs, RPC endpoints, explorers, faucets and EVM targets for every MST network, generated from a single registry.
+type: reference
+icon: Network
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Every value on this page is generated from the portal's network registry (`config/networks.json`). Code samples across the docs read from the same file, so they always match these cards.
+
+| Network | Use it for | Status |
+| --- | --- | --- |
+| **MST Mainnet** | Production apps and real-value MSTC | Live |
+| **Coral Testnet** | Day-to-day development and CI. Mirrors Mainnet's Osaka execution rules. | Recommended testnet |
+| **Legacy Testnet** | Existing deployments only. Runs pre-Osaka (Cancun) rules. | Legacy, migrate to Coral |
+
+<NetworkCards />
+
+## Quick reference
+
+| | Mainnet | Coral Testnet | Legacy Testnet |
+| --- | --- | --- | --- |
+| Chain ID | `{{mainnet.chainId}}` | `{{coral.chainId}}` | `{{legacy.chainId}}` |
+| Chain ID (hex) | `{{mainnet.chainIdHex}}` | `{{coral.chainIdHex}}` | `{{legacy.chainIdHex}}` |
+| Currency | `{{mainnet.symbol}}` | `{{coral.symbol}}` | `{{legacy.symbol}}` |
+| HTTP RPC | `{{mainnet.rpc}}` | `{{coral.rpc}}` | `{{legacy.rpc}}` |
+| Explorer | `{{mainnet.explorer}}` | `{{coral.explorer}}` | `{{legacy.explorer}}` |
+| Explorer API | `{{mainnet.explorerApi}}` | `{{coral.explorerApi}}` | `{{legacy.explorerApi}}` |
+| Faucet | — | `{{coral.faucet}}` | `{{legacy.faucet}}` |
+| `evmVersion` | `{{mainnet.evmVersion}}` | `{{coral.evmVersion}}` | `{{legacy.evmVersion}}` |
+| Block gas limit | `{{mainnet.blockGasLimit}}` | `{{coral.blockGasLimit}}` | `{{legacy.blockGasLimit}}` |
+| Per-tx gas cap | `{{mainnet.txGasCap}}` | `{{coral.txGasCap}}` | none |
+
+Values in angle brackets, such as `<CORAL_RPC>`, haven't been published yet.
+
+## Things to know before you connect
+
+- **Test tokens have no value.** Balances, nonces and contracts never move between networks. The same address can exist on all of them.
+- **Never reuse Mainnet keys on a testnet.** Testnet tooling (faucets, shared CI, demo frontends) is a common place for keys to leak.
+- **Official vs third-party RPCs.** Cards label official MST endpoints. For production traffic, plan for a fallback provider. See [RPC reliability](/docs/production/rpc-reliability).
+- **Legacy Testnet differs from Mainnet.** It lacks `CLZ`, the P-256 precompile and the Prague BLS precompiles. It also has no fast finality and no per-transaction gas cap. Code that passes there can still fail on Mainnet. Coral removes that gap.
+
+## Comparing networks
+
+When two or more networks are live, the [compatibility matrix](/docs/tools/compatibility-matrix) compares them side by side.

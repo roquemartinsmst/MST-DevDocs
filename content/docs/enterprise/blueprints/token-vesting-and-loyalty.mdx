@@ -1,0 +1,59 @@
+---
+title: "Blueprint: Token vesting, staking and loyalty"
+description: Reference architecture for token distribution, cliff-and-linear vesting, staking rewards and enterprise loyalty programs on MST.
+type: explanation
+icon: Coins
+networks: [mainnet]
+lastReviewed: "2026-12-05"
+---
+
+**Goal:** manage employee/investor token schedules, staking incentives or customer loyalty points on-chain with predictable costs and safe, bounded claim paths.
+
+## Architecture
+
+```text
+ Treasury multisig ── fund & createSchedule() ──▶ Vesting (cliff + linear release)
+                                                      │ release()
+                                                      ▼
+ Participants / users ── stake() / claimReward() ◀── ProjectToken (MEP-20) ◀── Staking / Loyalty pool
+                                                      │
+                                                      ▼
+                                              Indexer / portfolio UI
+```
+
+## Components
+
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `ProjectToken` | On | MEP-20 (ERC-20) utility or loyalty token with role-gated mint/burn |
+| `Vesting` | On | Locks allocations with start time, cliff, linear duration and optional admin revocation |
+| `Staking` | On | Rewards stakers over time using a pull-based reward-per-token accumulator |
+| Relayer (optional) | Off | Sponsors `claim()` / `stake()` gas via ERC-2771 for consumer loyalty apps |
+
+## Build it fast
+
+`create-mst-app` ships this as a template:
+
+```bash
+npx create-mst-app my-defi --template defi
+```
+
+It includes `ProjectToken`, Synthetix-style `Staking`, and linear `Vesting` with cliff and revocation, secured with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
+
+## Design decisions
+
+- **Pull over push**: never loop over thousands of recipients to distribute rewards or vested tokens in one transaction. It will hit the **16,777,216 per-transaction gas cap**. Let users pull their own claims or use Merkle claim proofs.
+- **Schedule timing**: MST produces **28,800 blocks/day** (3.0 s blocks). Prefer `block.timestamp` for vesting cliffs and reward epochs so schedules stay aligned with calendar time.
+- **Revocation accounting**: when revoking an employee or partner vesting schedule, settle vested-but-unclaimed tokens to the beneficiary first and return only the unvested remainder to the treasury multisig.
+- **Gasless loyalty UX**: for consumer loyalty programs, pair MEP-20 points with an ERC-2771 forwarder so customers redeem rewards without holding MSTC. See [Gas model](/docs/understand/gas#gasless-ux-meta-transactions).
+- **Precision**: scale reward-per-token accumulators by `1e18` to prevent rounding loss on small balances.
+
+## Why MST for incentives and loyalty
+
+| Need | MST |
+| --- | --- |
+| High-frequency micro-rewards | 1 gwei gas price makes frequent claims and point redemptions affordable. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| Instant UX | 3 s block times and fast finality confirm reward claims immediately |
+| Standard tooling | Full EVM and OpenZeppelin compatibility; works with MetaMask and BridgeKey |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

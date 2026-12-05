@@ -1,0 +1,68 @@
+---
+title: Get test tokens
+description: Fund a testnet account with tMSTC from the MST faucet so you can deploy and test without spending real MSTC.
+type: how-to
+icon: Droplets
+networks: [coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Testnet transactions still need gas. That gas is paid in **tMSTC**, which has no market value and works only on testnets.
+
+<Steps>
+<Step>
+
+### Add the testnet to your wallet
+
+Use the one-click button on [Add MST to your wallet](/docs/start-here/add-to-wallet), or copy the values from [Network settings](/docs/start-here/networks).
+
+</Step>
+<Step>
+
+### Copy your address
+
+Copy your public address (`0x…`). A faucet never needs your private key or seed phrase. If one asks for them, it's a scam.
+
+</Step>
+<Step>
+
+### Request tokens
+
+<Tabs items={['Coral Testnet', 'Legacy Testnet']} groupId="network-testnet" persist>
+<Tab value="Coral Testnet">
+
+Faucet: `{{coral.faucet}}`
+
+<PendingNetworkNotice network="coral" />
+
+</Tab>
+<Tab value="Legacy Testnet">
+
+Faucet: [`{{legacy.faucet}}`]({{legacy.faucet}}). Paste your address and submit. The faucet sends a fixed amount per request.
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Confirm the balance
+
+```bash title="Check balance (Foundry)"
+cast balance <YOUR_ADDRESS> --ether --rpc-url {{testnet.rpc}}
+```
+
+You can also open your address on the testnet explorer.
+
+</Step>
+</Steps>
+
+## If the faucet doesn't work
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| "Rate limited" or nothing arrives | Per-address or per-IP limit reached | Wait for the cooldown. Reuse one funded account across your tests. |
+| Tokens arrive but the wallet shows 0 | Wallet is on a different network | Switch to the testnet you funded. Check the chain ID. |
+| Deploy fails with "insufficient funds" | Gas limit × gas price exceeds your balance | Request again, or lower the gas limit to what `eth_estimateGas` returns. |
+
+More issues are listed in the [Troubleshooting registry](/docs/build/troubleshooting).

@@ -1,0 +1,72 @@
+---
+title: Compiler settings
+description: Supported Solidity versions and the exact evmVersion to use for each MST network, with copy-ready Hardhat, Foundry and Remix configuration.
+type: reference
+icon: Settings2
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Set `evmVersion` to match the network you deploy to. Targeting a newer EVM than the network supports produces bytecode with opcodes that revert. Targeting an older one is always safe, but you miss newer features.
+
+## Matrix
+
+| Network | `evmVersion` | Minimum solc | Notes |
+| --- | --- | --- | --- |
+| Mainnet | `{{mainnet.evmVersion}}` | `{{mainnet.solcMin}}` | Osaka support was added in solc 0.8.29 and became the default target in 0.8.31 |
+| Coral Testnet | `{{coral.evmVersion}}` | `{{coral.solcMin}}` | Mirrors Mainnet |
+| Legacy Testnet | `{{legacy.evmVersion}}` | `{{legacy.solcMin}}` | No `CLZ`, no P-256 or BLS precompiles |
+
+**Recommended:** solc `0.8.31` or newer, with an explicit `evmVersion`. Don't rely on the compiler's default. It changes between releases.
+
+<Callout title="Deploying the same bytecode everywhere?">
+If one artifact must run on **both** Mainnet and Legacy Testnet, compile with `evmVersion: "cancun"`. Cancun bytecode runs on Osaka networks. Osaka bytecode doesn't run on Legacy.
+</Callout>
+
+## Hardhat
+
+```js title="hardhat.config.js"
+module.exports = {
+  solidity: {
+    version: '0.8.31',
+    settings: {
+      evmVersion: '{{mainnet.evmVersion}}',
+      optimizer: { enabled: true, runs: 200 },
+    },
+  },
+};
+```
+
+## Foundry
+
+```toml title="foundry.toml"
+[profile.default]
+solc_version = "0.8.31"
+evm_version = "{{mainnet.evmVersion}}"
+optimizer = true
+optimizer_runs = 200
+
+[profile.legacy]
+evm_version = "{{legacy.evmVersion}}"
+```
+
+Use `FOUNDRY_PROFILE=legacy forge build` for Legacy Testnet artifacts.
+
+## Remix
+
+**Solidity Compiler → Advanced Configurations → EVM version**: choose `osaka` for Mainnet and Coral, or `cancun` for Legacy.
+
+## solc standard JSON
+
+```json
+{
+  "language": "Solidity",
+  "settings": {
+    "evmVersion": "{{mainnet.evmVersion}}",
+    "optimizer": { "enabled": true, "runs": 200 },
+    "outputSelection": { "*": { "*": ["abi", "evm.bytecode", "evm.deployedBytecode", "metadata"] } }
+  }
+}
+```
+
+Keep these exact settings. [Verification](/docs/build/verify-contracts) must use the same compiler version, optimizer runs and `evmVersion` you deployed with.

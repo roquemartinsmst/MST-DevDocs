@@ -1,0 +1,46 @@
+---
+title: "Blueprint: On-chain digital certificates"
+description: Issue verifiable, revocable credentials (degrees, training, compliance certificates) as soulbound tokens on MST, with a public verification page.
+type: explanation
+icon: Award
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+**Goal:** an employer, regulator or customer can verify a certificate in seconds, without calling the issuer and without seeing personal data.
+
+## Architecture
+
+```text
+ Issuer admin ─ issue(to, metadataHash) / batchIssue / revoke ─▶ Certificate (soulbound ERC-721)
+                                                                     │ events
+ Holder shares link or QR ─▶ /verify/[tokenId]  ◀───── reads ownerOf, revoked, metadataHash
+                               │ recomputes hash of the PDF the holder presents
+                               ▼
+                       ✓ Valid  /  ✗ Revoked  /  ✗ Tampered
+```
+
+## Two patterns
+
+| Pattern | How | Best for |
+| --- | --- | --- |
+| **Soulbound token** | Non-transferable ERC-721 minted to the holder's address | Credentials tied to a wallet identity |
+| **Hash anchoring** | Store `keccak256(document)` plus the issuer and timestamp. No token. | High volume, holders without wallets |
+
+## Build it fast
+
+```bash
+npx create-mst-app my-certs --template certificate
+```
+
+It includes a soulbound `Certificate` contract with single and batch issue, revocation, and a public `/verify/[tokenId]` page with QR codes.
+
+## Design decisions
+
+- **No personal data on-chain**: use a hash of the certificate and keep the PDF and personal data off-chain.
+- **Revocation** must be checked by every verifier. Make `isValid(tokenId)` the single source of truth.
+- **Batch issue** for graduations or cohorts, sized to stay under the 16.7M per-transaction gas cap. A few hundred per transaction is typical.
+- **Issuer identity**: publish the contract address on your official website and verify the contract on MSTScan. That proves who the issuer is.
+- **Passkey verification**: MST's native P-256 precompile lets institutions sign attestations with WebAuthn or HSM keys. See [Osaka](/docs/understand/osaka#4-p256verify-native-secp256r1).
+
+MST's own ecosystem works in this area too: [ProofEasy](https://proofeasy.io/), one of the MST Technologies products, focuses on document verification.

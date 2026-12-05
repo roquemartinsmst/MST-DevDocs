@@ -1,0 +1,15 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "ignorePaths": ["node_modules", ".next", ".source"],
+  "words": [
+    "MSTC", "tMSTC", "MSTScan", "mstscan", "mstblockchain", "BridgeKey", "bridgekey", "Parlia", "PoSA", "Osaka", "Fusaka",
+    "Masterstroke", "Technosoft", "Blockscout", "Diátaxis", "Hardhat", "viem", "wagmi", "ethers", "Solhint", "Slither",
+    "Echidna", "UUPS", "multisig", "multisigs", "secp256r1", "secp256k1", "keccak", "MODEXP", "modexp", "CLZ", "PUSH0",
+    "MCOPY", "TSTORE", "TLOAD", "BLOBBASEFEE", "PREVRANDAO", "prevrandao", "calldata", "gwei", "unpause", "Pausable",
+    "soulbound", "Turborepo", "mariorpc", "testnetrpc", "cursorrules", "Windsurf", "llms", "devp2p", "Ponder", "Subsquid",
+    "MEP", "WMSTC", "RWA", "NAV", "anvil", "forge", "solc", "evmVersion", "Pinata", "ProofEasy", "OpenZeppelin",
+    "Geth", "geth", "Merkle", "Patricia", "blake2f", "RIPEMD", "WebAuthn", "passkey", "passkeys", "milliTimestamp",
+    "Cancun", "Prague", "Shanghai", "Istanbul", "Byzantium", "foundryup", "Polygonscan", "jailing", "unwatch"
+  ]
+}

@@ -1,0 +1,69 @@
+---
+title: Architecture and the life of a transaction
+description: How MST Blockchain is put together, following one transaction from your wallet to fast finality.
+type: explanation
+icon: Workflow
+lastReviewed: "2026-11-27"
+---
+
+MST Blockchain is a public, **EVM-compatible Layer 1** built by Masterstroke Technosoft. It runs a Geth-derived execution client, uses **Parlia Proof of Staked Authority (PoSA)** consensus, and executes contracts with the **Osaka** EVM rule set on Mainnet.
+
+## The building blocks
+
+| Layer | What MST uses | Why it matters to you |
+| --- | --- | --- |
+| Execution | Geth-derived client (`Geth/v1.7.x`), EVM with Osaka rules | Ethereum tooling, Solidity and bytecode work as-is |
+| Consensus | Parlia PoSA. A bounded active validator set takes turns sealing blocks. | Predictable 3.0 s blocks and fast finality |
+| Networking | Ethereum-style devp2p gossip of transactions and blocks | Standard node operations |
+| Interfaces | Ethereum JSON-RPC (`eth`, `net`, `web3`), Blockscout explorer API | Any web3 library, indexer or wallet |
+| Native asset | MSTC (18 decimals) pays gas and secures staking | Same unit math as ETH (wei, gwei) |
+
+## Life of an MST transaction
+
+<TxLifecycle />
+
+### 1. Sign locally
+
+Your wallet assembles the transaction fields: `chainId`, `nonce`, gas price or fee caps, `gas` limit, `to`, `value` and `data`. It signs them with your secp256k1 key. The chain ID (`{{mainnet.chainId}}` on Mainnet) is part of the signature ([EIP-155](https://eips.ethereum.org/EIPS/eip-155)), so a signed MST transaction can't be replayed on another chain.
+
+### 2. Submit and pre-validate
+
+`eth_sendRawTransaction` delivers the signed bytes to an RPC node. The node rejects the transaction right away if any of these fail:
+
+- the signature or chain ID is wrong,
+- the nonce is too low,
+- the balance can't cover `gas × gasPrice + value`,
+- on Osaka networks, the gas limit is above **16,777,216**.
+
+### 3. Mempool and gossip
+
+Valid transactions enter the node's pool and spread to peers. Gas price is 1 gwei network-wide, so congestion behaves differently than on Ethereum. Blocks currently have plenty of spare capacity.
+
+### 4. Block production (Parlia)
+
+A bounded **active validator set** takes turns producing blocks. Mainnet currently has 14 validators, the number reported by the [`eth_getFinalizedBlock`](/docs/reference/json-rpc/eth-getfinalizedblock) range check. The in-turn validator seals a block roughly every **3.0 seconds**. Block difficulty is fixed at `2` for in-turn blocks, so there's no proof-of-work race. See [Consensus and finality](/docs/understand/consensus).
+
+### 5. Execution
+
+Every full node re-executes the block's transactions in the EVM and checks that it computes the same `stateRoot`, `receiptsRoot` and `logsBloom` as the header. Execution follows the Osaka rules on Mainnet. See [Osaka EVM changes](/docs/understand/osaka).
+
+### 6. Finality
+
+Validators attest to new blocks. Once enough attestations arrive, the block is **finalized** and can't be reverted without slashable misbehavior. On Mainnet the `finalized` block tag trails the chain head by about one block, so a transaction is final within seconds.
+
+```bash title="Watch finality on Mainnet"
+cast block finalized --field number --rpc-url {{mainnet.rpc}}
+cast block latest    --field number --rpc-url {{mainnet.rpc}}
+```
+
+<Callout title="How many confirmations should I wait for?">
+On Mainnet, use the `finalized` tag (or `eth_getFinalizedBlock`) instead of counting confirmations. On Legacy Testnet the `finalized` tag isn't served, so wait a few blocks.
+</Callout>
+
+## Where to go next
+
+<Cards>
+  <Card title="Consensus and finality" href="/docs/understand/consensus" />
+  <Card title="Gas model" href="/docs/understand/gas" />
+  <Card title="Osaka EVM changes" href="/docs/understand/osaka" />
+</Cards>

@@ -1,0 +1,91 @@
+---
+title: Verify contracts on MSTScan
+description: Publish your contract source on MSTScan (Blockscout) with Hardhat, Foundry or standard JSON input, and fix common verification failures.
+type: how-to
+icon: BadgeCheck
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Verification proves the bytecode on-chain was compiled from your published source. It unlocks **Read/Write Contract** tabs on the explorer and builds user trust. MSTScan runs **Blockscout**, so verification doesn't need an API key.
+
+| Network | Explorer | Verification API |
+| --- | --- | --- |
+| Mainnet | `{{mainnet.explorer}}` | `{{mainnet.explorerApi}}` |
+| Coral | `{{coral.explorer}}` | `{{coral.explorerApi}}` |
+| Legacy | `{{legacy.explorer}}` | `{{legacy.explorerApi}}` |
+
+<Tabs items={['Hardhat', 'Foundry', 'Remix / manual']} groupId="tool" persist>
+<Tab value="Hardhat">
+
+Use the `customChains` block from the [Hardhat quickstart](/docs/start-here/quickstart-hardhat). It's included in `@nomicfoundation/hardhat-toolbox` via `hardhat-verify`:
+
+```js title="hardhat.config.js (excerpt)"
+etherscan: {
+  apiKey: { mstMainnet: 'empty' },
+  customChains: [
+    {
+      network: 'mstMainnet',
+      chainId: {{mainnet.chainId}},
+      urls: { apiURL: '{{mainnet.explorerApi}}', browserURL: '{{mainnet.explorer}}' },
+    },
+  ],
+},
+sourcify: { enabled: false },
+```
+
+```bash
+npx hardhat verify --network mstMainnet <ADDRESS> <CONSTRUCTOR_ARG_1> <CONSTRUCTOR_ARG_2>
+```
+
+For complex constructor args, put them in a file:
+
+```js title="args.js"
+module.exports = ['MyToken', 'MTK', '0xYourOwnerAddress'];
+```
+
+```bash
+npx hardhat verify --network mstMainnet --constructor-args args.js <ADDRESS>
+```
+
+</Tab>
+<Tab value="Foundry">
+
+```bash
+forge verify-contract <ADDRESS> src/MyToken.sol:MyToken \
+  --chain-id {{mainnet.chainId}} \
+  --verifier blockscout \
+  --verifier-url {{mainnet.explorerApi}}/ \
+  --constructor-args $(cast abi-encode "constructor(string,string,address)" "MyToken" "MTK" 0xYourOwner) \
+  --watch
+```
+
+You can also verify while deploying: add `--verify --verifier blockscout --verifier-url {{mainnet.explorerApi}}/` to `forge script` or `forge create`.
+
+</Tab>
+<Tab value="Remix / manual">
+
+### Remix or manual verification
+
+1. In Remix, right-click your contract → **Flatten**, or export **Standard JSON input** from the compilation details.
+2. Open your contract on the explorer → **Contract** → **Verify & Publish**.
+3. Choose **Solidity (Standard JSON input)** (recommended) or **Flattened source**.
+4. Enter the **exact** compiler version, optimizer setting and runs, and EVM version you deployed with.
+5. Paste ABI-encoded constructor arguments if the contract has any.
+
+</Tab>
+</Tabs>
+
+## Proxies
+
+For UUPS or Transparent proxies, verify the **implementation** contract first, then open the proxy address on MSTScan and use **Is this a proxy?** to link it. Users then see the implementation's ABI on the proxy page.
+
+## When verification fails
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| Bytecode doesn't match | Different compiler version, optimizer runs, `evmVersion` or `viaIR` | Use the exact settings from your build artifacts |
+| Constructor arguments mismatch | Encoded args differ from deployment | Re-encode with `cast abi-encode`, or copy them from the deployment transaction's input |
+| Contract not found | Explorer hasn't indexed the deployment yet | Wait a few blocks and retry (`--watch` retries automatically) |
+| Library address missing | Contract links external libraries | Provide the linked library addresses |
+| Hardhat says "chain not supported" | Missing `customChains` entry | Add the block above. Network names must match. |

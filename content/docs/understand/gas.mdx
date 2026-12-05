@@ -1,0 +1,83 @@
+---
+title: Gas model and fee optimization
+description: How MST prices computation in MSTC, why the base fee is zero, how to estimate gas, and how to make contracts cheaper to use.
+type: explanation
+icon: Fuel
+lastReviewed: "2026-11-27"
+---
+
+**Gas** measures computational work. Every opcode costs gas, and every transaction pays for the gas it uses in **MSTC**. Gas keeps the network spam-resistant and pays validators.
+
+## Fees on MST today
+
+```text
+fee = gasUsed × effectiveGasPrice
+```
+
+| Parameter | Value (Mainnet) | How to read it |
+| --- | --- | --- |
+| `baseFeePerGas` | `0x0` | Present in every header (London-style), but zero. Nothing is burned. |
+| `eth_gasPrice` | 1 gwei | Suggested legacy gas price |
+| `eth_maxPriorityFeePerGas` | 1 gwei | Suggested tip. With a zero base fee, the tip is the whole price. |
+| Block gas limit | `{{mainnet.blockGasLimit}}` | Capacity per 3-second block |
+| Per-transaction cap | `{{mainnet.txGasCap}}` | Osaka limit ([EIP-7825](https://eips.ethereum.org/EIPS/eip-7825)) |
+
+**Example: a plain MSTC transfer**
+
+```text
+21,000 gas × 1 gwei = 21,000 gwei = 0.000021 MSTC
+```
+
+Both transaction formats are accepted:
+
+- **Legacy (type 0)**: set `gasPrice` (for example `1 gwei`).
+- **EIP-1559 (type 2)**: set `maxFeePerGas` and `maxPriorityFeePerGas` (for example both `1 gwei`). With `baseFee = 0` you pay the priority fee.
+
+<Callout title="Correction to earlier MST docs">
+Earlier docs described the fee model in two contradictory ways: "legacy gasPrice only" and "EIP-1559 with base-fee burn". The live chain does neither exactly. Headers include `baseFeePerGas`, but it's `0`, so no base fee is burned and validators receive the full fee. These values were read directly from Mainnet.
+</Callout>
+
+## Estimating gas
+
+Always estimate against the target network:
+
+```ts title="viem"
+const gas = await client.estimateGas({ account, to, data });
+const fees = await client.estimateFeesPerGas(); // { maxFeePerGas, maxPriorityFeePerGas }
+```
+
+```bash title="cast"
+cast estimate <TO> "transfer(address,uint256)" <RECIPIENT> 1000 --rpc-url {{mainnet.rpc}}
+```
+
+If the estimate would exceed the per-transaction cap, the node returns:
+
+```text
+gas required exceeds allowance (16777216)
+```
+
+The work must be split across several transactions. See [Troubleshooting](/docs/build/troubleshooting#transaction-gas-cap-rejection).
+
+## Making contracts cheaper
+
+Gas prices are stable on MST, so most savings come from **using less gas**:
+
+| Technique | Why it helps |
+| --- | --- |
+| Minimize `SSTORE` writes. Pack small variables into one 32-byte slot. | Storage writes are the most expensive common operation |
+| Use `calldata` for read-only external arguments | Avoids copying into memory |
+| Mark values `immutable` or `constant` | Read from bytecode, not storage |
+| Cache storage reads in local variables inside loops | Warm `SLOAD` still costs more than a stack read |
+| Bound every loop. Process large sets in batches. | Required by the 16.7M per-transaction cap |
+| Emit events instead of storing data only read off-chain | `LOG` is far cheaper than storage |
+| Use transient storage (`TSTORE`/`TLOAD`) for intra-transaction flags such as reentrancy locks | Available on MST (Cancun+) |
+| Enable the optimizer (`runs: 200`, or higher for hot contracts) | Smaller, cheaper bytecode paths |
+
+## Gasless UX (meta-transactions)
+
+Users can transact without holding MSTC if a **relayer** pays gas for them:
+
+- **ERC-2771**: the user signs a typed message, a trusted forwarder submits it, and your contract reads the original sender via `_msgSender()`. OpenZeppelin provides `ERC2771Context` and `ERC2771Forwarder`.
+- **EIP-7702 smart accounts**: Mainnet has the Prague precompiles, which indicates Prague-level support. Test 7702 delegation on a testnet before you rely on it.
+
+Fund the relayer on MST, cap per-user spend, and use [monitoring](/docs/production/monitoring) to watch its balance.

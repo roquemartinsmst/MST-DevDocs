@@ -3,11 +3,25 @@ import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsRoute } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { z } from 'zod';
+
+/**
+ * Every page declares exactly one Diátaxis content type plus freshness metadata
+ * (SRS Rule 7). The build fails if a page omits them.
+ */
+export const docTypes = ['tutorial', 'how-to', 'reference', 'explanation'] as const;
 
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
+    schema: pageSchema.extend({
+      type: z.enum(docTypes),
+      networks: z.array(z.enum(['mainnet', 'coral', 'legacy'])).default(['mainnet', 'coral']),
+      lastReviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      status: z
+        .enum(['draft', 'in-review', 'published', 'needs-update', 'deprecated'])
+        .default('published'),
+    }),
     postprocess: {
       includeProcessedMarkdown: true,
     },
@@ -17,7 +31,6 @@ const docs = defineDocs({
   },
 });
 
-// See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),

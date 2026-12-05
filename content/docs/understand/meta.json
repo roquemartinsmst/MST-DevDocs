@@ -1,0 +1,7 @@
+{
+  "title": "Understand MST",
+  "description": "Protocol & EVM concepts",
+  "icon": "Lightbulb",
+  "root": true,
+  "pages": ["architecture", "---Protocol---", "consensus", "blocks", "transactions", "gas", "mstc", "accounts", "---EVM---", "evm-and-opcodes", "osaka", "precompiles", "---Foundations---", "blockchain-basics"]
+}

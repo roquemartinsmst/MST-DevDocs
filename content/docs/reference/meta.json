@@ -1,0 +1,7 @@
+{
+  "title": "Reference & SDKs",
+  "description": "Exact, executable specs",
+  "icon": "Library",
+  "root": true,
+  "pages": ["json-rpc", "---SDKs---", "sdk-javascript", "sdk-python", "---Errors---", "error-codes"]
+}

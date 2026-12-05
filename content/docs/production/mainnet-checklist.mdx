@@ -1,0 +1,43 @@
+---
+title: Pre-Mainnet launch checklist
+description: An interactive checklist covering security, MST-specific checks, ownership and launch readiness. Your progress is saved in this browser.
+type: how-to
+icon: ListChecks
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+A Mainnet deployment is **irreversible**: contracts and the value they hold are public from the first block. Work through every item. Each one links to a guide where relevant.
+
+<MainnetChecklist />
+
+## The checks in detail
+
+### Security
+
+- **Static analysis**: run [Slither](https://github.com/crytic/slither) in CI. Triage every high and medium finding.
+- **Fuzzing and invariants**: `forge test` fuzzing or [Echidna](https://github.com/crytic/echidna). Encode invariants such as "sum of balances = totalSupply".
+- **Audit**: get an independent third-party review for anything holding value. Fix the findings and publish the report.
+- **Attack vectors to review**: reentrancy, access control, front-running/MEV, unbounded loops (denial of service), unchecked external calls, `delegatecall` to untrusted code, and upgrade storage collisions.
+
+### MST-specific
+
+- **Gas cap**: every user-reachable path must stay below **16,777,216 gas**. Measure the worst case in tests. See [Osaka EVM changes](/docs/understand/osaka).
+- **EVM target**: compile with `evmVersion: "osaka"` (solc ≥ 0.8.29), or a lower target you have tested. See [Compiler settings](/docs/build/compiler-settings).
+- **Chain ID guard**: deployment scripts should refuse to broadcast unless `eth_chainId` returns `{{mainnet.chainIdHex}}`.
+- **Rehearsal**: run the full deployment against a [Mainnet fork](/docs/build/testing-and-forking), then on the testnet.
+
+### Ownership and operations
+
+- Transfer admin, minter, pauser and upgrader roles to a **multisig**. See [Upgradeable contracts](/docs/build/upgradeable-contracts#multisig-ownership).
+- Write and rehearse runbooks for pause, upgrade and key compromise.
+- Keep deployer keys in a hardware wallet or secrets manager. Never commit them.
+
+### Launch
+
+- [Verify every contract](/docs/build/verify-contracts) on MSTScan.
+- [Monitoring and alerting](/docs/production/monitoring) is live before you announce.
+- [Production RPC](/docs/production/rpc-reliability) has failover.
+- Publish addresses and ABIs. Consider a bug bounty.
+
+Next: [Deploy to Mainnet](/docs/production/deploy-to-mainnet).

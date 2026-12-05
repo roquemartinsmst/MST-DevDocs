@@ -1,0 +1,90 @@
+---
+title: Troubleshooting registry
+description: Problem, cause and fix for the issues developers hit most often on MST, from wrong chain IDs and RPC timeouts to faucet limits, EVM-version reverts and gas-cap rejections.
+type: reference
+icon: LifeBuoy
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Search this page with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>F</kbd>, or use site search (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>) with the exact error text.
+
+## Wrong chain ID
+
+**Symptoms:** `invalid chain id for signer`, `chainId mismatch`, MetaMask "network mismatch", or Hardhat `HardhatError: … chainId`.
+
+**Cause:** your config, wallet or signer uses a different chain ID than the RPC you're sending to.
+
+**Fix:**
+
+```bash
+cast chain-id --rpc-url <YOUR_RPC>
+```
+
+Compare the output with [Network settings](/docs/start-here/networks): Mainnet `{{mainnet.chainId}}`, Legacy `{{legacy.chainId}}`, Coral `{{coral.chainId}}`. Update `chainId` in your config, and use the Add-to-Wallet button to repair the wallet entry.
+
+## RPC timeouts or rate limits
+
+**Symptoms:** `ETIMEDOUT`, `429 Too Many Requests`, `could not detect network`, intermittent `fetch failed`.
+
+**Cause:** bursty traffic against the shared public endpoint, very wide `eth_getLogs` ranges, or fork tests issuing thousands of state reads.
+
+**Fix:** batch and cache reads, page `eth_getLogs` in bounded ranges ([Indexing](/docs/build/indexing)), add retry with backoff, and configure a fallback endpoint for production ([RPC reliability](/docs/production/rpc-reliability)).
+
+## Faucet rate limited
+
+**Symptoms:** the faucet refuses the request or nothing arrives.
+
+**Cause:** per-address or per-IP cooldown.
+
+**Fix:** wait for the cooldown, and reuse one funded test account across tools. Make sure the wallet is on the same testnet you requested tokens for.
+
+## `invalid opcode` / EVM-version revert
+
+**Symptoms:** deployment or call reverts with `invalid opcode: CLZ` (or `PUSH0`, `MCOPY`, `TSTORE`), or code works on one network and fails on another.
+
+**Cause:** bytecode compiled for a newer EVM than the target network. The common case is Osaka bytecode (solc ≥ 0.8.31 default) deployed to **Legacy Testnet**, which runs Cancun rules.
+
+**Fix:** set `evmVersion` explicitly per network. See [Compiler settings](/docs/build/compiler-settings). Use `cancun` for Legacy, and `osaka` for Mainnet and Coral.
+
+## Transaction gas cap rejection
+
+**Symptoms:** `gas required exceeds allowance (16777216)`, or a transaction with `gas` > 16,777,216 rejected before inclusion.
+
+**Cause:** Osaka's per-transaction gas cap ([EIP-7825](https://eips.ethereum.org/EIPS/eip-7825)) on Mainnet and Coral.
+
+**Fix:** split the work into batches, remove hard-coded `gasLimit: 30_000_000` values, and split very large contracts into libraries. See [Osaka EVM changes](/docs/understand/osaka#1-the-16777216-per-transaction-gas-cap).
+
+## Nonce too low / stuck transaction
+
+**Symptoms:** `nonce too low`, `replacement transaction underpriced`, or later transactions stay pending.
+
+**Cause:** a pending transaction occupies the nonce, or your tool cached an old nonce.
+
+**Fix:** check `eth_getTransactionCount(address, "pending")`. To replace a stuck transaction, resend with the **same nonce** and a higher gas price. Use a 0-value self-transfer to cancel it.
+
+## Insufficient funds for gas
+
+**Symptoms:** `insufficient funds for gas * price + value`.
+
+**Fix:** the balance must cover `gasLimit × gasPrice + value`. Lower an inflated manual `gasLimit` to the `eth_estimateGas` result, or top up from the [faucet](/docs/start-here/faucet) on testnets.
+
+## Verification fails
+
+See the table in [Verify contracts](/docs/build/verify-contracts#when-verification-fails).
+
+## `the method … does not exist/is not available`
+
+**Cause:** the method isn't exposed on public RPC. This applies to `debug_*`, `trace_*`, `txpool_*`, and `eth_subscribe` over HTTP.
+
+**Fix:** use the [supported methods](/docs/reference/json-rpc), the explorer API, or your own node.
+
+## `finalized` returns block 0
+
+**Cause:** you're on **Legacy Testnet**, which doesn't have fast finality.
+
+**Fix:** use confirmations on Legacy. Use the `finalized` tag on Mainnet or Coral.
+
+---
+
+Didn't find your issue? Check the [Error code reference](/docs/reference/error-codes), or send feedback with the form below so we can add it.

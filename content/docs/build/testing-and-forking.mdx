@@ -1,0 +1,121 @@
+---
+title: Testing and Mainnet forking
+description: Unit, fuzz and fork tests for MST contracts with Foundry and Hardhat, including how to reproduce Osaka rules and the gas cap locally.
+type: how-to
+icon: FlaskConical
+lastReviewed: "2026-11-27"
+---
+
+Test in three layers: **unit** tests for logic, **fuzz/invariant** tests for edge cases, and **fork** tests against real MST state.
+
+## Unit and fuzz tests
+
+<Tabs items={['Foundry', 'Hardhat']} groupId="tool" persist>
+<Tab value="Foundry">
+
+```solidity title="test/Counter.t.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+import {Test} from "forge-std/Test.sol";
+import {Counter} from "../src/Counter.sol";
+
+contract CounterTest is Test {
+    Counter c;
+
+    function setUp() public { c = new Counter(); }
+
+    function test_Increment() public {
+        c.increment();
+        assertEq(c.number(), 1);
+    }
+
+    function testFuzz_SetNumber(uint256 x) public {
+        c.setNumber(x);
+        assertEq(c.number(), x);
+    }
+}
+```
+
+```bash
+forge test -vvv --gas-report
+```
+
+</Tab>
+<Tab value="Hardhat">
+
+```js title="test/Counter.js"
+const { expect } = require('chai');
+
+describe('Counter', () => {
+  it('increments', async () => {
+    const c = await ethers.deployContract('Counter');
+    await c.increment();
+    expect(await c.count()).to.equal(1n);
+  });
+});
+```
+
+```bash
+npx hardhat test
+REPORT_GAS=true npx hardhat test
+```
+
+</Tab>
+</Tabs>
+
+## Fork tests against live MST state
+
+Forking replays real contract state (balances, deployed protocols) on your machine. It's ideal for integration tests and rehearsing deployments.
+
+<Tabs items={['Foundry', 'Hardhat']} groupId="tool" persist>
+<Tab value="Foundry">
+
+```bash title="Start a local fork"
+anvil --fork-url {{mainnet.rpc}} --chain-id {{mainnet.chainId}}
+```
+
+```solidity title="In-test fork"
+function setUp() public {
+    vm.createSelectFork("{{mainnet.rpc}}");
+}
+```
+
+Pin a block for reproducible CI runs: `--fork-block-number <N>` or `vm.createSelectFork(url, N)`.
+
+</Tab>
+<Tab value="Hardhat">
+
+```js title="hardhat.config.js"
+networks: {
+  hardhat: {
+    chainId: {{mainnet.chainId}},
+    forking: { url: '{{mainnet.rpc}}' /* , blockNumber: N */ },
+  },
+},
+```
+
+</Tab>
+</Tabs>
+
+## Reproduce MST rules locally
+
+Local nodes don't automatically apply MST's limits. Configure them so tests fail the same way Mainnet would:
+
+| MST rule | Foundry / Anvil | Hardhat |
+| --- | --- | --- |
+| Osaka EVM | `evm_version = "osaka"` in `foundry.toml` (and Anvil `--hardfork osaka` if your version supports it) | `hardfork: "osaka"` if your Hardhat version supports it; otherwise test Osaka-only opcodes on Coral |
+| Gas price 1 gwei | `--gas-price 1000000000` | `gasPrice: 1_000_000_000` |
+| Per-tx cap 16,777,216 | Assert in tests: `assertLt(gasUsed, 16_777_216)` | Assert gas from receipts |
+
+```solidity title="Guard against the Osaka gas cap"
+function test_BatchFitsInOneTx() public {
+    uint256 g = gasleft();
+    vault.processBatch(500);
+    assertLt(g - gasleft(), 16_777_216, "batch exceeds Osaka per-tx gas cap");
+}
+```
+
+<Callout title="Public RPC and forking">
+Fork tests make many state requests. The public RPC works for occasional runs. For CI, use a dedicated provider or your own node to avoid rate limits. See [RPC reliability](/docs/production/rpc-reliability).
+</Callout>

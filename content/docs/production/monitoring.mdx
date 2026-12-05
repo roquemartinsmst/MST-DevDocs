@@ -1,0 +1,72 @@
+---
+title: Monitoring and alerting
+description: Watch contract events, failed transactions, balances and network upgrades so you know about problems before your users do.
+type: how-to
+icon: Activity
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+## What to watch
+
+| Signal | Why | Alert when |
+| --- | --- | --- |
+| Critical events (`OwnershipTransferred`, `RoleGranted`, `Upgraded`, `Paused`) | Privileged actions should never surprise you | Any occurrence |
+| Failed transactions to your contracts | UX bugs, attacks, gas-cap issues | Failure rate above baseline |
+| Hot-wallet / relayer balances | Relayers and keepers stop when they run out of gas | Below N days of runway |
+| TVL / large transfers | Possible exploit | Outflow above threshold |
+| RPC health (latency, errors, block lag) | Your app is only as live as its RPC | Head older than ~15 s (5 blocks) |
+| Network upgrades | Rule changes such as gas cap or opcodes | New entry in the [Network changelog](/docs/tools/changelog) |
+
+## A minimal event watcher
+
+```ts title="watch-critical.ts"
+import { createPublicClient, http, parseAbi } from 'viem';
+
+const client = createPublicClient({ transport: http('{{mainnet.rpc}}') });
+const abi = parseAbi([
+  'event OwnershipTransferred(address indexed previousOwner, address indexed newOwner)',
+  'event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)',
+  'event Upgraded(address indexed implementation)',
+  'event Paused(address account)',
+]);
+
+client.watchContractEvent({
+  address: [VAULT, TOKEN],
+  abi,
+  pollingInterval: 3_000,
+  onLogs: async (logs) => {
+    for (const log of logs) {
+      await fetch(process.env.ALERT_WEBHOOK!, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: `${log.eventName} on ${log.address} — {{mainnet.explorer}}/tx/${log.transactionHash}` }),
+      });
+    }
+  },
+});
+```
+
+## Failed-transaction rate
+
+Scan receipts for your contracts and track `status === 'reverted'` per block window. Decode revert reasons with your ABI to tell user error apart from bugs:
+
+```ts
+const block = await client.getBlock({ blockTag: 'finalized', includeTransactions: true });
+const mine = block.transactions.filter((t) => t.to?.toLowerCase() === VAULT.toLowerCase());
+const receipts = await Promise.all(mine.map((t) => client.getTransactionReceipt({ hash: t.hash })));
+const failed = receipts.filter((r) => r.status === 'reverted').length;
+```
+
+## Chain health
+
+```bash title="Is the RPC fresh?"
+cast block latest --field timestamp --rpc-url {{mainnet.rpc}}   # compare to `date +%s`
+```
+
+Alert if the head is more than about 15 s behind wall-clock time, or if `latest - finalized` grows beyond a few blocks.
+
+## Stay ahead of upgrades
+
+- Watch the [Network changelog](/docs/tools/changelog) and re-run your test suite against Coral when a new upgrade is announced.
+- `web3_clientVersion` tells you which client build an endpoint runs. A change usually means an upgrade has rolled out.

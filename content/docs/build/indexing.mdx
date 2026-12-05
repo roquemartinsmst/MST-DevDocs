@@ -1,0 +1,77 @@
+---
+title: Event indexing and historical data
+description: Query contract events efficiently on MST with eth_getLogs, the MSTScan (Blockscout) API, or your own indexer.
+type: how-to
+icon: Database
+lastReviewed: "2026-11-27"
+---
+
+Contracts emit **events** (logs). Your app reads them to build activity feeds, balances and analytics. Pick the approach that fits your scale:
+
+| Approach | Best for | Trade-offs |
+| --- | --- | --- |
+| `eth_getLogs` over RPC | Small apps, recent history | You page through block ranges yourself |
+| MSTScan (Blockscout) API | Quick lookups of address activity, token transfers, verified contracts | Rate limits, explorer schema |
+| Your own indexer (Ponder, Subsquid, custom) | Production analytics, complex queries | You run the infrastructure |
+
+<Callout type="info" title="Hosted subgraphs">
+No hosted The Graph deployment is published for MST. If you need GraphQL over your contract's events, run your own indexer against the MST RPC. Any EVM indexer that accepts a custom RPC URL and chain ID works.
+</Callout>
+
+## eth_getLogs, done right
+
+**Always query bounded block ranges.** A filter spanning the whole chain returned an empty response in testing.
+
+```ts title="Paginated log scan (viem)"
+import { createPublicClient, http, parseAbiItem } from 'viem';
+
+const client = createPublicClient({ transport: http('{{mainnet.rpc}}') });
+const transfer = parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)');
+
+const STEP = 5_000n; // tune to your provider's limits
+const to = await client.getBlockNumber();
+for (let from = DEPLOY_BLOCK; from <= to; from += STEP) {
+  const logs = await client.getLogs({
+    address: TOKEN,
+    event: transfer,
+    fromBlock: from,
+    toBlock: from + STEP - 1n > to ? to : from + STEP - 1n,
+  });
+  // persist logs…
+}
+```
+
+Tips:
+
+- Start from your contract's **deployment block**, not `0`.
+- Filter by `address` and indexed `topics` so the node can use the bloom filter.
+- Index up to the **`finalized`** block to skip reorg handling. See [Consensus and finality](/docs/understand/consensus#fast-finality).
+- Use [`eth_getBlockReceipts`](/docs/reference/json-rpc/eth-getblockreceipts) to fetch every receipt of a block in one call.
+
+## Live updates
+
+There's no public WebSocket endpoint yet, so `eth_subscribe` isn't available. Poll instead. Every 3 s matches block time:
+
+```ts
+const unwatch = client.watchContractEvent({
+  address: TOKEN,
+  abi,
+  eventName: 'Transfer',
+  pollingInterval: 3_000,
+  onLogs: (logs) => console.log(logs),
+});
+```
+
+## MSTScan (Blockscout) API
+
+MSTScan exposes Blockscout's REST API:
+
+```bash title="Recent transactions"
+curl -s "{{mainnet.explorer}}/api/v2/transactions?filter=validated"
+```
+
+```bash title="Etherscan-compatible RPC API"
+curl -s "{{mainnet.explorerApi}}?module=block&action=eth_block_number"
+```
+
+See the [Blockscout API documentation](https://docs.blockscout.com/devs/apis) for endpoints covering addresses, tokens, logs and smart contracts. Testnet explorers use the same paths on their own domains.

@@ -1,0 +1,76 @@
+---
+title: "Quickstart: Remix IDE"
+description: Compile and deploy a Solidity contract to the MST testnet from your browser with Remix and MetaMask or BridgeKey. No installation needed.
+type: tutorial
+icon: Globe
+networks: [coral, mainnet]
+lastReviewed: "2026-11-27"
+---
+
+<PendingNetworkNotice />
+
+**You'll build:** a `HelloMST` contract deployed from the browser.
+**You need:** MetaMask or the BridgeKey extension with the testnet [added](/docs/start-here/add-to-wallet) and [funded](/docs/start-here/faucet).
+
+<Steps>
+<Step>
+
+### Open Remix and create a file
+
+Go to [remix.ethereum.org](https://remix.ethereum.org). In **File Explorer**, create `HelloMST.sol`:
+
+```solidity title="HelloMST.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.29;
+
+contract HelloMST {
+    string public message = "Hello, MST Blockchain!";
+
+    function setMessage(string calldata newMessage) external {
+        message = newMessage;
+    }
+}
+```
+
+</Step>
+<Step>
+
+### Compile for the right EVM
+
+Open **Solidity Compiler**:
+
+1. Compiler: `0.8.31` (or any version ≥ `{{testnet.solcMin}}`).
+2. Expand **Advanced Configurations** and set **EVM version** to `{{testnet.evmVersion}}`.
+3. Click **Compile HelloMST.sol**.
+
+</Step>
+<Step>
+
+### Connect your wallet
+
+Open **Deploy & Run Transactions**. Under **Environment**, choose **Injected Provider – MetaMask**, or BridgeKey's injected provider. If it's missing, use **Customize this list** to enable it.
+
+Make sure the wallet is on the testnet. Remix should show chain ID `{{testnet.chainId}}` under the environment selector.
+
+</Step>
+<Step>
+
+### Deploy
+
+Click **Deploy** and approve the transaction in your wallet. The contract appears under **Deployed Contracts**.
+
+</Step>
+<Step>
+
+### Interact and inspect
+
+Call `message` (free read) and `setMessage` (a transaction). Copy the contract address and open it on the explorer: `{{testnet.explorer}}/address/<ADDRESS>`.
+
+</Step>
+</Steps>
+
+<Callout title="Deploying a token instead?">
+The [MEP-20 token tutorial](/docs/build/deploy-a-token) uses the OpenZeppelin Wizard to generate a token and opens it directly in Remix.
+</Callout>
+
+To verify a Remix-deployed contract, see [Verify contracts](/docs/build/verify-contracts#remix-or-manual-verification).

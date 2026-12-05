@@ -1,0 +1,39 @@
+---
+title: Regulatory and audit readiness pack
+description: A versioned, dated procurement bundle with security audit reports, PoSA architecture diagrams and data-privacy compliance checklists.
+type: reference
+icon: FolderLock
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+Procurement, risk and compliance teams usually ask the same questions about a blockchain platform. This pack answers them in one place.
+
+## Contents
+
+| Document | Version | Date | Download |
+| --- | --- | --- | --- |
+| Independent security audit reports | — | — | <Pending /> |
+| PoSA consensus architecture diagrams | — | — | <Pending /> |
+| Data-privacy compliance checklist | — | — | <Pending /> |
+| Network operations and incident response overview | — | — | <Pending /> |
+
+<Callout type="info" title="Coming soon">
+Files will be published here, served from `/audit-pack/`, with a version and date on every document. Contact the MST team for early access during an active evaluation.
+</Callout>
+
+## What we can answer today
+
+| Question | Answer | Details |
+| --- | --- | --- |
+| Consensus mechanism | Parlia Proof of Staked Authority, currently 14 active validators on Mainnet | [Consensus](/docs/understand/consensus) |
+| Finality | Fast finality, with the `finalized` block about 1 block behind head (~3–6 s) | [Consensus](/docs/understand/consensus#fast-finality) |
+| Execution environment | EVM, Osaka rule set | [Osaka](/docs/understand/osaka) |
+| Data on-chain | Public by design. Keep personal data off-chain and store hashes or attestations. | [Blueprints](/docs/enterprise/blueprints/real-estate-tokenization) |
+| Explorer / auditability | Every transaction is public on MSTScan (Blockscout) | `{{mainnet.explorer}}` |
+| Key custody model | Non-custodial. Users and institutions hold their own keys. | [Accounts and keys](/docs/understand/accounts) |
+| Fee predictability | 1 gwei gas price, base fee 0 | [Gas model](/docs/understand/gas) |
+
+## Developer portal privacy
+
+This documentation portal uses cookie-less, privacy-first analytics. It never collects wallet addresses or personal data, and none of its interactive tools request keys or signatures.

@@ -1,0 +1,7 @@
+{
+  "title": "Tools & AI",
+  "description": "Utilities, matrices & AI hub",
+  "icon": "Sparkles",
+  "root": true,
+  "pages": ["ai-tools", "buddy-ai", "---Utilities---", "rpc-playground", "compatibility-matrix", "evm-feature-matrix", "changelog"]
+}

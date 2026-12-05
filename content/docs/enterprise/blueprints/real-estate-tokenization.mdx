@@ -1,0 +1,62 @@
+---
+title: "Blueprint: Real estate tokenization (RWA)"
+description: Reference architecture for issuing compliant, permissioned shares of real-world property on MST, from investor onboarding to NAV updates and redemption.
+type: explanation
+icon: Building
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+**Goal:** represent fractional ownership of a property (or fund) as on-chain shares that only verified investors can hold. Keep investor data off-chain, and make NAV and redemptions transparent.
+
+## Architecture
+
+```text
+ Investor ──▶ Onboarding portal (KYC/AML provider) ──▶ Compliance service
+                                                         │ addToWhitelist(addr)
+                                                         ▼
+ Issuer multisig ──▶ RWAShareToken (permissioned ERC-20) ◀── NAV oracle / admin
+                        │  transfer() checks whitelist
+                        │  redeem() burns & emits RedemptionRequested
+                        ▼
+                  Off-chain settlement (fiat payout) ──▶ Indexer / investor dashboard
+```
+
+## Components
+
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `RWAShareToken` | On | ERC-20 with whitelist-gated transfers, admin-set `pricePerShare` (NAV), burn-to-redeem |
+| Compliance service | Off | KYC/AML checks. Writes only **addresses** to the whitelist, never personal data. |
+| Issuer multisig | On | Holds admin and minter roles. Approves NAV updates and mints. |
+| Settlement | Off | Pays redemptions in fiat, then records completion on-chain |
+| Indexer + dashboard | Off | Holdings, NAV history and redemption status from events |
+
+## Build it fast
+
+`create-mst-app` ships this as a template:
+
+```bash
+npx create-mst-app my-rwa --template rwa
+```
+
+It includes `RWAShareToken` (whitelist-gated transfers, admin-set `pricePerShare`, burn-to-redeem emitting `RedemptionRequested`) with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
+
+## Design decisions
+
+- **Privacy**: never put personal data on-chain. Store a whitelist flag or a hash of an off-chain attestation.
+- **Transfer restrictions**: enforce them in `_update` (OpenZeppelin v5) so every path, including `transferFrom`, is covered.
+- **NAV updates**: require the multisig, emit an event every time, and consider a timelock so investors can see changes before they apply.
+- **Corporate actions**: distribute dividends with a pull-based claim contract, so batches don't exceed the **16.7M per-transaction gas cap**.
+- **Finality**: credit subscriptions and redemptions only from **finalized** blocks.
+
+## Why MST for RWA
+
+| Need | MST |
+| --- | --- |
+| Predictable operating cost | 1 gwei gas price. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| Fast settlement | 3 s blocks with finality about 1 block behind head |
+| Standard tooling and audits | Full EVM. Auditors already know ERC-20 and OpenZeppelin. |
+| Passkey-friendly custody | Native P-256 verification (Osaka) for WebAuthn-based smart accounts |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

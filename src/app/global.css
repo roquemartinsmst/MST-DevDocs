@@ -2,6 +2,125 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* ------------------------------------------------------------------
+   MST Developer Docs — design tokens
+   Brand: MST red (#EE0000) + maroon (#9B0000) from the logo mark.
+   Red is reserved for intent (primary actions, active state, links);
+   surfaces stay warm-neutral so long-form reading is calm.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), var(--font-plex), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-mst-red: #ee0000;
+  --color-mst-maroon: #9b0000;
+  --color-mst-ink: #17110f;
+
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #17110f;
+  --color-fd-muted: #f6f3f1;
+  --color-fd-muted-foreground: #6b625d;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #17110f;
+  --color-fd-card: #fbfaf9;
+  --color-fd-card-foreground: #17110f;
+  --color-fd-border: #ebe5e1;
+  --color-fd-primary: #cf1018;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f4f0ed;
+  --color-fd-secondary-foreground: #17110f;
+  --color-fd-accent: #fbeeec;
+  --color-fd-accent-foreground: #8f0b10;
+  --color-fd-ring: #ee0000;
+
+  --color-ok: #0f7b4b;
+  --color-ok-soft: #e7f5ee;
+  --color-warn: #a35a00;
+  --color-warn-soft: #fdf3e2;
+  --color-info: #1f5fbf;
+  --color-info-soft: #eaf1fc;
+}
+
+.dark {
+  --color-fd-background: #0e0c0b;
+  --color-fd-foreground: #eee9e6;
+  --color-fd-muted: #1b1715;
+  --color-fd-muted-foreground: #a69c96;
+  --color-fd-popover: #161312;
+  --color-fd-popover-foreground: #eee9e6;
+  --color-fd-card: #141110;
+  --color-fd-card-foreground: #eee9e6;
+  --color-fd-border: #2a2421;
+  --color-fd-primary: #ff5a52;
+  --color-fd-primary-foreground: #1a0503;
+  --color-fd-secondary: #1d1917;
+  --color-fd-secondary-foreground: #eee9e6;
+  --color-fd-accent: #2a1513;
+  --color-fd-accent-foreground: #ffb3ad;
+  --color-fd-ring: #ff5a52;
+
+  --color-ok: #4cd391;
+  --color-ok-soft: #0f2a1e;
+  --color-warn: #f2b45a;
+  --color-warn-soft: #2d2010;
+  --color-info: #7fb0ff;
+  --color-info-soft: #13213a;
+}
+
+:root {
+  --fd-layout-width: min(100%, 2000px);
+}
+
+/* Align HomeLayout header padding with HomePage sections across viewports */
+#nd-nav .mx-auto {
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  #nd-nav .mx-auto {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  #nd-nav .mx-auto {
+    padding-inline: 3rem;
+  }
+}
+@media (min-width: 1280px) {
+  #nd-nav .mx-auto {
+    padding-inline: 4rem;
+  }
+}
+
+/* Docs notebook layout fills the viewport dynamically so sidebar and TOC dock to the edges */
+#nd-notebook-layout {
+  --fd-layout-width: 100%;
+}
+
+#nd-page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+#nd-page[data-full='true'] {
+  max-width: none;
+}
+
+#nd-page > * {
+  max-width: 100%;
+}
+
+@media (min-width: 1280px) {
+  #nd-page {
+    padding-inline: 3rem;
+    padding-top: 2.5rem;
+  }
+  #nd-toc {
+    padding-inline-end: 1.5rem;
+  }
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -9,4 +128,78 @@ html {
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+body {
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+/* Headings use the brand display face */
+.prose :where(h1, h2, h3, h4),
+h1,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.prose :where(h2) {
+  font-weight: 600;
+}
+
+.prose :where(a):not(:where([class~='not-prose'] *)) {
+  text-decoration-color: color-mix(in oklab, var(--color-fd-primary) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.prose :where(code):not(:where(pre *)) {
+  font-size: 0.86em;
+}
+
+/* Small-caps eyebrow label used across widgets */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* Subtle blueprint grid used on the landing hero */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-ok);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: var(--color-ok);
+  opacity: 0.35;
+  animation: live-pulse 2s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% { transform: scale(0.6); opacity: 0.45; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after { animation: none; }
+}
+
+@media print {
+  #nd-sidebar, header, footer, [data-print-hide] { display: none !important; }
 }

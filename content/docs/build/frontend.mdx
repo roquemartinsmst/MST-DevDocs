@@ -1,0 +1,133 @@
+---
+title: Frontend integration (React and Next.js)
+description: Connect a React or Next.js app to MST with wagmi + viem or ethers v6, supporting MetaMask, BridgeKey and WalletConnect.
+type: how-to
+icon: MonitorSmartphone
+lastReviewed: "2026-11-27"
+---
+
+MST is a standard EVM chain. You define it once as a chain object and every wallet library treats it like any other network.
+
+## 1. Define the chains
+
+```ts title="lib/chains.ts"
+import { defineChain } from 'viem';
+
+export const mstMainnet = defineChain({
+  id: {{mainnet.chainId}},
+  name: '{{mainnet.name}}',
+  nativeCurrency: { name: '{{mainnet.tokenName}}', symbol: '{{mainnet.symbol}}', decimals: 18 },
+  rpcUrls: { default: { http: ['{{mainnet.rpc}}'] } },
+  blockExplorers: { default: { name: 'MSTScan', url: '{{mainnet.explorer}}' } },
+});
+
+export const mstCoral = defineChain({
+  id: {{coral.chainId}},
+  name: '{{coral.name}}',
+  nativeCurrency: { name: '{{coral.symbol}}', symbol: '{{coral.symbol}}', decimals: 18 },
+  rpcUrls: { default: { http: ['{{coral.rpc}}'] } },
+  blockExplorers: { default: { name: 'MSTScan', url: '{{coral.explorer}}' } },
+  testnet: true,
+});
+```
+
+<PendingNetworkNotice network="coral" />
+
+## 2a. wagmi + viem (recommended)
+
+```bash
+npm install wagmi viem @tanstack/react-query
+```
+
+```tsx title="app/providers.tsx"
+'use client';
+import { WagmiProvider, createConfig, http } from 'wagmi';
+import { injected, walletConnect } from 'wagmi/connectors';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { mstMainnet, mstCoral } from '@/lib/chains';
+
+const config = createConfig({
+  chains: [mstMainnet, mstCoral],
+  connectors: [
+    injected(), // MetaMask, BridgeKey and any EIP-6963 wallet
+    walletConnect({ projectId: process.env.NEXT_PUBLIC_WC_PROJECT_ID! }),
+  ],
+  transports: {
+    [mstMainnet.id]: http(),
+    [mstCoral.id]: http(),
+  },
+  ssr: true,
+});
+
+const queryClient = new QueryClient();
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </WagmiProvider>
+  );
+}
+```
+
+```tsx title="components/connect.tsx"
+'use client';
+import { useAccount, useConnect, useDisconnect, useSwitchChain } from 'wagmi';
+import { mstMainnet } from '@/lib/chains';
+
+export function Connect() {
+  const { address, chainId, isConnected } = useAccount();
+  const { connectors, connect } = useConnect();
+  const { disconnect } = useDisconnect();
+  const { switchChain } = useSwitchChain();
+
+  if (!isConnected)
+    return connectors.map((c) => (
+      <button key={c.uid} onClick={() => connect({ connector: c })}>{c.name}</button>
+    ));
+
+  if (chainId !== mstMainnet.id)
+    return <button onClick={() => switchChain({ chainId: mstMainnet.id })}>Switch to MST</button>;
+
+  return <button onClick={() => disconnect()}>{address?.slice(0, 6)}… Disconnect</button>;
+}
+```
+
+`switchChain` calls `wallet_switchEthereumChain`, then `wallet_addEthereumChain` if needed, using your chain definition.
+
+### Read and write a contract
+
+```tsx
+import { useReadContract, useWriteContract } from 'wagmi';
+
+const { data: count } = useReadContract({ address, abi, functionName: 'count' });
+const { writeContract } = useWriteContract();
+// writeContract({ address, abi, functionName: 'increment' })
+```
+
+## 2b. ethers v6
+
+```ts
+import { BrowserProvider, Contract, JsonRpcProvider } from 'ethers';
+
+// read-only, no wallet
+const reader = new JsonRpcProvider('{{mainnet.rpc}}', {{mainnet.chainId}});
+
+// with the user's wallet
+const provider = new BrowserProvider(window.ethereum);
+const signer = await provider.getSigner();
+const counter = new Contract(address, abi, signer);
+await (await counter.increment()).wait();
+```
+
+## Good UX on MST
+
+- **Show finality, not just inclusion.** Blocks arrive every 3 s and finalize about 1 block later. "Confirmed → Final" within about 6 s feels instant.
+- **Detect the wrong network** before every write and offer one-click switching.
+- **Use EIP-6963 discovery** (wagmi's `injected()` does this) so users with both MetaMask and BridgeKey get a choice.
+- **Never request signatures you don't need.** Reading data requires no wallet at all.
+- **Use a fallback RPC** in production: `http()` transports accept `fallback([...])`. See [RPC reliability](/docs/production/rpc-reliability).
+
+<Callout title="Starting from scratch?">
+`npx create-mst-app` generates a Next.js frontend with wallet connection and typed contract hooks already wired up. See [create-mst-app](/docs/build/create-mst-app).
+</Callout>

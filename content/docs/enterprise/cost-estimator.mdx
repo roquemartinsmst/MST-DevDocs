@@ -1,0 +1,41 @@
+---
+title: Transaction cost and throughput estimator
+description: Project daily, monthly and annual transaction costs on MST and compare them with Ethereum, Polygon and a private database. Shareable link and PDF export included.
+type: reference
+icon: Calculator
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+full: true
+---
+
+Set your expected daily volume and transaction type. Inputs are saved in the URL, so **Copy share link** reproduces exactly what you see. **Export PDF** creates a report for procurement or architecture reviews.
+
+<CostEstimator />
+
+## How the numbers are calculated
+
+```text
+cost per tx (token) = gas used × gas price (gwei) ÷ 10⁹
+cost per tx (fiat)  = cost per tx (token) × token price
+daily               = cost per tx (fiat) × daily volume
+monthly / annual    = daily × 30 / 365
+```
+
+| Input | MST value | Source |
+| --- | --- | --- |
+| Gas price | 1 gwei | Observed network gas price (`eth_gasPrice`) |
+| Gas per transaction type | 21,000 / ~65,000 / ~45,000 | Typical values for the operation |
+| Token prices, other chains' gas | Demo values | `config/estimator-rates.json` |
+| Private database | Fixed monthly base + per-million-transaction cost | Demo assumption |
+
+<Callout type="warn" title="Demo prices">
+Fiat prices and the comparison chains' gas prices are **demonstration values** until a live price feed is connected. The timestamp of every price is shown under the table and in the PDF. Use the results for relative comparison, not budgeting.
+</Callout>
+
+## What the estimate doesn't include
+
+- Infrastructure (RPC providers or your own nodes), indexing and monitoring
+- Audits, legal and compliance work
+- Contract deployment (a one-time cost) and storage-heavy operations above the typical gas values
+
+For architecture guidance, see the [blueprints](/docs/enterprise/blueprints/real-estate-tokenization).

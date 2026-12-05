@@ -1,0 +1,22 @@
+{
+  "$comment": "Wallets supported by the Add-to-Wallet button. Detection uses EIP-6963 announcements (rdns when known, otherwise the announced name).",
+  "wallets": [
+    {
+      "id": "metamask",
+      "name": "MetaMask",
+      "rdns": "io.metamask",
+      "match": "metamask",
+      "install": "https://metamask.io/download/",
+      "mobileDeepLink": "https://metamask.app.link/dapp/{host}{path}"
+    },
+    {
+      "id": "bridgekey",
+      "name": "BridgeKey",
+      "rdns": null,
+      "match": "bridgekey",
+      "install": "https://chromewebstore.google.com/detail/bridgekey/bfjojdcfenehemjgjlepdjomkpginlkg",
+      "installMobile": "https://play.google.com/store/apps/details?id=com.bridgekey",
+      "mobileDeepLink": null
+    }
+  ]
+}

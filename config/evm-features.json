@@ -1,0 +1,17 @@
+{
+  "$comment": "Per-network EVM capability matrix. true/false values were verified by executing eth_call probes against the public RPCs on 2026-11-27. null = not yet verified (network not public).",
+  "features": [
+    { "id": "push0", "name": "PUSH0", "kind": "opcode", "code": "0x5F", "fork": "Shanghai", "eip": 3855, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "tstore", "name": "TLOAD / TSTORE", "kind": "opcode", "code": "0x5C / 0x5D", "fork": "Cancun", "eip": 1153, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "mcopy", "name": "MCOPY", "kind": "opcode", "code": "0x5E", "fork": "Cancun", "eip": 5656, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "blobbasefee", "name": "BLOBBASEFEE", "kind": "opcode", "code": "0x4A", "fork": "Cancun", "eip": 7516, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "clz", "name": "CLZ (count leading zeros)", "kind": "opcode", "code": "0x1E", "fork": "Osaka", "eip": 7939, "support": { "mainnet": true, "coral": null, "legacy": false } },
+    { "id": "ecrecover", "name": "ecRecover … blake2f", "kind": "precompile", "code": "0x01–0x09", "fork": "Frontier–Istanbul", "eip": null, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "pointeval", "name": "KZG point evaluation", "kind": "precompile", "code": "0x0A", "fork": "Cancun", "eip": 4844, "support": { "mainnet": true, "coral": null, "legacy": true } },
+    { "id": "bls", "name": "BLS12-381 precompiles", "kind": "precompile", "code": "0x0B–0x11", "fork": "Prague", "eip": 2537, "support": { "mainnet": true, "coral": null, "legacy": false } },
+    { "id": "p256", "name": "P256VERIFY (secp256r1)", "kind": "precompile", "code": "0x100", "fork": "Osaka", "eip": 7951, "support": { "mainnet": true, "coral": null, "legacy": false } },
+    { "id": "modexpcap", "name": "MODEXP 1,024-byte input cap", "kind": "rule", "code": "0x05", "fork": "Osaka", "eip": 7823, "support": { "mainnet": true, "coral": null, "legacy": false } },
+    { "id": "txgascap", "name": "Per-tx gas cap 16,777,216 (2²⁴)", "kind": "rule", "code": "—", "fork": "Osaka", "eip": 7825, "support": { "mainnet": true, "coral": null, "legacy": false } },
+    { "id": "basefee", "name": "EIP-1559 header (baseFee = 0)", "kind": "rule", "code": "0x48", "fork": "London", "eip": 1559, "support": { "mainnet": true, "coral": null, "legacy": true } }
+  ]
+}

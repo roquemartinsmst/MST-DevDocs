@@ -1,0 +1,7 @@
+{
+  "title": "Build & Deploy",
+  "description": "Task-based guides",
+  "icon": "Hammer",
+  "root": true,
+  "pages": ["create-mst-app", "---Smart contracts---", "solidity", "compiler-settings", "deploy-a-token", "verify-contracts", "testing-and-forking", "upgradeable-contracts", "---Applications---", "frontend", "indexing", "---Help---", "troubleshooting", "external:[Ecosystem examples](https://build.mstblockchain.com)"]
+}

@@ -1,0 +1,87 @@
+---
+title: Scaffold a full-stack dApp with create-mst-app
+description: One command sets up Hardhat contracts, a Next.js frontend and testnet/mainnet configs, with eight production-style templates.
+type: how-to
+icon: Package
+lastReviewed: "2026-11-27"
+---
+
+`create-mst-app` is MST's official scaffolder, published as [`@mstblockchain/mst-vibe-kit`](https://www.npmjs.com/package/@mstblockchain/mst-vibe-kit). It generates a Turborepo monorepo with contracts, frontend and shared types already wired together.
+
+```bash
+npx create-mst-app
+```
+
+The CLI asks four questions: project name, template, package manager and whether to run `git init`. For CI or scripts, pass everything as flags:
+
+```bash
+npx create-mst-app my-app --template defi --pm pnpm --git --yes
+```
+
+## What you get
+
+<Files>
+  <Folder name="my-mst-project" defaultOpen>
+    <Folder name="packages" defaultOpen>
+      <Folder name="contracts" defaultOpen>
+        <File name="hardhat.config.ts" />
+      </Folder>
+      <Folder name="frontend" />
+      <Folder name="shared" />
+    </Folder>
+    <File name=".env.example" />
+    <File name=".env.local" />
+    <File name="package.json" />
+    <File name="turbo.json" />
+  </Folder>
+</Files>
+
+| Package | Contents |
+| --- | --- |
+| `packages/contracts` | Hardhat project, Solidity contracts and tests |
+| `packages/frontend` | Next.js starter with wallet connection and generated contract hooks |
+| `packages/shared` | TypeScript types, ABIs and deployed addresses shared by both |
+
+`.env.local` is created for you and ignored by Git. Set `PRIVATE_KEY` there, using a **testnet-only** key while developing.
+
+## Templates
+
+| `--template` | Standard | Includes |
+| --- | --- | --- |
+| `blank` | | Empty Hardhat config + `Hello.sol` |
+| `token` | MEP-20 (ERC-20) | Fungible token with mint/burn roles and a full test suite |
+| `rwa` | Permissioned ERC-20 | `RWAShareToken`: whitelist-gated transfers, admin-set NAV, burn-to-redeem |
+| `defi` | ERC-20 + staking | `ProjectToken`, Synthetix-style `Staking`, linear `Vesting` with cliff and revocation |
+| `demo` | ERC-721 | `DemoNFT` with IPFS (Pinata) minting, gallery UI and an MST SDK playground |
+| `certificate` | Soulbound ERC-721 | Single/batch issue, revocation, public `/verify/[tokenId]` page with QR codes |
+| `insurance` | Parametric | Premium quotes, oracle-restricted payouts, pool funding |
+| `supplychain` | Custody registry | Participant-gated custody transfer, checkpoints, recall, public `/track/[productId]` |
+
+All templates use OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`, and aren't upgradeable by default.
+
+For architecture guidance behind these templates, see the enterprise blueprints for [RWA tokenization](/docs/enterprise/blueprints/real-estate-tokenization), [supply chain](/docs/enterprise/blueprints/supply-chain), [digital certificates](/docs/enterprise/blueprints/digital-certificates), [parametric insurance](/docs/enterprise/blueprints/parametric-insurance) and [vesting and staking](/docs/enterprise/blueprints/token-vesting-and-loyalty).
+
+## Daily workflow
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Local Hardhat node + Next.js on `localhost:3000` |
+| `npm run test` | Contract tests |
+| `npm run compile` | Compile and regenerate TypeScript types |
+| `npm run lint` | Solhint |
+| `npm run deploy:testnet` | Deploy to the testnet |
+| `npm run verify:testnet` | Verify on MSTScan |
+| `npm run deploy:mainnet` | Deploy to Mainnet. Asks you to type `yes, deploy to mainnet`. |
+
+After each deploy, addresses and ABIs are written to `packages/shared/src/contracts.ts` and `packages/contracts/deployments.json`, so the frontend picks them up automatically.
+
+## Before you go to production
+
+<Callout type="warn" title="Check the generated network and compiler config">
+The scaffold ships with the MST network settings that were current when the package was published. Before relying on it:
+
+- Compare `packages/contracts/hardhat.config.ts` with [Network settings](/docs/start-here/networks). Coral may need adding as the default testnet.
+- Set the Solidity `evmVersion` to match the target network. See [Compiler settings](/docs/build/compiler-settings).
+</Callout>
+
+Then follow the [Pre-Mainnet checklist](/docs/production/mainnet-checklist).

@@ -1,0 +1,58 @@
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, typecheck & internal links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Fails on: invalid frontmatter (Diátaxis type / lastReviewed), unknown {{network.field}} tokens,
+      # MDX syntax errors, and TypeScript errors.
+      - run: npm run build
+      - run: npx tsc --noEmit
+      - name: Check internal links
+        run: node scripts/check-links.mjs
+
+  spelling:
+    name: Spelling & terminology
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: streetsidesoftware/cspell-action@v6
+        with:
+          files: 'content/**/*.mdx'
+          config: cspell.json
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  snippets:
+    name: Compile Solidity snippets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Compile example contracts (Osaka target)
+        working-directory: examples
+        run: forge build

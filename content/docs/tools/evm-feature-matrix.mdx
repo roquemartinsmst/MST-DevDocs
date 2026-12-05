@@ -1,0 +1,31 @@
+---
+title: EVM feature matrix (opcodes and precompiles)
+description: Per-network support for opcodes, precompiles and execution rules, with Osaka changes highlighted. Every entry was verified by on-chain probes.
+type: reference
+icon: Grid3x3
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+Each ✓ or ✕ comes from executing a probe (an `eth_call` running the opcode, or calling the precompile) against the network's public RPC. Coral will be filled in once its RPC is public.
+
+<EvmFeatureMatrix />
+
+## Reproduce a probe yourself
+
+```bash title="Does this network support CLZ?"
+# init code: PUSH1 1, CLZ, PUSH0, MSTORE, PUSH1 32, PUSH0, RETURN
+curl -s -X POST {{mainnet.rpc}} -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"data":"0x60011e5f5260205ff3"},"latest"]}'
+# Osaka:     ...00ff   (255 leading zeros)
+# pre-Osaka: "invalid opcode: CLZ"
+```
+
+```bash title="What is the per-transaction gas cap?"
+# init code that loops forever; the error reveals the cap
+curl -s -X POST {{mainnet.rpc}} -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_estimateGas","params":[{"data":"0x5b5f56"}]}'
+# "gas required exceeds allowance (16777216)"
+```
+
+Background on each change: [Osaka EVM changes](/docs/understand/osaka).

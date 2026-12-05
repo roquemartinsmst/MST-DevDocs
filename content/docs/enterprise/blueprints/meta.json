@@ -1,0 +1,12 @@
+{
+  "title": "Blueprints",
+  "pages": [
+    "real-estate-tokenization",
+    "supply-chain",
+    "digital-certificates",
+    "parametric-insurance",
+    "token-vesting-and-loyalty",
+    "passkey-custody-and-gasless",
+    "milestone-escrow"
+  ]
+}

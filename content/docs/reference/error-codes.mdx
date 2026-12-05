@@ -1,0 +1,68 @@
+---
+title: Error code reference
+description: JSON-RPC error codes, common node error messages, EVM revert reasons, wallet errors and SDK exceptions, each mapped to a fix.
+type: reference
+icon: FileExclamationPoint
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-11-27"
+---
+
+## JSON-RPC error codes
+
+| Code | Name | Typical message on MST | Fix |
+| --- | --- | --- | --- |
+| `-32700` | Parse error | `parse error` | Send valid JSON |
+| `-32600` | Invalid request | `invalid request` | Include `jsonrpc: "2.0"`, `method`, `id` |
+| `-32601` | Method not found | `the method X does not exist/is not available` | Method isn't exposed publicly. See [supported methods](/docs/reference/json-rpc). |
+| `-32602` | Invalid params | `invalid argument 0: …` | Check parameter types and hex encoding |
+| `-32603` | Internal error | varies | Retry. Report it if it persists. |
+| `-32000` | Server error (execution / validation) | see table below | Read the message |
+
+## Common `-32000` messages
+
+| Message | Meaning | Fix |
+| --- | --- | --- |
+| `gas required exceeds allowance (16777216)` | Exceeds the Osaka per-transaction cap | Batch the work. See [Osaka](/docs/understand/osaka). |
+| `invalid opcode: CLZ` | Osaka bytecode on Legacy Testnet | Compile with `evmVersion: "cancun"` for Legacy |
+| `one or more of base/exponent/modulus length exceeded 1024 bytes` | MODEXP input cap (Osaka) | Use inputs of 1,024 bytes or less |
+| `execution reverted` / `execution reverted: <reason>` | Contract `revert` / `require` failed | Decode the reason with your ABI |
+| `nonce too low` | The nonce has already been used | Refresh with `eth_getTransactionCount(addr, "pending")` |
+| `replacement transaction underpriced` | Same-nonce replacement doesn't pay more | Raise the gas price |
+| `insufficient funds for gas * price + value` | Balance too low | Fund the account or lower `gasLimit` |
+| `intrinsic gas too low` | `gas` is below the base cost (21,000 + calldata) | Use `eth_estimateGas` |
+| `typed transaction too short` | Malformed raw transaction | Re-sign with your library |
+| `invalid chain id for signer` | Signed for another chain | Use chain ID `{{mainnet.chainId}}` (Mainnet) |
+| `N neither within the range [1,M] nor the range [-3,-1]` | Bad `eth_getFinalizedBlock` threshold | Use 1…M (M = active validators) or -1/-2/-3 |
+| `notifications not supported` | `eth_subscribe` over HTTP | Poll, or use a WebSocket endpoint when one is published |
+| `stack underflow` / `stack limit reached 1024` | Malformed bytecode or deep recursion | Fix the contract or call data |
+
+## EVM revert reasons
+
+| Revert | Source | Meaning |
+| --- | --- | --- |
+| `Error(string)` (`0x08c379a0`) | `require(cond, "msg")` / `revert("msg")` | Decoded as a reason string |
+| `Panic(uint256)` (`0x4e487b71`) | Compiler checks | `0x01` assert, `0x11` overflow, `0x12` divide by zero, `0x32` array index out of bounds, `0x41` out of memory |
+| Custom error (4-byte selector) | `revert MyError(...)` | Decode with the contract ABI (`cast 4byte-decode`, viem `decodeErrorResult`) |
+| Empty revert data | `revert()` or out of gas | Check gas usage and the access-control path |
+
+## Wallet (EIP-1193) errors
+
+| Code | Meaning | What your UI should do |
+| --- | --- | --- |
+| `4001` | User rejected the request | Show a neutral notice, not an error |
+| `4100` | Unauthorized (account not connected) | Ask the user to connect |
+| `4200` | Method not supported by the wallet | Fall back to manual instructions |
+| `4900` / `4901` | Wallet disconnected from all chains / this chain | Prompt to reconnect or switch |
+| `4902` | Chain not added (from `wallet_switchEthereumChain`) | Call `wallet_addEthereumChain` |
+| `-32002` | Request already pending in the wallet | Tell the user to open their wallet |
+
+## SDK exceptions
+
+| Exception | Package | Cause |
+| --- | --- | --- |
+| `ProviderError` | JS & Python SDK | RPC unreachable, timeout, bad response |
+| `TransactionError` | JS & Python SDK | Validation failure or rejected submission |
+| `WalletError` | JS & Python SDK | Invalid private key or signer setup |
+| `ValueError` | Python SDK | Unknown network name passed to `Client` |
+
+For step-by-step fixes to the most common problems, see the [Troubleshooting registry](/docs/build/troubleshooting).

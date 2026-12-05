@@ -1,0 +1,60 @@
+---
+title: "Blueprint: Parametric insurance and automated claims"
+description: Reference architecture for pool-funded parametric insurance on MST with premium quoting, oracle-verified triggers and automated claims settlement.
+type: explanation
+icon: Umbrella
+networks: [mainnet]
+lastReviewed: "2026-12-05"
+---
+
+**Goal:** issue transparent policies backed by an on-chain liquidity pool, and settle claims automatically within seconds when an agreed threshold (weather, flight delay, SLA downtime) is met.
+
+## Architecture
+
+```text
+ Liquidity providers ── fundPool() ──────────────────┐
+                                                     ▼
+ Policyholder ── buyPolicy(quote) ──▶ ParametricPool (ERC-20 / MSTC)
+                                                     ▲
+ Oracle / attestation service ─ submitTrigger(id) ───┘
+                                                     │  if finalized & threshold met
+                                                     ▼
+                                       claimPayout(policyId) ──▶ Policyholder
+```
+
+## Components
+
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `ParametricPool` | On | Quotes premiums, tracks active coverage, holds reserves, enforces `maxLiability <= poolBalance` |
+| Oracle / attestor | Off + On | Signs or relays external measurements (rainfall, flight status, uptime) to an oracle contract |
+| `AccessControl` + `Pausable` | On | Restricts trigger submission to approved oracle addresses and lets a multisig pause new policies |
+| Underwriting & claims UI | Off | Displays policy terms, coverage window, oracle feed history and payout status |
+
+## Build it fast
+
+`create-mst-app` ships this as a template:
+
+```bash
+npx create-mst-app my-insurance --template insurance
+```
+
+It includes premium quotes, oracle-restricted payouts and pool funding with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
+
+## Design decisions
+
+- **Solvency caps**: lock reserves per active policy so the pool can always pay worst-case claims across all open policies simultaneously.
+- **Oracle finality and quorum**: require signed multi-source attestations or a dispute window before releasing funds. Only treat policy purchases as active once their funding transaction sits in a **finalized** block.
+- **Time math**: convert policy durations to timestamps or MST's **28,800 blocks/day** (~3.0 s block time). Use timestamps for calendar dates, and check block timestamps rather than `block.prevrandao`.
+- **No PII on-chain**: store policy IDs and hashed underwriting records on-chain; keep policyholder identity and KYC documents off-chain.
+- **Oracle dependencies**: watch [Canonical contracts](/docs/understand/precompiles#canonical-contracts) for official price or data feeds, or operate a dedicated attestor multisig.
+
+## Why MST for insurance
+
+| Need | MST |
+| --- | --- |
+| Micro-policies viable | 1 gwei gas price keeps small-ticket policy issuance and payouts economical. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| Fast claims settlement | ~3 s blocks with finality about 1 block behind head |
+| Controlled risk | Standard OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard` patterns |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

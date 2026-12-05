@@ -1,0 +1,111 @@
+---
+title: JavaScript / TypeScript SDK
+description: Reference for @mstblockchain/mst-sdk, a lightweight client, provider and signer for MST built on ethers v6.
+type: reference
+icon: FileCode
+networks: [mainnet, legacy]
+lastReviewed: "2026-11-27"
+---
+
+| | |
+| --- | --- |
+| Package | [`@mstblockchain/mst-sdk`](https://www.npmjs.com/package/@mstblockchain/mst-sdk) |
+| Current version | `1.0.0` (published 2026-04-14) |
+| Dependency | `ethers` ^6.16 |
+| License | ISC |
+
+```bash
+npm install @mstblockchain/mst-sdk ethers
+```
+
+<Callout type="info" title="Package name">
+The package README shows `npm install blockchain-sdk` and `require('blockchain-sdk')`. The package is published on npm as **`@mstblockchain/mst-sdk`**, so install and import it by that name.
+</Callout>
+
+<Callout type="warn" title="Handle private keys server-side only">
+The SDK's `Client` takes a private key for signing. Use it in **backend services, scripts and bots**, with the key loaded from a secrets manager or environment variable. In browser dApps, let the user's wallet sign instead (wagmi/viem). See [Frontend integration](/docs/build/frontend).
+</Callout>
+
+## Quick start
+
+```js
+const { Client } = require('@mstblockchain/mst-sdk');
+
+const client = new Client('{{mainnet.rpc}}', process.env.PRIVATE_KEY);
+
+const balance = await client.provider.getBalance('0x…'); // wei
+const block = await client.provider.getBlockNumber();
+```
+
+### Send MSTC
+
+```js
+const to = '0x…';
+const amount = '1000000000000000000'; // 1 MSTC in wei
+
+const gas = await client.signer.estimateGas('sendNative', [to, amount]);
+const txHash = await client.signer.sendNative(to, amount);
+const receipt = await client.provider.waitForTransaction(txHash);
+```
+
+### Deploy a contract
+
+```js
+const txHash = await client.signer.deploy(abi, bytecode, ['constructor arg']);
+const receipt = await client.provider.waitForTransaction(txHash);
+console.log('Deployed at', receipt.contractAddress);
+```
+
+## API
+
+### `Client`
+
+| Member | Description |
+| --- | --- |
+| `new Client(rpcUrl, privateKey?)` | Creates a provider, and a signer if a key is given |
+| `Client.createRandom(rpcUrl)` | Client with a freshly generated key. For tests only. |
+| `client.provider` | [`Provider`](#provider) instance |
+| `client.signer` | [`Signer`](#signer) instance (when a key was supplied) |
+
+### Provider
+
+Read-only, no key needed.
+
+| Method | Returns |
+| --- | --- |
+| `getBlockNumber()` | Latest block number |
+| `getBalance(address)` | Balance in wei |
+| `getTransactionReceipt(hash)` | Receipt, or `null` while pending |
+| `waitForTransaction(hash)` | Resolves with the receipt once mined |
+| `estimateGas(tx)` | Gas estimate for a raw transaction object |
+
+### Signer
+
+| Method | Description |
+| --- | --- |
+| `getAddress()` | Signer's address |
+| `estimateGas(method, args)` | Estimate for `'sendNative'`, `'sendToken'` or `'deploy'` |
+| `sendNative(to, amountWei)` | Transfer MSTC. Returns the transaction hash. |
+| `sendToken(tokenAddress, to, amount)` | Transfer an ERC-20 / MEP-20 token |
+| `deploy(abi, bytecode, args?)` | Deploy a contract. Returns the transaction hash. |
+| `sendTransaction(tx)` | Sign and broadcast an arbitrary transaction |
+| `getPrivateKey()` | Returns the key. Avoid logging it. |
+
+### Errors
+
+| Class | Thrown when |
+| --- | --- |
+| `ProviderError` | Network or RPC failures |
+| `TransactionError` | Validation or on-chain submission failures |
+| `WalletError` | Invalid private key or signer initialization |
+
+See also the [Error code reference](/docs/reference/error-codes).
+
+## When to use the SDK vs viem/ethers
+
+| Use the MST SDK | Use viem / ethers directly |
+| --- | --- |
+| Quick backend scripts, bots, payouts | Browser dApps with user wallets |
+| Teams that want a minimal, MST-focused API | Full control: typed ABIs, multicall, events, fallbacks |
+
+Links: [npm](https://www.npmjs.com/package/@mstblockchain/mst-sdk)

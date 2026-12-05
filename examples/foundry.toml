@@ -1,0 +1,8 @@
+# Compiles the Solidity snippets used in the docs (CI: PR checks → snippets).
+[profile.default]
+src = "src"
+out = "out"
+solc_version = "0.8.31"
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 200

@@ -1,0 +1,125 @@
+---
+title: Deploy to Mainnet
+description: Production deployment to MST Mainnet with Hardhat or Foundry scripts, including chain-ID guards, secret handling, verification and post-deploy steps.
+type: how-to
+icon: Rocket
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+<Callout type="warn" title="Before you start">
+Finish the [Pre-Mainnet checklist](/docs/production/mainnet-checklist). Deployments can't be undone.
+</Callout>
+
+## Configure
+
+<Tabs items={['Hardhat', 'Foundry']} groupId="tool" persist>
+<Tab value="Hardhat">
+
+```js title="hardhat.config.js"
+require('@nomicfoundation/hardhat-toolbox');
+require('dotenv').config();
+
+module.exports = {
+  solidity: {
+    version: '0.8.31',
+    settings: { evmVersion: '{{mainnet.evmVersion}}', optimizer: { enabled: true, runs: 200 } },
+  },
+  networks: {
+    mstMainnet: {
+      url: process.env.MST_RPC_URL ?? '{{mainnet.rpc}}',
+      chainId: {{mainnet.chainId}},
+      accounts: process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [],
+    },
+  },
+  etherscan: {
+    apiKey: { mstMainnet: 'empty' },
+    customChains: [
+      {
+        network: 'mstMainnet',
+        chainId: {{mainnet.chainId}},
+        urls: { apiURL: '{{mainnet.explorerApi}}', browserURL: '{{mainnet.explorer}}' },
+      },
+    ],
+  },
+};
+```
+
+</Tab>
+<Tab value="Foundry">
+
+```toml title="foundry.toml"
+[profile.default]
+solc_version = "0.8.31"
+evm_version = "{{mainnet.evmVersion}}"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+mst_mainnet = "${MST_RPC_URL}"
+```
+
+```bash
+export MST_RPC_URL={{mainnet.rpc}}
+cast wallet import mst-deployer --interactive   # or use --ledger
+```
+
+</Tab>
+</Tabs>
+
+## Guard the chain ID in your script
+
+```js title="scripts/deploy.js"
+const hre = require('hardhat');
+
+async function main() {
+  const { chainId } = await hre.ethers.provider.getNetwork();
+  if (chainId !== {{mainnet.chainId}}n) throw new Error(`Refusing to deploy: connected to chain ${chainId}`);
+
+  const [deployer] = await hre.ethers.getSigners();
+  console.log('Deployer', deployer.address, 'balance', hre.ethers.formatEther(await hre.ethers.provider.getBalance(deployer)));
+
+  const token = await hre.ethers.deployContract('MyToken', [process.env.MULTISIG]);
+  await token.waitForDeployment();
+  console.log('MyToken', await token.getAddress());
+}
+
+main().catch((e) => { console.error(e); process.exitCode = 1; });
+```
+
+## Deploy
+
+<Tabs items={['Hardhat', 'Foundry']} groupId="tool" persist>
+<Tab value="Hardhat">
+
+```bash
+npx hardhat run scripts/deploy.js --network mstMainnet
+npx hardhat verify --network mstMainnet <ADDRESS> <MULTISIG>
+```
+
+</Tab>
+<Tab value="Foundry">
+
+```bash
+forge script script/Deploy.s.sol \
+  --rpc-url mst_mainnet --account mst-deployer --broadcast \
+  --verify --verifier blockscout --verifier-url {{mainnet.explorerApi}}/
+```
+
+Foundry writes a full record to `broadcast/Deploy.s.sol/{{mainnet.chainId}}/run-latest.json`. Commit it.
+
+</Tab>
+</Tabs>
+
+## After deployment
+
+1. **Verify** every contract, and link proxies to their implementations on MSTScan.
+2. **Hand over ownership** to the multisig, then confirm on-chain that the deployer no longer has privileged roles.
+3. **Record** addresses, ABIs, the commit hash and the deployment block in your address book.
+4. **Tag** the release commit (`git tag v1.0.0-mainnet`).
+5. **Turn on monitoring**. See [Monitoring and alerting](/docs/production/monitoring).
+6. **Test emergency controls**, for example pause/unpause from the multisig.
+
+<Callout title="Using create-mst-app?">
+`npm run deploy:mainnet` prints the target chain and asks you to type `yes, deploy to mainnet` before broadcasting. Addresses are written to `packages/shared/src/contracts.ts`.
+</Callout>

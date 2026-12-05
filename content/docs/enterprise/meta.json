@@ -1,0 +1,7 @@
+{
+  "title": "Enterprise",
+  "description": "Architect & CTO track",
+  "icon": "Landmark",
+  "root": true,
+  "pages": ["cost-estimator", "---Blueprints---", "...blueprints", "---Adoption---", "migrate-from-ethereum", "audit-readiness"]
+}

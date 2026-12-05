@@ -1,0 +1,31 @@
+{
+  "$comment": "Network changelog, newest first. Fill in release dates and upgrade names as they are announced. Only facts observed on-chain are pre-filled.",
+  "entries": [
+    {
+      "id": "coral-launch",
+      "date": null,
+      "network": "coral",
+      "version": "Coral",
+      "title": "Coral Testnet (first ocean-species upgrade)",
+      "status": "upcoming",
+      "changes": ["New default testnet mirroring Mainnet Osaka execution rules."],
+      "impact": "Point testnet tooling at Coral once its chain ID and RPC are published. Legacy Testnet remains available during migration."
+    },
+    {
+      "id": "mainnet-osaka",
+      "date": null,
+      "network": "mainnet",
+      "version": "Geth/v1.7.8",
+      "title": "Osaka execution rules active on Mainnet",
+      "status": "live",
+      "changes": [
+        "CLZ opcode (EIP-7939)",
+        "P256VERIFY precompile at 0x100 (EIP-7951)",
+        "MODEXP inputs capped at 1,024 bytes (EIP-7823)",
+        "Per-transaction gas limit capped at 16,777,216 (EIP-7825)",
+        "Prague BLS12-381 precompiles available (EIP-2537)"
+      ],
+      "impact": "Transactions requesting more than 16,777,216 gas are rejected. Compile with evmVersion \"osaka\" (solc ≥ 0.8.29) to use CLZ."
+    }
+  ]
+}

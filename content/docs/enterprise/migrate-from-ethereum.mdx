@@ -1,0 +1,94 @@
+---
+title: Migrate from Ethereum or Polygon
+description: Move an existing EVM application to MST by swapping endpoints and chain IDs, then checking the handful of behavioral differences that matter.
+type: how-to
+icon: ArrowRightLeft
+networks: [mainnet]
+lastReviewed: "2026-11-27"
+---
+
+Most EVM apps migrate with **configuration changes only**. Work through the steps, then check the compatibility table.
+
+<Steps>
+<Step>
+
+### Swap network configuration
+
+| Setting | Ethereum | Polygon PoS | **MST Mainnet** |
+| --- | --- | --- | --- |
+| Chain ID | 1 | 137 | **`{{mainnet.chainId}}`** |
+| Native currency | ETH | POL | **`{{mainnet.symbol}}`** (18 decimals) |
+| RPC | your provider | your provider | **`{{mainnet.rpc}}`** |
+| Explorer | Etherscan | Polygonscan | **`{{mainnet.explorer}}`** (Blockscout, no API key) |
+| Block time | ~12 s | ~2 s | **3.0 s** |
+
+Update Hardhat/Foundry networks, frontend chain definitions ([Frontend](/docs/build/frontend)), backend RPC URLs and explorer links.
+
+</Step>
+<Step>
+
+### Recompile for the right EVM
+
+Set `evmVersion: "osaka"` (solc ≥ 0.8.29). If you compiled for an older target, that bytecode still runs. See [Compiler settings](/docs/build/compiler-settings).
+
+</Step>
+<Step>
+
+### Check the per-transaction gas cap
+
+Ethereum and Polygon contracts sometimes rely on transactions above 16.7M gas, such as big batch mints, airdrops or migrations. On MST these are **rejected**. Find them in tests:
+
+```bash
+forge test --gas-report   # look for any function > 16,777,216
+```
+
+Split them into batches. See [Osaka](/docs/understand/osaka#1-the-16777216-per-transaction-gas-cap).
+
+</Step>
+<Step>
+
+### Replace chain-specific dependencies
+
+| Dependency | Action on MST |
+| --- | --- |
+| Multicall3 at `0xcA11…CA11` | Not deployed. Deploy your own or remove the batching. |
+| Chainlink / oracle feeds | Use the oracle listed in [Canonical contracts](/docs/understand/precompiles#canonical-contracts), or a provider that supports MST |
+| Safe multisig | Deploy and verify your own until a canonical one is listed |
+| Bridged tokens (USDC, WETH…) | Use MST-native or bridged addresses published by the token issuer |
+| The Graph subgraphs | Self-host an indexer ([Indexing](/docs/build/indexing)) |
+| `block.prevrandao` randomness | Not random on MST (returns `2`). Use commit-reveal or an oracle VRF. |
+
+</Step>
+<Step>
+
+### Retune time-based logic
+
+Contracts or bots that convert time to blocks need updating: **28,800 blocks/day** on MST, compared with ~7,200 on Ethereum.
+
+</Step>
+<Step>
+
+### Deploy and verify
+
+Follow [Deploy to Mainnet](/docs/production/deploy-to-mainnet) and the [Pre-Mainnet checklist](/docs/production/mainnet-checklist).
+
+</Step>
+</Steps>
+
+## Compatibility at a glance
+
+| Area | Status on MST |
+| --- | --- |
+| Solidity / Vyper bytecode | ✓ Identical |
+| ethers, viem, web3.js, web3.py, wagmi | ✓ Unchanged, with a new chain config |
+| Hardhat, Foundry, Remix | ✓ |
+| MetaMask, BridgeKey, WalletConnect | ✓ |
+| EIP-1559 transactions | ✓ (base fee = 0) |
+| Legacy transactions | ✓ |
+| Cancun, Prague and Osaka features | ✓ on Mainnet. See the [EVM matrix](/docs/tools/evm-feature-matrix). |
+| `debug_*` / `trace_*` RPC | ✗ on public endpoints |
+| Transactions > 16,777,216 gas | ✗ |
+
+## Cost difference
+
+Compare your current per-transaction spend with MST in the [cost estimator](/docs/enterprise/cost-estimator).

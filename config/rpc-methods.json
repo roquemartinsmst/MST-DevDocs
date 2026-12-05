@@ -1,0 +1,271 @@
+{
+  "$comment": "JSON-RPC methods exposed by the public MST RPC endpoints. Availability verified against Mainnet on 2026-11-27 (rpc_modules = eth, net, rpc, web3). `tryIt` = safe read-only call the docs can execute from the browser. `example` params may use {{sample.*}} tokens resolved per network by the UI.",
+  "unavailable": [
+    { "pattern": "debug_*", "reason": "Not exposed on public RPC (method does not exist/is not available)." },
+    { "pattern": "trace_*", "reason": "Not exposed on public RPC." },
+    { "pattern": "txpool_*", "reason": "Not exposed on public RPC." },
+    { "pattern": "admin_* / miner_* / personal_*", "reason": "Node administration APIs are never public." },
+    { "pattern": "eth_subscribe", "reason": "Requires a WebSocket endpoint; HTTP returns \"notifications not supported\". No public WebSocket endpoint is published yet." },
+    { "pattern": "eth_hashrate, eth_protocolVersion", "reason": "Removed in modern Geth-based clients." }
+  ],
+  "methods": [
+    {
+      "name": "web3_clientVersion", "namespace": "web3", "category": "Node",
+      "summary": "Returns the client name and version of the node serving the request.",
+      "params": [], "returns": { "type": "string", "description": "Client identifier, e.g. Geth/v1.7.8-…/linux-amd64/go1.25.0." },
+      "example": [], "tryIt": true,
+      "mstNotes": "MST runs a Geth-derived client with its own versioning (v1.7.x). Use it to confirm which client build a provider runs after network upgrades."
+    },
+    {
+      "name": "web3_sha3", "namespace": "web3", "category": "Node",
+      "summary": "Returns the Keccak-256 hash of the given data (not the standardized SHA3-256).",
+      "params": [{ "name": "data", "type": "DATA (hex)", "required": true, "description": "Bytes to hash, hex-encoded." }],
+      "returns": { "type": "DATA, 32 bytes", "description": "Keccak-256 hash." },
+      "example": ["0x68656c6c6f"], "tryIt": true
+    },
+    {
+      "name": "net_version", "namespace": "net", "category": "Node",
+      "summary": "Returns the network ID as a decimal string. On MST it equals the chain ID.",
+      "params": [], "returns": { "type": "string", "description": "Network ID in decimal." },
+      "example": [], "tryIt": true
+    },
+    {
+      "name": "net_listening", "namespace": "net", "category": "Node",
+      "summary": "Returns true if the node is actively listening for peer connections.",
+      "params": [], "returns": { "type": "boolean", "description": "Listening state." },
+      "example": [], "tryIt": true
+    },
+    {
+      "name": "net_peerCount", "namespace": "net", "category": "Node",
+      "summary": "Returns the number of peers currently connected to the serving node.",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Peer count (hex)." },
+      "example": [], "tryIt": true
+    },
+    {
+      "name": "eth_chainId", "namespace": "eth", "category": "Network",
+      "summary": "Returns the EIP-155 chain ID used for transaction signing.",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Chain ID (hex)." },
+      "example": [], "tryIt": true,
+      "mstNotes": "Always verify this before signing. Wrong chain ID is the most common cause of rejected transactions — see Troubleshooting."
+    },
+    {
+      "name": "eth_syncing", "namespace": "eth", "category": "Network",
+      "summary": "Returns sync status. false when the node is fully synced.",
+      "params": [], "returns": { "type": "false | object", "description": "false, or an object with startingBlock, currentBlock, highestBlock." },
+      "example": [], "tryIt": true
+    },
+    {
+      "name": "eth_blockNumber", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns the number of the most recent block.",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Latest block number (hex)." },
+      "example": [], "tryIt": true,
+      "mstNotes": "Blocks are produced every 3.0 s."
+    },
+    {
+      "name": "eth_getBlockByNumber", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns a block by number or tag.",
+      "params": [
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number (hex) or latest, safe, finalized, earliest, pending." },
+        { "name": "fullTransactions", "type": "boolean", "required": true, "description": "true for full transaction objects, false for hashes only." }
+      ],
+      "returns": { "type": "object | null", "description": "Block object, or null if not found." },
+      "example": ["latest", false], "tryIt": true,
+      "mstNotes": "MST block headers include standard post-Cancun fields (baseFeePerGas, blobGasUsed, excessBlobGas) plus an extra milliTimestamp field (milliseconds). baseFeePerGas is currently 0x0. On Mainnet the finalized tag trails latest by about one block."
+    },
+    {
+      "name": "eth_getBlockByHash", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns a block by hash.",
+      "params": [
+        { "name": "hash", "type": "DATA, 32 bytes", "required": true, "description": "Block hash." },
+        { "name": "fullTransactions", "type": "boolean", "required": true, "description": "true for full transaction objects." }
+      ],
+      "returns": { "type": "object | null", "description": "Block object, or null." },
+      "example": ["{{sample.blockHash}}", false], "tryIt": true
+    },
+    {
+      "name": "eth_getBlockReceipts", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns all transaction receipts of a block in one call.",
+      "params": [{ "name": "block", "type": "QUANTITY | TAG | hash", "required": true, "description": "Block number, tag or hash." }],
+      "returns": { "type": "array", "description": "Array of receipt objects." },
+      "example": ["latest"], "tryIt": true,
+      "mstNotes": "Prefer this over N × eth_getTransactionReceipt when indexing a block."
+    },
+    {
+      "name": "eth_getBlockTransactionCountByNumber", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns the number of transactions in a block.",
+      "params": [{ "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }],
+      "returns": { "type": "QUANTITY", "description": "Transaction count." },
+      "example": ["latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getFinalizedBlock", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns the latest block that has been finalized by the validator set (fast finality).",
+      "params": [
+        { "name": "verifiedValidatorNum", "type": "integer", "required": true, "description": "Attestation threshold: an integer from 1 to the active validator count (currently 14 on Mainnet), or one of the presets -1, -2, -3." },
+        { "name": "fullTransactions", "type": "boolean", "required": true, "description": "true for full transaction objects." }
+      ],
+      "returns": { "type": "object", "description": "Block object." },
+      "example": [-3, false], "tryIt": true,
+      "mstNotes": "MST-specific (not in the Ethereum spec). Out-of-range values return an error naming the accepted ranges, which also reveals the current validator-set size. Not served on Legacy Testnet."
+    },
+    {
+      "name": "eth_getHeaderByNumber", "namespace": "eth", "category": "Blocks",
+      "summary": "Returns only the block header (no transactions) for a number or tag.",
+      "params": [{ "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }],
+      "returns": { "type": "object", "description": "Header object." },
+      "example": ["latest"], "tryIt": true,
+      "mstNotes": "Geth extension. Lighter than eth_getBlockByNumber when you only need header fields."
+    },
+    {
+      "name": "eth_gasPrice", "namespace": "eth", "category": "Gas & fees",
+      "summary": "Returns the current suggested gas price in wei.",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Gas price in wei (hex)." },
+      "example": [], "tryIt": true,
+      "mstNotes": "Currently 0x3b9aca00 = 1 gwei on Mainnet and Legacy Testnet."
+    },
+    {
+      "name": "eth_maxPriorityFeePerGas", "namespace": "eth", "category": "Gas & fees",
+      "summary": "Returns the suggested priority fee (tip) for EIP-1559 transactions.",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Priority fee in wei." },
+      "example": [], "tryIt": true,
+      "mstNotes": "Because baseFeePerGas is 0, the priority fee is effectively the whole gas price (1 gwei)."
+    },
+    {
+      "name": "eth_feeHistory", "namespace": "eth", "category": "Gas & fees",
+      "summary": "Returns historical base fees, gas-used ratios and optional reward percentiles.",
+      "params": [
+        { "name": "blockCount", "type": "QUANTITY", "required": true, "description": "Number of blocks to return." },
+        { "name": "newestBlock", "type": "QUANTITY | TAG", "required": true, "description": "Highest block of the range." },
+        { "name": "rewardPercentiles", "type": "number[]", "required": true, "description": "Percentiles of priority fees to sample (may be empty)." }
+      ],
+      "returns": { "type": "object", "description": "oldestBlock, baseFeePerGas[], gasUsedRatio[], reward[][], baseFeePerBlobGas[], blobGasUsedRatio[]." },
+      "example": ["0x5", "latest", [25, 75]], "tryIt": true
+    },
+    {
+      "name": "eth_blobBaseFee", "namespace": "eth", "category": "Gas & fees",
+      "summary": "Returns the current blob base fee (EIP-4844).",
+      "params": [], "returns": { "type": "QUANTITY", "description": "Blob base fee in wei." },
+      "example": [], "tryIt": true
+    },
+    {
+      "name": "eth_getBalance", "namespace": "eth", "category": "State",
+      "summary": "Returns the native MSTC balance of an account in wei.",
+      "params": [
+        { "name": "address", "type": "DATA, 20 bytes", "required": true, "description": "Account address." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }
+      ],
+      "returns": { "type": "QUANTITY", "description": "Balance in wei (1 MSTC = 10^18 wei)." },
+      "example": ["{{sample.address}}", "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getTransactionCount", "namespace": "eth", "category": "State",
+      "summary": "Returns the nonce (number of transactions sent) of an address.",
+      "params": [
+        { "name": "address", "type": "DATA, 20 bytes", "required": true, "description": "Account address." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Use pending to include queued transactions." }
+      ],
+      "returns": { "type": "QUANTITY", "description": "Nonce." },
+      "example": ["{{sample.address}}", "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getCode", "namespace": "eth", "category": "State",
+      "summary": "Returns the deployed bytecode at an address (0x for EOAs).",
+      "params": [
+        { "name": "address", "type": "DATA, 20 bytes", "required": true, "description": "Contract address." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }
+      ],
+      "returns": { "type": "DATA", "description": "Bytecode." },
+      "example": ["{{sample.contract}}", "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getStorageAt", "namespace": "eth", "category": "State",
+      "summary": "Returns the value of a storage slot.",
+      "params": [
+        { "name": "address", "type": "DATA, 20 bytes", "required": true, "description": "Contract address." },
+        { "name": "slot", "type": "QUANTITY", "required": true, "description": "Storage slot index." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }
+      ],
+      "returns": { "type": "DATA, 32 bytes", "description": "Slot value." },
+      "example": ["{{sample.contract}}", "0x0", "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getProof", "namespace": "eth", "category": "State",
+      "summary": "Returns the account and storage Merkle proofs (EIP-1186).",
+      "params": [
+        { "name": "address", "type": "DATA, 20 bytes", "required": true, "description": "Account address." },
+        { "name": "storageKeys", "type": "DATA[]", "required": true, "description": "Storage slots to prove." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }
+      ],
+      "returns": { "type": "object", "description": "accountProof, balance, codeHash, nonce, storageHash, storageProof[]." },
+      "example": ["{{sample.contract}}", [], "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_call", "namespace": "eth", "category": "Execution",
+      "summary": "Executes a message call against state without creating a transaction.",
+      "params": [
+        { "name": "transaction", "type": "object", "required": true, "description": "{ from?, to, gas?, gasPrice?, value?, data }." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": true, "description": "Block number or tag." }
+      ],
+      "returns": { "type": "DATA", "description": "Return data of the call." },
+      "example": [{ "to": "{{sample.token}}", "data": "0x06fdde03" }, "latest"], "tryIt": true,
+      "mstNotes": "The example calls name() on the GovToken system contract. Calls are subject to the same 16,777,216 gas cap as transactions on Osaka networks."
+    },
+    {
+      "name": "eth_estimateGas", "namespace": "eth", "category": "Execution",
+      "summary": "Estimates the gas a transaction would use.",
+      "params": [
+        { "name": "transaction", "type": "object", "required": true, "description": "Same shape as eth_call." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": false, "description": "Defaults to latest." }
+      ],
+      "returns": { "type": "QUANTITY", "description": "Estimated gas." },
+      "example": [{ "to": "{{sample.address}}", "value": "0x0" }], "tryIt": true,
+      "mstNotes": "On Mainnet, estimates above 16,777,216 fail with \"gas required exceeds allowance (16777216)\" — the Osaka per-transaction cap. Split the work into several transactions."
+    },
+    {
+      "name": "eth_createAccessList", "namespace": "eth", "category": "Execution",
+      "summary": "Generates an EIP-2930 access list for a transaction.",
+      "params": [
+        { "name": "transaction", "type": "object", "required": true, "description": "Same shape as eth_call." },
+        { "name": "block", "type": "QUANTITY | TAG", "required": false, "description": "Defaults to latest." }
+      ],
+      "returns": { "type": "object", "description": "{ accessList, gasUsed }." },
+      "example": [{ "to": "{{sample.token}}", "data": "0x06fdde03" }, "latest"], "tryIt": true
+    },
+    {
+      "name": "eth_getTransactionByHash", "namespace": "eth", "category": "Transactions",
+      "summary": "Returns a transaction by hash.",
+      "params": [{ "name": "hash", "type": "DATA, 32 bytes", "required": true, "description": "Transaction hash." }],
+      "returns": { "type": "object | null", "description": "Transaction object, or null." },
+      "example": ["{{sample.txHash}}"], "tryIt": true
+    },
+    {
+      "name": "eth_getTransactionReceipt", "namespace": "eth", "category": "Transactions",
+      "summary": "Returns the receipt of a mined transaction.",
+      "params": [{ "name": "hash", "type": "DATA, 32 bytes", "required": true, "description": "Transaction hash." }],
+      "returns": { "type": "object | null", "description": "Receipt with status, gasUsed, logs, contractAddress …; null while pending." },
+      "example": ["{{sample.txHash}}"], "tryIt": true
+    },
+    {
+      "name": "eth_getLogs", "namespace": "eth", "category": "Logs & filters",
+      "summary": "Returns logs matching a filter.",
+      "params": [{ "name": "filter", "type": "object", "required": true, "description": "{ fromBlock?, toBlock?, address?, topics?, blockHash? }." }],
+      "returns": { "type": "array", "description": "Log objects." },
+      "example": [{ "fromBlock": "latest", "toBlock": "latest" }], "tryIt": true,
+      "mstNotes": "Query bounded block ranges. A filter spanning the whole chain returned an empty response in testing — page through ranges instead (see Event Indexing)."
+    },
+    {
+      "name": "eth_sendRawTransaction", "namespace": "eth", "category": "Transactions",
+      "summary": "Submits a signed, RLP-encoded transaction.",
+      "params": [{ "name": "signedTransaction", "type": "DATA", "required": true, "description": "Signed transaction bytes. Sign locally with your own tooling — never paste keys into a website." }],
+      "returns": { "type": "DATA, 32 bytes", "description": "Transaction hash." },
+      "example": ["0x02f8…"], "tryIt": false,
+      "mstNotes": "Write method — the docs never execute it (non-custodial policy). On Osaka networks, transactions with gas > 16,777,216 are rejected."
+    },
+    {
+      "name": "eth_accounts", "namespace": "eth", "category": "Network",
+      "summary": "Returns accounts owned by the node. Public RPCs always return an empty array.",
+      "params": [], "returns": { "type": "DATA[]", "description": "Always [] on public endpoints." },
+      "example": [], "tryIt": true
+    }
+  ]
+}

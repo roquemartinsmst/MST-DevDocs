@@ -1,0 +1,18 @@
+{
+  "$comment": "DEMO VALUES. Replace with a live feed (e.g. FreeCryptoAPI) later. The estimator always displays `updatedAt` and labels these as demo prices while `isDemo` is true.",
+  "isDemo": true,
+  "updatedAt": "2026-11-27T00:00:00Z",
+  "source": "Demo dataset (static)",
+  "fiat": { "code": "USD", "symbol": "$" },
+  "txTypes": [
+    { "id": "transfer", "label": "Token transfer", "gas": 21000, "description": "Native MSTC transfer (21,000 gas)." },
+    { "id": "contract", "label": "Smart contract call", "gas": 65000, "description": "Typical ERC-20 transfer / state-changing call." },
+    { "id": "anchor", "label": "Data anchoring", "gas": 45000, "description": "Writing a 32-byte hash + event (proof of existence)." }
+  ],
+  "chains": [
+    { "id": "mst", "label": "MST Blockchain", "symbol": "MSTC", "gasPriceGwei": 1, "tokenPriceUsd": 0.002, "highlight": true, "gasNote": "1 gwei — observed network gas price (eth_gasPrice)." },
+    { "id": "ethereum", "label": "Ethereum", "symbol": "ETH", "gasPriceGwei": 2, "tokenPriceUsd": 3000, "gasNote": "Demo value" },
+    { "id": "polygon", "label": "Polygon PoS", "symbol": "POL", "gasPriceGwei": 30, "tokenPriceUsd": 0.25, "gasNote": "Demo value" }
+  ],
+  "privateDatabase": { "label": "Private database", "costPerMillionTxUsd": 25, "monthlyBaseUsd": 300, "note": "Demo: managed DB + infra, no public verifiability." }
+}
