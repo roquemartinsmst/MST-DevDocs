@@ -5,8 +5,8 @@
     { "key": "wmstc", "name": "Wrapped MSTC (WMSTC)", "category": "Token", "addresses": { "mainnet": null, "coral": null, "legacy": null } },
     { "key": "bridge", "name": "Canonical Bridge", "category": "Bridge", "addresses": { "mainnet": null, "coral": null, "legacy": null } },
     { "key": "oracle", "name": "Price Oracle", "category": "Oracle", "addresses": { "mainnet": null, "coral": null, "legacy": null } },
-    { "key": "stakeCredit", "name": "StakeCredit (system)", "category": "System", "verified": true, "addresses": { "mainnet": "0x0000000000000000000000000000000000002003", "coral": null, "legacy": null } },
+    { "key": "stakeCredit", "name": "StakeCredit (system)", "category": "System", "verified": true, "addresses": { "mainnet": "0x0000000000000000000000000000000000002003", "coral": "0x0000000000000000000000000000000000002003", "legacy": null } },
     { "key": "governor", "name": "MSTGovernor (system)", "category": "System", "verified": true, "addresses": { "mainnet": "0x0000000000000000000000000000000000002004", "coral": null, "legacy": null } },
-    { "key": "govToken", "name": "GovToken (system)", "category": "System", "verified": true, "addresses": { "mainnet": "0x0000000000000000000000000000000000002005", "coral": null, "legacy": null } }
+    { "key": "govToken", "name": "GovToken (system)", "category": "System", "verified": true, "addresses": { "mainnet": "0x0000000000000000000000000000000000002005", "coral": "0x0000000000000000000000000000000000002005", "legacy": null } }
   ]
 }

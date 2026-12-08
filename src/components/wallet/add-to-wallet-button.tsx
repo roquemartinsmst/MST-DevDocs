@@ -95,7 +95,7 @@ export function AddToWalletButton({
       : done
         ? messages[state]
         : state === 'not-found'
-          ? 'Install a wallet'
+          ? 'Install BridgeKey'
           : (label ?? (variant === 'compact' ? 'Add' : `Add ${network.shortName}`));
 
   const styles = {
@@ -181,13 +181,15 @@ export function AddToWalletButton({
               <div className="flex items-start justify-between gap-2 px-2.5 pt-1.5 pb-2">
                 <p className="text-fd-muted-foreground text-xs leading-relaxed">
                   No EIP-6963 browser wallet detected.{' '}
-                  {isMobile() ? 'Open this page inside your wallet app:' : 'Install one, then reload:'}
+                  {isMobile() ? 'Install BridgeKey on your phone:' : 'Install BridgeKey, then reload:'}
                 </p>
                 <button type="button" aria-label="Close" onClick={() => setMenu(false)}>
                   <X className="size-3.5 text-fd-muted-foreground" />
                 </button>
               </div>
-              {supportedWallets.map((w) => {
+              {supportedWallets
+                .filter((w) => w.id === 'bridgekey')
+                .map((w) => {
                 const deep = isMobile() ? mobileDeepLink(w) : null;
                 const href =
                   deep ?? (isMobile() && 'installMobile' in w && w.installMobile ? w.installMobile : w.install);

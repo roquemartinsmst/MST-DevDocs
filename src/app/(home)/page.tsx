@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getNetwork } from '@/lib/networks';
 import changelog from '../../../config/changelog.json';
+import updates from '../../../config/updates.json';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Badge, statusTone } from '@/components/ui/badge';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
@@ -21,7 +22,6 @@ import { LiveBlock } from '@/components/network/live-block';
 import { Pending } from '@/components/network/pending';
 import { RoleRouter } from '@/components/page/role-router';
 import { ConnectAIToolsButton } from '@/components/header/connect-ai-tools';
-import { AskBuddyButton } from '@/components/header/header-actions';
 import { external } from '@/lib/shared';
 
 function UpgradeBanner() {
@@ -29,7 +29,7 @@ function UpgradeBanner() {
   const next = changelog.entries.find((e) => e.status === 'upcoming');
   return (
     <div className="border-b border-fd-border bg-fd-muted/50">
-      <div className="mx-auto flex max-w-(--fd-layout-width) flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:px-8 sm:text-[0.8rem] lg:px-12 xl:px-16">
+      <div className="mx-auto flex max-w-(--fd-layout-width) flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:px-8 sm:text-[0.8rem] lg:px-12 xl:px-16 2xl:px-20">
         <span className="font-mono uppercase tracking-wider text-fd-primary">Network status</span>
         {live && <span>{live.title}</span>}
         {next && (
@@ -38,8 +38,12 @@ function UpgradeBanner() {
             <span className="text-fd-muted-foreground">{next.title}: details coming soon</span>
           </>
         )}
-        <Link href="/docs/tools/changelog" className="inline-flex items-center gap-0.5 font-medium text-fd-primary hover:underline">
-          Changelog <ArrowRight className="size-3" />
+        <Link href="/docs/start-here/changelog" className="inline-flex items-center gap-0.5 font-medium text-fd-primary hover:underline">
+          Network changelog <ArrowRight className="size-3" />
+        </Link>
+        <span className="text-fd-muted-foreground max-sm:hidden">·</span>
+        <Link href="/docs/start-here/updates" className="inline-flex items-center gap-0.5 font-medium hover:underline">
+          Developer updates <ArrowRight className="size-3" />
         </Link>
       </div>
     </div>
@@ -51,7 +55,7 @@ function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-fd-border">
       <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" />
-      <div className="relative mx-auto grid max-w-(--fd-layout-width) gap-10 px-4 py-14 sm:px-8 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:px-12 xl:gap-20 xl:px-16">
+      <div className="relative mx-auto grid max-w-(--fd-layout-width) gap-10 px-4 py-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:px-12 lg:py-16 xl:gap-20 xl:px-16 2xl:px-20">
         <div className="min-w-0">
           <p className="eyebrow mb-5 inline-flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,7 +80,6 @@ function Hero() {
               <Rocket className="size-4" /> Start in 5 minutes
             </Link>
             <AddToWalletButton network="testnet" variant="outline" label="Add Coral Testnet" />
-            <AskBuddyButton />
           </div>
           <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-4 border-t border-fd-border pt-6">
             {[
@@ -190,7 +193,7 @@ function NetworkTile({ id }: { id: string }) {
 
 function Section({ eyebrow, title, desc, children, action }: { eyebrow: string; title: string; desc?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="mx-auto max-w-(--fd-layout-width) px-4 py-12 sm:px-8 lg:px-12 xl:px-16">
+    <section className="mx-auto max-w-(--fd-layout-width) px-4 py-12 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-2">{eyebrow}</p>
@@ -212,7 +215,7 @@ const quickstarts = [
 
 export default function HomePage() {
   return (
-    <main className="flex-1 overflow-x-clip">
+    <div className="flex-1 overflow-x-clip">
       <UpgradeBanner />
       <Hero />
 
@@ -263,7 +266,43 @@ export default function HomePage() {
         <RoleRouter />
       </Section>
 
-      <section className="mx-auto max-w-(--fd-layout-width) px-4 pb-16 sm:px-8 lg:px-12 xl:px-16">
+      <div className="border-y border-fd-border bg-fd-muted/30">
+        <Section
+          eyebrow="What's new"
+          title="Latest developer updates"
+          action={
+            <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+              <Link href="/docs/start-here/updates" className="inline-flex items-center gap-1 text-fd-primary hover:underline">
+                All developer updates <ArrowRight className="size-3.5" />
+              </Link>
+              <Link href="/docs/start-here/changelog" className="inline-flex items-center gap-1 text-fd-muted-foreground hover:text-fd-foreground">
+                Network changelog <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          }
+        >
+          <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+            {updates.entries.slice(0, 3).map((u) => (
+              <Link
+                key={u.id}
+                href={`/docs/start-here/updates#${u.id}`}
+                className="group flex flex-col rounded-2xl border border-fd-border bg-fd-card p-5 transition-all hover:-translate-y-0.5 hover:border-fd-primary/40 hover:shadow-lg hover:shadow-black/5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone={u.category === 'network' ? 'ok' : u.category === 'sdk' ? 'brand' : 'info'}>
+                    {u.tag}
+                  </Badge>
+                  <time className="font-mono text-xs text-fd-muted-foreground">{u.date}</time>
+                </div>
+                <h3 className="mt-3 font-display text-lg font-semibold group-hover:text-fd-primary">{u.title}</h3>
+                <p className="mt-1.5 line-clamp-3 text-sm text-fd-muted-foreground">{u.summary}</p>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      </div>
+
+      <section className="mx-auto max-w-(--fd-layout-width) px-4 pt-14 pb-16 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
         <div className="relative overflow-hidden rounded-3xl border border-fd-border bg-mst-ink p-8 text-white sm:p-10 dark:bg-fd-card">
           <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-mst-red/30 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
@@ -303,7 +342,7 @@ export default function HomePage() {
       </section>
 
       <footer className="border-t border-fd-border">
-        <div className="mx-auto grid max-w-(--fd-layout-width) gap-8 px-4 py-10 text-sm sm:px-8 md:grid-cols-4 lg:gap-12 lg:px-12 xl:px-16">
+        <div className="mx-auto grid max-w-(--fd-layout-width) gap-8 px-4 py-10 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12 lg:px-12 xl:px-16 2xl:px-20">
           <div>
             <p className="font-display font-semibold">MST Blockchain</p>
             <p className="mt-2 text-fd-muted-foreground">Enterprise-ready, EVM-compatible Layer 1 by Masterstroke Technosoft.</p>
@@ -311,7 +350,7 @@ export default function HomePage() {
           {[
             ['Build', [['Start here', '/docs/start-here'], ['Network settings', '/docs/start-here/networks'], ['JSON-RPC', '/docs/reference/json-rpc'], ['Troubleshooting', '/docs/build/troubleshooting']]],
             ['Ecosystem', [['mstblockchain.com', external.website], ['Ecosystem projects', external.ecosystem], ['BridgeKey wallet', external.bridgekey], ['Validator portal', external.validatorPortal]]],
-            ['Resources', [['MSTScan', getNetwork('mainnet')!.explorer!.url], ['Changelog', '/docs/tools/changelog'], ['llms.txt', '/llms.txt'], ['Telegram', external.telegram]]],
+            ['Resources', [['MSTScan', getNetwork('mainnet')!.explorer!.url], ['White paper', '/docs/understand/whitepaper'], ['Developer updates', '/docs/start-here/updates'], ['Network changelog', '/docs/start-here/changelog'], ['llms.txt', '/llms.txt'], ['Telegram', external.telegram]]],
           ].map(([title, links]) => (
             <div key={title as string}>
               <p className="eyebrow mb-3">{title as string}</p>
@@ -329,6 +368,6 @@ export default function HomePage() {
           Non-custodial by design. This portal never asks for private keys, seed phrases or signatures.
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

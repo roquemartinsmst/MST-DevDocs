@@ -4,7 +4,7 @@ description: Publish your contract source on MSTScan (Blockscout) with Hardhat, 
 type: how-to
 icon: BadgeCheck
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Verification proves the bytecode on-chain was compiled from your published source. It unlocks **Read/Write Contract** tabs on the explorer and builds user trust. MSTScan runs **Blockscout**, so verification doesn't need an API key.
@@ -89,3 +89,10 @@ For UUPS or Transparent proxies, verify the **implementation** contract first, t
 | Contract not found | Explorer hasn't indexed the deployment yet | Wait a few blocks and retry (`--watch` retries automatically) |
 | Library address missing | Contract links external libraries | Provide the linked library addresses |
 | Hardhat says "chain not supported" | Missing `customChains` entry | Add the block above. Network names must match. |
+
+## What's next
+
+<Cards>
+  <Card title="Frontend integration" href="/docs/build/frontend" description="Connect React / Next.js apps with wagmi, viem or ethers." />
+  <Card title="Pre-Mainnet checklist" href="/docs/production/mainnet-checklist" description="Review security and launch readiness before Mainnet." />
+</Cards>

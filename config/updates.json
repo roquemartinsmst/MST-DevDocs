@@ -1,0 +1,73 @@
+{
+  "$comment": "Developer updates feed, newest first. Covers SDKs, CLI tooling, portal guides, and major developer milestones.",
+  "entries": [
+    {
+      "id": "coral-testnet-live",
+      "date": "2026-12-05",
+      "category": "network",
+      "tag": "Coral Testnet · 54635",
+      "title": "Coral Testnet is live with full Osaka parity",
+      "summary": "Public RPC (coralrpc.mstblockchain.com), MSTScan explorer (coral.mstscan.com), and hCaptcha faucet (coral-faucet.mstblockchain.com) are live. Supports CLZ, P256VERIFY (0x100), Prague BLS12-381, fast finality, and the 16.7M tx gas cap.",
+      "action": "Recommended testnet",
+      "links": [
+        { "label": "Network settings", "href": "/docs/start-here/networks#network-coral" },
+        { "label": "Get tMSTC", "href": "/docs/start-here/faucet" },
+        { "label": "EVM matrix", "href": "/docs/tools/evm-feature-matrix" }
+      ]
+    },
+    {
+      "id": "build-track-and-blueprints",
+      "date": "2026-12-08",
+      "category": "docs",
+      "tag": "Docs · Build & Enterprise",
+      "title": "Progressive Build track, 4 new blueprints, and white paper overview",
+      "summary": "Reorganized Build & Deploy from Basics to Advanced with guides on smart-contract fundamentals, NFTs, token transfers, 16.7M gas-cap patterns, EIP-712, and passkeys—plus new blueprints for parametric insurance, vesting/loyalty, passkey custody, and milestone escrow.",
+      "action": null,
+      "links": [
+        { "label": "Smart contract basics", "href": "/docs/build/smart-contract-basics" },
+        { "label": "Enterprise blueprints", "href": "/docs/enterprise/blueprints/parametric-insurance" },
+        { "label": "White paper", "href": "/docs/understand/whitepaper" }
+      ]
+    },
+    {
+      "id": "sdks-and-vibekit",
+      "date": "2026-11-27",
+      "category": "sdk",
+      "tag": "SDKs & CLI",
+      "title": "@mstblockchain/mst-sdk, mst-sdk-python v1.0.1 & create-mst-app",
+      "summary": "Scaffold full-stack Hardhat + Next.js monorepos across 8 templates (blank, token, rwa, defi, demo, certificate, insurance, supplychain) with create-mst-app, or integrate backend scripts with the official JavaScript and Python SDKs.",
+      "action": null,
+      "links": [
+        { "label": "create-mst-app", "href": "/docs/build/create-mst-app" },
+        { "label": "JS / TS SDK", "href": "/docs/reference/sdk-javascript" },
+        { "label": "Python SDK", "href": "/docs/reference/sdk-python" }
+      ]
+    },
+    {
+      "id": "ai-ready-docs-mcp",
+      "date": "2026-11-27",
+      "category": "docs",
+      "tag": "AI Tooling",
+      "title": "MST docs MCP server, /llms.txt, and Agent Skill Packs",
+      "summary": "Connect Claude Code, Cursor, VS Code, or Windsurf directly to MST documentation over OAuth MCP (mcp.mstblockchain.com/sse) or download mst.cursorrules generated from the live network registry.",
+      "action": null,
+      "links": [
+        { "label": "AI tools setup", "href": "/docs/tools/ai-tools" },
+        { "label": "/llms.txt", "href": "/llms.txt" }
+      ]
+    },
+    {
+      "id": "mainnet-osaka-rules",
+      "date": "2026-11-27",
+      "category": "network",
+      "tag": "Mainnet · 4646",
+      "title": "Osaka execution rules active on Mainnet",
+      "summary": "Mainnet (Geth/v1.7.8) enforces the 16,777,216 per-transaction gas cap (EIP-7825), 1,024-byte MODEXP limit, CLZ opcode, and native P256VERIFY precompile at 0x100.",
+      "action": "Breaking rule",
+      "links": [
+        { "label": "Osaka EVM changes", "href": "/docs/understand/osaka" },
+        { "label": "Network changelog", "href": "/docs/start-here/changelog" }
+      ]
+    }
+  ]
+}

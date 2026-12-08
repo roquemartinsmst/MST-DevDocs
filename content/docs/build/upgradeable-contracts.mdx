@@ -3,7 +3,7 @@ title: Upgradeable contracts and access control
 description: Use UUPS and Transparent proxies, role-based access control and multisig ownership safely on MST.
 type: how-to
 icon: Layers
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Contract code is immutable. **Proxies** let you fix bugs or ship features by pointing a stable address at new logic. They also add risk: whoever controls upgrades controls your users' funds.
@@ -37,7 +37,6 @@ contract VaultV1 is UUPSUpgradeable, AccessControlUpgradeable {
 
     function initialize(address admin) external initializer {
         __AccessControl_init();
-        __UUPSUpgradeable_init();
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(UPGRADER_ROLE, admin);
     }
@@ -90,3 +89,10 @@ No canonical multisig deployment (for example Safe) is listed for MST yet. Check
 3. Run `upgrades.validateUpgrade` (Hardhat) or `@openzeppelin/upgrades-core` checks in CI.
 4. Rehearse every upgrade on a [Mainnet fork](/docs/build/testing-and-forking) first.
 5. Upgrades are transactions too. Keep them under the **16,777,216 gas** cap.
+
+## What's next
+
+<Cards>
+  <Card title="Pre-Mainnet checklist" href="/docs/production/mainnet-checklist" description="Audit readiness, multisig handoff and launch checks." />
+  <Card title="Deploy to Mainnet" href="/docs/production/deploy-to-mainnet" description="Production deployment scripts and post-deploy steps." />
+</Cards>

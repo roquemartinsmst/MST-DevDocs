@@ -4,7 +4,7 @@ description: Problem, cause and fix for the issues developers hit most often on 
 type: reference
 icon: LifeBuoy
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Search this page with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>F</kbd>, or use site search (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>) with the exact error text.
@@ -77,7 +77,7 @@ See the table in [Verify contracts](/docs/build/verify-contracts#when-verificati
 
 **Cause:** the method isn't exposed on public RPC. This applies to `debug_*`, `trace_*`, `txpool_*`, and `eth_subscribe` over HTTP.
 
-**Fix:** use the [supported methods](/docs/reference/json-rpc), the explorer API, or your own node.
+**Fix:** use the [supported methods](/docs/reference/json-rpc), the explorer API, or a dedicated RPC provider.
 
 ## `finalized` returns block 0
 

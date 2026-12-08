@@ -1,0 +1,34 @@
+---
+title: MST Blockchain white paper
+description: Overview of the MST Blockchain White Paper (Version 3.0.0), key protocol topics, and where to read the full specification.
+type: explanation
+icon: FileText
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-12-07"
+---
+
+The **MST Blockchain White Paper (Version 3.0.0)** defines the protocol design, Parlia PoSA consensus model, validator economics, tokenomics, governance framework, and long-term ecosystem roadmap.
+
+<Cards>
+  <Card
+    title="Read the MST Blockchain White Paper (v3.0.0)"
+    href="https://github.com/mst-chain/whitepaper/blob/main/WHITEPAPER.md"
+    description="Full specification on GitHub — abstract, architecture, PoSA consensus, tokenomics, governance and ecosystem vision."
+  />
+</Cards>
+
+## What the white paper covers
+
+| Section | Topic | Related developer docs |
+| --- | --- | --- |
+| **1–4. Vision & solution** | Enterprise data integrity, low operating costs, transparency and user-controlled identity | [Blockchain basics](/docs/build/blockchain-basics) |
+| **5. Technical architecture** | Geth-based EVM execution, Parlia consensus, system contracts, 3 s blocks and finality | [Architecture & life of a transaction](/docs/understand/architecture) |
+| **6–9. Parlia PoSA & validators** | Validator participation, fractional ownership model, active set and validator election | [Consensus and finality](/docs/understand/consensus) |
+| **10–11. Tokenomics & rewards** | Emission model, halving schedule, supply balancing and reward distribution | [MSTC, the native coin](/docs/understand/mstc) |
+| **12–14. Security, governance & slashing** | Fast finality, clone-attack mitigation, DAO governance flow and slashing penalties | [Precompiles & system contracts](/docs/understand/precompiles) |
+| **15–16. Use cases & ecosystem** | Retail, gaming and enterprise applications plus L2/side-chain scaling strategy | [Enterprise blueprints](/docs/enterprise/blueprints/real-estate-tokenization) |
+
+## White paper vs. developer docs
+
+- **White paper**: covers protocol design goals, token economics, validator incentives, governance rules, and the multi-layer ecosystem roadmap.
+- **Developer docs (`docs.mstblockchain.com`)**: document the **live, RPC-verified parameters**—including chain IDs (`{{mainnet.chainId}}` Mainnet, `{{coral.chainId}}` Coral Testnet), the **Osaka** EVM rule set, precompiles, and deployment tooling.

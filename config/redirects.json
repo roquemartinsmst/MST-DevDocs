@@ -2,7 +2,8 @@
   "$comment": "HTTP 301 redirects for the 16 legacy Foundation pages (SRS Rule 6). Review the destinations, then they are applied automatically by next.config.mjs. Paths are relative to the docs domain.",
   "redirects": [
     { "source": "/developer-docs", "destination": "/docs/start-here" },
-    { "source": "/developer-docs/foundation/web2-and-web3", "destination": "/docs/understand/blockchain-basics" },
+    { "source": "/developer-docs/foundation/web2-and-web3", "destination": "/docs/build/blockchain-basics" },
+    { "source": "/docs/understand/blockchain-basics", "destination": "/docs/build/blockchain-basics" },
     { "source": "/developer-docs/foundation/introduction-of-mst-chain", "destination": "/docs/understand/architecture" },
     { "source": "/developer-docs/foundation/introduction-of-mstc", "destination": "/docs/understand/mstc" },
     { "source": "/developer-docs/foundation/network-and-validator-structure", "destination": "/docs/understand/consensus" },
@@ -16,6 +17,7 @@
     { "source": "/developer-docs/foundation/vibe-kit", "destination": "/docs/build/create-mst-app" },
     { "source": "/developer-docs/foundation/mcp", "destination": "/docs/tools/ai-tools" },
     { "source": "/developer-docs/foundation/ide-and-hands-on-practices", "destination": "/docs/build/deploy-a-token" },
-    { "source": "/developer-docs/foundation/deployment-on-mainnet", "destination": "/docs/production/deploy-to-mainnet" }
+    { "source": "/developer-docs/foundation/deployment-on-mainnet", "destination": "/docs/production/deploy-to-mainnet" },
+    { "source": "/docs/tools/changelog", "destination": "/docs/start-here/changelog" }
   ]
 }

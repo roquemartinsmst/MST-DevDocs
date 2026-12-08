@@ -4,7 +4,7 @@ description: Generate an ERC-20 compatible MEP-20 token with the OpenZeppelin Wi
 type: tutorial
 icon: Coins
 networks: [coral, mainnet]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 <PendingNetworkNotice />
@@ -64,4 +64,11 @@ Verify the source so anyone can read it. See [Verify contracts → Remix](/docs/
 - Decide the supply model (fixed, mintable, capped) and who holds the mint role. Use a **multisig**.
 - Remove or restrict `Pausable` and `Mintable` if holders need guarantees.
 - Run through the [Pre-Mainnet checklist](/docs/production/mainnet-checklist).
-- Want a production starter with tests? `npx create-mst-app --template token`. See [create-mst-app](/docs/build/create-mst-app).
+- Want a CLI/full-stack starter with Hardhat tests? Run `npx create-mst-app my-token --template token`. See [create-mst-app](/docs/build/create-mst-app).
+
+## What's next
+
+<Cards>
+  <Card title="Deploy an NFT" href="/docs/build/deploy-an-nft" description="Build ERC-721 or soulbound credentials." />
+  <Card title="Tokens and transfers in code" href="/docs/build/tokens-and-transfers" description="Read balances, approve and transfer tokens via viem or ethers." />
+</Cards>

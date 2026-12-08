@@ -4,7 +4,7 @@ description: Supported Solidity versions and the exact evmVersion to use for eac
 type: reference
 icon: Settings2
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Set `evmVersion` to match the network you deploy to. Targeting a newer EVM than the network supports produces bytecode with opcodes that revert. Targeting an older one is always safe, but you miss newer features.
@@ -70,3 +70,10 @@ Use `FOUNDRY_PROFILE=legacy forge build` for Legacy Testnet artifacts.
 ```
 
 Keep these exact settings. [Verification](/docs/build/verify-contracts) must use the same compiler version, optimizer runs and `evmVersion` you deployed with.
+
+## What's next
+
+<Cards>
+  <Card title="Testing and Mainnet forking" href="/docs/build/testing-and-forking" description="Run unit, fuzz, local dev node and fork tests." />
+  <Card title="Verify contracts" href="/docs/build/verify-contracts" description="Publish verified source on MSTScan." />
+</Cards>

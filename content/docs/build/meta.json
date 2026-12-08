@@ -3,5 +3,29 @@
   "description": "Task-based guides",
   "icon": "Hammer",
   "root": true,
-  "pages": ["create-mst-app", "---Smart contracts---", "solidity", "compiler-settings", "deploy-a-token", "verify-contracts", "testing-and-forking", "upgradeable-contracts", "---Applications---", "frontend", "indexing", "---Help---", "troubleshooting", "external:[Ecosystem examples](https://build.mstblockchain.com)"]
+  "pages": [
+    "create-mst-app",
+    "---Basics---",
+    "blockchain-basics",
+    "smart-contract-basics",
+    "solidity",
+    "deploy-a-token",
+    "deploy-an-nft",
+    "tokens-and-transfers",
+    "---Core Workflow---",
+    "compiler-settings",
+    "testing-and-forking",
+    "verify-contracts",
+    "---Applications---",
+    "frontend",
+    "indexing",
+    "---Advanced---",
+    "gas-cap-patterns",
+    "eip712-signatures",
+    "gasless-and-passkeys",
+    "upgradeable-contracts",
+    "---Help---",
+    "troubleshooting",
+    "external:[Ecosystem examples](https://build.mstblockchain.com)"
+  ]
 }

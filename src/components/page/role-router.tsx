@@ -44,13 +44,14 @@ export const roles = [
     ],
   },
   {
-    title: 'Run infrastructure',
-    desc: 'RPC reliability, monitoring and validator operations.',
+    title: 'Go to production',
+    desc: 'Pre-Mainnet checklist, deployment, RPC reliability and monitoring.',
     href: '/docs/production/rpc-reliability',
     icon: Server,
     links: [
       ['RPC reliability', '/docs/production/rpc-reliability'],
-      ['Validators', '/docs/production/validators'],
+      ['Monitoring', '/docs/production/monitoring'],
+      ['Pre-Mainnet checklist', '/docs/production/mainnet-checklist'],
     ],
   },
   {

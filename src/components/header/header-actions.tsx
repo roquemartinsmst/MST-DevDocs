@@ -1,31 +1,12 @@
 'use client';
 
-import { ChevronDown, MessageCircleQuestion, Wallet } from 'lucide-react';
+import { ChevronDown, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { getNetwork, networks } from '@/lib/networks';
+import { networks } from '@/lib/networks';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
 import { Modal } from '@/components/ui/modal';
 import { Badge, statusTone } from '@/components/ui/badge';
 import { ConnectAIToolsButton } from './connect-ai-tools';
-
-export function TestnetStatusBadge() {
-  const n = getNetwork('testnet');
-  if (!n) return null;
-  return (
-    <Link
-      href="/docs/start-here/networks#network-coral"
-      className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-fd-border px-2.5 py-1 text-xs text-fd-muted-foreground hover:bg-fd-accent 2xl:inline-flex"
-      title={`${n.name}: ${n.status === 'live' ? 'live' : 'details pending'}`}
-    >
-      <span
-        className={n.status === 'live' ? 'live-dot' : 'size-2 rounded-full bg-(--color-warn)'}
-        aria-hidden
-      />
-      {n.shortName} testnet
-    </Link>
-  );
-}
 
 export function AddNetworkMenu() {
   const [open, setOpen] = useState(false);
@@ -70,18 +51,26 @@ export function AddNetworkMenu() {
   );
 }
 
-export function AskBuddyButton() {
+export function FloatingBuddyButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-fd-border px-2.5 py-1.5 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+        data-print-hide
+        aria-label="Ask Buddy"
         title="Ask Buddy"
+        className="group fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full border border-white/15 bg-mst-ink p-2.5 shadow-lg shadow-black/25 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring sm:right-6 sm:bottom-6"
       >
-        <MessageCircleQuestion className="size-4" />
-        <span className="max-xl:hidden">Ask Buddy</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/buddy-logo.png"
+          alt="Ask Buddy"
+          width={575}
+          height={338}
+          className="h-auto w-full object-contain"
+        />
       </button>
       <Modal
         open={open}
@@ -110,8 +99,6 @@ export function AskBuddyButton() {
 export function HeaderActions() {
   return (
     <div className="flex items-center gap-2">
-      <TestnetStatusBadge />
-      <AskBuddyButton />
       <span className="max-md:hidden">
         <ConnectAIToolsButton />
       </span>

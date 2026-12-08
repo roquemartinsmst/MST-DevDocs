@@ -5,11 +5,11 @@
       "id": "coral-launch",
       "date": null,
       "network": "coral",
-      "version": "Coral",
+      "version": "Geth/v1.7.8",
       "title": "Coral Testnet (first ocean-species upgrade)",
-      "status": "upcoming",
+      "status": "live",
       "changes": ["New default testnet mirroring Mainnet Osaka execution rules."],
-      "impact": "Point testnet tooling at Coral once its chain ID and RPC are published. Legacy Testnet remains available during migration."
+      "impact": "Coral Testnet (chain ID 54635) is live at https://coralrpc.mstblockchain.com. Point testnet tooling at Coral; Legacy Testnet remains available during migration."
     },
     {
       "id": "mainnet-osaka",

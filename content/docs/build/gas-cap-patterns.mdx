@@ -1,0 +1,89 @@
+---
+title: Working within the 16.7M gas cap
+description: Practical Solidity patterns for batching, pull payouts, Merkle claims and contract splitting under MST's 16,777,216 per-transaction gas cap.
+type: how-to
+icon: Gauge
+networks: [mainnet, coral]
+lastReviewed: "2026-12-08"
+---
+
+On MST Mainnet and Coral Testnet, every transaction is limited to **16,777,216 gas (`2²⁴`)** ([EIP-7825](/docs/understand/osaka#1-the-16777216-per-transaction-gas-cap)), even though the block gas limit is 30M. Any deployment or call above that limit is rejected with `gas required exceeds allowance (16777216)`.
+
+## Four patterns to stay safely under the cap
+
+| Pattern | Replaces | Typical use |
+| --- | --- | --- |
+| **Pull-over-push payouts** | Looping `transfer()` over all recipients | Payroll, dividends, rewards, escrow |
+| **Bounded cursor batching** | Processing an entire `address[]` in one tx | Settlements, snapshots, batch mints |
+| **Merkle tree claims** | Storing and iterating allowlists/airdrops on-chain | Token distributions, allowlists |
+| **Library / proxy splitting** | Monolithic contracts > 24 KB / > 16.7M deploy gas | Complex DeFi, RWA, and governance suites |
+
+## 1. Pull-over-push payouts
+
+Credit balances in storage and let each recipient withdraw in their own transaction. A single user failing or reverting can never block everyone else, and gas per call stays constant (`O(1)`):
+
+```solidity
+mapping(address => uint256) public claimable;
+
+function withdraw() external {
+    uint256 amount = claimable[msg.sender];
+    require(amount > 0, "Nothing to claim");
+    claimable[msg.sender] = 0; // effects first
+    (bool ok, ) = payable(msg.sender).call{value: amount}("");
+    require(ok, "Transfer failed");
+}
+```
+
+## 2. Bounded cursor batching
+
+When an admin or keeper *must* process a list on-chain, require a `maxItems` bound and return the next cursor:
+
+```solidity
+function processBatch(uint256 start, uint256 count) external returns (uint256 next) {
+    uint256 end = start + count;
+    if (end > queue.length) end = queue.length;
+    for (uint256 i = start; i < end; ) {
+        _settle(queue[i]);
+        unchecked { ++i; }
+    }
+    return end;
+}
+```
+
+Measure worst-case gas in Foundry (`forge test --gas-report`) and assert `gasUsed < 16_777_216` with generous headroom (aim for `<= 10,000,000` gas per batch).
+
+## 3. Merkle claims for large sets
+
+Instead of minting or airdropping to 10,000 addresses in loops, publish a single 32-byte `merkleRoot` on-chain and verify proofs when users claim (`O(log N)` gas per claim) using OpenZeppelin `MerkleProof`:
+
+```solidity
+import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
+
+bytes32 public merkleRoot;
+mapping(address => bool) public claimed;
+
+function claim(uint256 amount, bytes32[] calldata proof) external {
+    require(!claimed[msg.sender], "Already claimed");
+    bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(msg.sender, amount))));
+    require(MerkleProof.verify(proof, merkleRoot, leaf), "Invalid proof");
+    claimed[msg.sender] = true;
+    token.transfer(msg.sender, amount);
+}
+```
+
+## 4. Split large deployments
+
+- Move heavy stateless logic into **external Solidity libraries**.
+- Use a **factory** or **minimal proxy (ERC-1167)** pattern when deploying many instances of the same contract.
+- Check deployment gas before shipping:
+
+```bash
+forge test --gas-report
+```
+
+## What's next
+
+<Cards>
+  <Card title="EIP-712 typed signatures" href="/docs/build/eip712-signatures" description="Authenticate off-chain intents and ERC-2612 permits safely." />
+  <Card title="Upgradeable contracts" href="/docs/build/upgradeable-contracts" description="Use UUPS proxies and multisig ownership safely." />
+</Cards>

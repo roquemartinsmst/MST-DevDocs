@@ -4,6 +4,7 @@ import { IBM_Plex_Sans, JetBrains_Mono, Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { appName, siteUrl } from '@/lib/shared';
+import { FloatingBuddyButton } from '@/components/header/header-actions';
 
 const plex = IBM_Plex_Sans({
   subsets: ['latin'],
@@ -56,6 +57,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
         )}
         <RootProvider theme={{ defaultTheme: 'light', enableSystem: false }}>
           {children}
+          <FloatingBuddyButton />
         </RootProvider>
       </body>
     </html>

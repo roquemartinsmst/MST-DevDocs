@@ -3,10 +3,35 @@ title: Testing and Mainnet forking
 description: Unit, fuzz and fork tests for MST contracts with Foundry and Hardhat, including how to reproduce Osaka rules and the gas cap locally.
 type: how-to
 icon: FlaskConical
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Test in three layers: **unit** tests for logic, **fuzz/invariant** tests for edge cases, and **fork** tests against real MST state.
+
+## Local development chain (no faucet needed)
+
+Before deploying to Coral Testnet, iterate instantly on a free local EVM node with pre-funded test accounts:
+
+<Tabs items={['Foundry (Anvil)', 'Hardhat node']} groupId="tool" persist>
+<Tab value="Foundry (Anvil)">
+
+```bash
+anvil --chain-id {{coral.chainId}} --gas-price 1000000000
+```
+
+Connect MetaMask, BridgeKey, or `cast` to `http://127.0.0.1:8545` (chain ID `{{coral.chainId}}`).
+
+</Tab>
+<Tab value="Hardhat node">
+
+```bash
+npx hardhat node
+```
+
+This starts a local RPC on `http://127.0.0.1:8545` with 20 test accounts pre-funded with 10,000 test tokens each. Never use those default test keys on Mainnet or a public testnet.
+
+</Tab>
+</Tabs>
 
 ## Unit and fuzz tests
 
@@ -117,5 +142,12 @@ function test_BatchFitsInOneTx() public {
 ```
 
 <Callout title="Public RPC and forking">
-Fork tests make many state requests. The public RPC works for occasional runs. For CI, use a dedicated provider or your own node to avoid rate limits. See [RPC reliability](/docs/production/rpc-reliability).
+Fork tests make many state requests. The public RPC works for occasional runs. For CI, use a dedicated RPC provider to avoid rate limits. See [RPC reliability](/docs/production/rpc-reliability).
 </Callout>
+
+## What's next
+
+<Cards>
+  <Card title="Verify contracts" href="/docs/build/verify-contracts" description="Publish contract source on MSTScan." />
+  <Card title="Gas-cap patterns" href="/docs/build/gas-cap-patterns" description="Batching and pull payouts under 16.7M gas." />
+</Cards>

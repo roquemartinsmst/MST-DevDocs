@@ -53,33 +53,50 @@
       "name": "Coral Testnet",
       "shortName": "Coral",
       "purpose": "Current testnet — first ocean-species upgrade. Mirrors Mainnet execution rules.",
-      "status": "pending",
+      "status": "live",
       "statusLabel": "Recommended Testnet",
       "kind": "testnet",
-      "chainId": null,
+      "chainId": 54635,
       "token": {
-        "name": null,
+        "name": "MST Native Coin",
         "symbol": "tMSTC",
         "decimals": 18
       },
       "rpc": {
-        "http": [],
+        "http": [
+          {
+            "url": "https://coralrpc.mstblockchain.com",
+            "label": "Primary",
+            "provider": "MST (official)",
+            "official": true,
+            "rateLimit": null
+          }
+        ],
         "ws": []
       },
-      "explorer": null,
-      "faucet": null,
+      "explorer": {
+        "name": "MSTScan Coral",
+        "url": "https://coral.mstscan.com",
+        "apiUrl": "https://coral.mstscan.com/api",
+        "engine": "Blockscout"
+      },
+      "faucet": {
+        "url": "https://coral-faucet.mstblockchain.com",
+        "dripAmount": null,
+        "rateLimit": null
+      },
       "evmVersion": "osaka",
       "solidity": {
         "evmVersion": "osaka",
         "minVersion": "0.8.29",
-        "notes": null
+        "notes": "solc 0.8.29 added the osaka target; 0.8.31+ uses it by default."
       },
       "blockTimeSeconds": 3,
-      "finality": null,
-      "blockGasLimit": null,
+      "finality": "Fast finality: the `finalized` block tag trails `latest` by ~1 block (~3–6 s).",
+      "blockGasLimit": 30000000,
       "txGasCap": 16777216,
-      "clientVersion": null,
-      "lastVerified": null
+      "clientVersion": "Geth/v1.7.8 (MST)",
+      "lastVerified": "2026-12-05"
     },
     {
       "id": "legacy",

@@ -34,7 +34,7 @@ lastReviewed: "2026-11-27"
 
 ### Discover your wallet
 
-The page listens for [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963) announcements, so MetaMask and BridgeKey are detected even when both are installed. If you have more than one wallet, you choose which one to use. On phones without an injected wallet, you get a MetaMask deep link or the BridgeKey app link instead.
+The page listens for [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963) announcements, so MetaMask and BridgeKey are detected even when both are installed. If you have more than one wallet, you choose which one to use. On phones without an injected wallet, you get a link to install the BridgeKey app.
 
 </Step>
 <Step>
@@ -55,7 +55,7 @@ It reads `eth_chainId` back from the wallet and shows exactly one of these resul
 | **Network added** | The network was new and is now active. |
 | **Already added, switched** | The wallet already knew the network and switched to it. |
 | **Request dismissed** | You declined in the wallet. Nothing changed, and this isn't an error. |
-| **Install a wallet** | No wallet was detected. The button links to official downloads. |
+| **Install BridgeKey** | No wallet was detected. The button links to the official BridgeKey download. |
 | **Chain ID mismatch** | The wallet reports a different chain after the request. Check for a conflicting custom network with the same name. |
 
 </Step>

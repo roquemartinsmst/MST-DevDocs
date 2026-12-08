@@ -1,0 +1,121 @@
+---
+title: Off-chain signatures (EIP-712 and Permit)
+description: Sign structured messages off-chain with viem and verify them in Solidity using EIP-712 domain separation and ERC-2612 token permits.
+type: how-to
+icon: PenTool
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-12-08"
+---
+
+Off-chain signatures let users approve actions—such as gasless orders, role attestations, or **ERC-2612 Permit** token approvals—without submitting a separate transaction.
+
+## Why EIP-712 matters on MST
+
+Always use structured **[EIP-712](https://eips.ethereum.org/EIPS/eip-712)** typed data rather than raw `personal_sign` strings:
+
+1. **Readable wallets**: MetaMask and BridgeKey display the structured fields instead of opaque hex.
+2. **Replay protection across chains**: `EIP712` binds `block.chainid` (`{{mainnet.chainId}}` on Mainnet, `{{coral.chainId}}` on Coral) and `address(this)` into the domain separator, so a signature from Coral Testnet can never be replayed on Mainnet.
+3. **Replay protection on the same chain**: include a per-user `nonce` and `deadline` in every signed struct.
+
+## 1. Verify an EIP-712 signature in Solidity
+
+```solidity title="contracts/SignedVoucher.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
+
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+
+contract SignedVoucher is EIP712 {
+    bytes32 private constant VOUCHER_TYPEHASH =
+        keccak256("Voucher(address recipient,uint256 amount,uint256 nonce,uint256 deadline)");
+
+    address public immutable SIGNER;
+    mapping(uint256 => bool) public usedNonces;
+
+    constructor(address signer) EIP712("MSTVoucher", "1") {
+        SIGNER = signer;
+    }
+
+    function claim(
+        address recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint256 deadline,
+        bytes calldata signature
+    ) external {
+        require(block.timestamp <= deadline, "Expired");
+        require(!usedNonces[nonce], "Nonce used");
+
+        bytes32 structHash = keccak256(
+            abi.encode(VOUCHER_TYPEHASH, recipient, amount, nonce, deadline)
+        );
+        address recovered = ECDSA.recover(_hashTypedDataV4(structHash), signature);
+        require(recovered == SIGNER, "Invalid signature");
+
+        usedNonces[nonce] = true;
+        // perform action for recipient…
+    }
+}
+```
+
+## 2. Sign typed data in TypeScript (viem)
+
+```ts title="sign-voucher.ts"
+const domain = {
+  name: 'MSTVoucher',
+  version: '1',
+  chainId: {{coral.chainId}},
+  verifyingContract: '0xYourContractAddress',
+} as const;
+
+const types = {
+  Voucher: [
+    { name: 'recipient', type: 'address' },
+    { name: 'amount', type: 'uint256' },
+    { name: 'nonce', type: 'uint256' },
+    { name: 'deadline', type: 'uint256' },
+  ],
+} as const;
+
+const signature = await walletClient.signTypedData({
+  account,
+  domain,
+  types,
+  primaryType: 'Voucher',
+  message: {
+    recipient: '0xRecipientAddress',
+    amount: 100n,
+    nonce: 1n,
+    deadline: BigInt(Math.floor(Date.now() / 1000) + 3600),
+  },
+});
+```
+
+## 3. Gasless approvals with ERC-2612 Permit
+
+If your MEP-20 token inherits OpenZeppelin's `ERC20Permit`, users can sign an off-chain approval instead of sending an `approve()` transaction first—turning a two-transaction UX (`approve` + `deposit`) into one:
+
+```solidity
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {ERC20Permit} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
+
+contract MyPermitToken is ERC20, ERC20Permit {
+    constructor() ERC20("MyToken", "MTK") ERC20Permit("MyToken") {}
+}
+```
+
+Your vault contract then calls `token.permit(owner, address(this), value, deadline, v, r, s)` followed immediately by `token.transferFrom(owner, address(this), value)`.
+
+## Security checklist
+
+- Never omit `nonce` or `deadline`.
+- Use OpenZeppelin `ECDSA.recover` (it rejects malleable `s` values and zero-address recoveries automatically).
+- If signers may be smart-contract wallets (such as passkey accounts), support [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) via OpenZeppelin `SignatureChecker.isValidSignatureNow(...)`.
+
+## What's next
+
+<Cards>
+  <Card title="Gasless UX and passkeys" href="/docs/build/gasless-and-passkeys" description="Sponsor user gas with ERC-2771 and verify P-256 passkeys via 0x100." />
+  <Card title="Upgradeable contracts" href="/docs/build/upgradeable-contracts" description="Use UUPS proxies and multisig ownership safely." />
+</Cards>

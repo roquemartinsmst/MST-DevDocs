@@ -27,7 +27,7 @@ for (const [cat, list] of byCat) {
 title: ${m.name}
 description: ${JSON.stringify(m.summary)}
 type: reference
-networks: [mainnet, legacy]
+networks: [mainnet, coral, legacy]
 lastReviewed: "${today}"
 ---
 

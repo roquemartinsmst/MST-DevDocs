@@ -3,7 +3,7 @@ title: Frontend integration (React and Next.js)
 description: Connect a React or Next.js app to MST with wagmi + viem or ethers v6, supporting MetaMask, BridgeKey and WalletConnect.
 type: how-to
 icon: MonitorSmartphone
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 MST is a standard EVM chain. You define it once as a chain object and every wallet library treats it like any other network.
@@ -24,14 +24,12 @@ export const mstMainnet = defineChain({
 export const mstCoral = defineChain({
   id: {{coral.chainId}},
   name: '{{coral.name}}',
-  nativeCurrency: { name: '{{coral.symbol}}', symbol: '{{coral.symbol}}', decimals: 18 },
+  nativeCurrency: { name: '{{coral.tokenName}}', symbol: '{{coral.symbol}}', decimals: 18 },
   rpcUrls: { default: { http: ['{{coral.rpc}}'] } },
   blockExplorers: { default: { name: 'MSTScan', url: '{{coral.explorer}}' } },
   testnet: true,
 });
 ```
-
-<PendingNetworkNotice network="coral" />
 
 ## 2a. wagmi + viem (recommended)
 
@@ -46,11 +44,13 @@ import { injected, walletConnect } from 'wagmi/connectors';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { mstMainnet, mstCoral } from '@/lib/chains';
 
+const wcId = process.env.NEXT_PUBLIC_WC_PROJECT_ID;
+
 const config = createConfig({
   chains: [mstMainnet, mstCoral],
   connectors: [
     injected(), // MetaMask, BridgeKey and any EIP-6963 wallet
-    walletConnect({ projectId: process.env.NEXT_PUBLIC_WC_PROJECT_ID! }),
+    ...(wcId ? [walletConnect({ projectId: wcId })] : []),
   ],
   transports: {
     [mstMainnet.id]: http(),
@@ -113,7 +113,8 @@ import { BrowserProvider, Contract, JsonRpcProvider } from 'ethers';
 // read-only, no wallet
 const reader = new JsonRpcProvider('{{mainnet.rpc}}', {{mainnet.chainId}});
 
-// with the user's wallet
+// with the user's wallet (pass the selected EIP-6963 provider, or window.ethereum as fallback)
+if (!window.ethereum) throw new Error('No injected wallet found');
 const provider = new BrowserProvider(window.ethereum);
 const signer = await provider.getSigner();
 const counter = new Contract(address, abi, signer);
@@ -131,3 +132,10 @@ await (await counter.increment()).wait();
 <Callout title="Starting from scratch?">
 `npx create-mst-app` generates a Next.js frontend with wallet connection and typed contract hooks already wired up. See [create-mst-app](/docs/build/create-mst-app).
 </Callout>
+
+## What's next
+
+<Cards>
+  <Card title="Event indexing" href="/docs/build/indexing" description="Query logs, MSTScan APIs and live events." />
+  <Card title="EIP-712 typed signatures" href="/docs/build/eip712-signatures" description="Sign off-chain intents and ERC-2612 permits." />
+</Cards>

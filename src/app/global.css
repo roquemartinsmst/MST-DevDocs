@@ -69,7 +69,12 @@
 }
 
 :root {
-  --fd-layout-width: min(100%, 2000px);
+  --fd-layout-width: 100%;
+}
+
+/* Override Fumadocs HomeLayout's hardcoded [--fd-layout-width:1400px] */
+#nd-home-layout {
+  --fd-layout-width: 100%;
 }
 
 /* Align HomeLayout header padding with HomePage sections across viewports */
@@ -91,10 +96,21 @@
     padding-inline: 4rem;
   }
 }
+@media (min-width: 1536px) {
+  #nd-nav .mx-auto {
+    padding-inline: 5rem;
+  }
+}
 
 /* Docs notebook layout fills the viewport dynamically so sidebar and TOC dock to the edges */
 #nd-notebook-layout {
   --fd-layout-width: 100%;
+}
+
+/* Center the docs stage navigation tabs (Start Here, Understand MST, etc.) */
+[data-header-tabs] {
+  justify-content: center;
+  justify-content: safe center;
 }
 
 #nd-page {
@@ -198,6 +214,11 @@ h1,
 
 @media (prefers-reduced-motion: reduce) {
   .live-dot::after { animation: none; }
+}
+
+/* Hide keyboard shortcut badges (Ctrl/⌘ K) inside the header search bar */
+[data-search-full] > div {
+  display: none;
 }
 
 @media print {

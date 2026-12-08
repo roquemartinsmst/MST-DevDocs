@@ -3,7 +3,7 @@ title: Event indexing and historical data
 description: Query contract events efficiently on MST with eth_getLogs, the MSTScan (Blockscout) API, or your own indexer.
 type: how-to
 icon: Database
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-08"
 ---
 
 Contracts emit **events** (logs). Your app reads them to build activity feeds, balances and analytics. Pick the approach that fits your scale:
@@ -75,3 +75,10 @@ curl -s "{{mainnet.explorerApi}}?module=block&action=eth_block_number"
 ```
 
 See the [Blockscout API documentation](https://docs.blockscout.com/devs/apis) for endpoints covering addresses, tokens, logs and smart contracts. Testnet explorers use the same paths on their own domains.
+
+## What's next
+
+<Cards>
+  <Card title="Monitoring and alerting" href="/docs/production/monitoring" description="Watch critical contract events and failed transactions." />
+  <Card title="Gas-cap patterns" href="/docs/build/gas-cap-patterns" description="Batching, pull payouts and Merkle claims under 16.7M gas." />
+</Cards>

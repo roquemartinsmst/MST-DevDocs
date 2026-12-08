@@ -14,6 +14,7 @@ import {
   NetworkValue,
   PendingNetworkNotice,
 } from './network/tables';
+import { DeveloperUpdates } from './network/updates-feed';
 import { AddToWalletButton } from './wallet/add-to-wallet-button';
 import { RpcPlayground } from './rpc/rpc-playground';
 import { RpcMethod, RpcMethodIndex } from './rpc/rpc-method';
@@ -42,6 +43,7 @@ export function getMDXComponents(components?: MDXComponents) {
     CompatibilityMatrix,
     EvmFeatureMatrix,
     NetworkChangelog,
+    DeveloperUpdates,
     NetworkValue,
     PendingNetworkNotice,
     AddToWalletButton,
