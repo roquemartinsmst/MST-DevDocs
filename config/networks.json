@@ -22,11 +22,17 @@
             "url": "https://mariorpc.mstblockchain.com",
             "label": "Primary",
             "provider": "MST (official)",
-            "official": true,
-            "rateLimit": null
+            "official": true
           }
         ],
-        "ws": []
+        "ws": [
+          {
+            "url": "wss://mariorpc.mstblockchain.com",
+            "label": "Primary WebSocket",
+            "provider": "MST (official)",
+            "official": true
+          }
+        ]
       },
       "explorer": {
         "name": "MSTScan",
@@ -52,7 +58,7 @@
       "id": "coral",
       "name": "Coral Testnet",
       "shortName": "Coral",
-      "purpose": "Current testnet — first ocean-species upgrade. Mirrors Mainnet execution rules.",
+      "purpose": "Current testnet (first ocean-species upgrade). Mirrors Mainnet execution rules.",
       "status": "live",
       "statusLabel": "Recommended Testnet",
       "kind": "testnet",
@@ -68,11 +74,17 @@
             "url": "https://coralrpc.mstblockchain.com",
             "label": "Primary",
             "provider": "MST (official)",
-            "official": true,
-            "rateLimit": null
+            "official": true
           }
         ],
-        "ws": []
+        "ws": [
+          {
+            "url": "wss://coralrpc.mstblockchain.com",
+            "label": "Primary WebSocket",
+            "provider": "MST (official)",
+            "official": true
+          }
+        ]
       },
       "explorer": {
         "name": "MSTScan Coral",
@@ -82,8 +94,7 @@
       },
       "faucet": {
         "url": "https://coral-faucet.mstblockchain.com",
-        "dripAmount": null,
-        "rateLimit": null
+        "dripAmount": "50 tMSTC"
       },
       "evmVersion": "osaka",
       "solidity": {
@@ -102,7 +113,7 @@
       "id": "legacy",
       "name": "Legacy Testnet",
       "shortName": "Legacy",
-      "purpose": "Previous MST testnet. Pre-Osaka (Cancun-level) execution rules — migrate to Coral.",
+      "purpose": "Previous MST testnet. Pre-Osaka (Cancun-level) execution rules; migrate to Coral.",
       "status": "live",
       "statusLabel": "Legacy",
       "kind": "testnet",
@@ -118,8 +129,7 @@
             "url": "https://testnetrpc.mstblockchain.com",
             "label": "Primary",
             "provider": "MST (official)",
-            "official": true,
-            "rateLimit": null
+            "official": true
           }
         ],
         "ws": []
@@ -132,8 +142,7 @@
       },
       "faucet": {
         "url": "https://faucet.mstblockchain.com",
-        "dripAmount": null,
-        "rateLimit": null
+        "dripAmount": "50 tMSTC"
       },
       "evmVersion": "cancun",
       "solidity": {

@@ -11,16 +11,7 @@ lastReviewed: "2026-12-05"
 
 ## Architecture
 
-```text
- Liquidity providers ── fundPool() ──────────────────┐
-                                                     ▼
- Policyholder ── buyPolicy(quote) ──▶ ParametricPool (ERC-20 / MSTC)
-                                                     ▲
- Oracle / attestation service ─ submitTrigger(id) ───┘
-                                                     │  if finalized & threshold met
-                                                     ▼
-                                       claimPayout(policyId) ──▶ Policyholder
-```
+<BlueprintArchitecture id="parametric-insurance" />
 
 ## Components
 
@@ -53,7 +44,7 @@ It includes premium quotes, oracle-restricted payouts and pool funding with Open
 
 | Need | MST |
 | --- | --- |
-| Micro-policies viable | 1 gwei gas price keeps small-ticket policy issuance and payouts economical. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| Micro-policies viable | 1 gwei gas price keeps small-ticket policy issuance and payouts economical. |
 | Fast claims settlement | ~3 s blocks with finality about 1 block behind head |
 | Controlled risk | Standard OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard` patterns |
 

@@ -7,7 +7,7 @@ networks: [mainnet, coral, legacy]
 lastReviewed: "2026-12-08"
 ---
 
-Off-chain signatures let users approve actions—such as gasless orders, role attestations, or **ERC-2612 Permit** token approvals—without submitting a separate transaction.
+Off-chain signatures let users approve actions, such as gasless orders, role attestations, or **ERC-2612 Permit** token approvals, without submitting a separate transaction.
 
 ## Why EIP-712 matters on MST
 
@@ -94,7 +94,7 @@ const signature = await walletClient.signTypedData({
 
 ## 3. Gasless approvals with ERC-2612 Permit
 
-If your MEP-20 token inherits OpenZeppelin's `ERC20Permit`, users can sign an off-chain approval instead of sending an `approve()` transaction first—turning a two-transaction UX (`approve` + `deposit`) into one:
+If your MEP-20 token inherits OpenZeppelin's `ERC20Permit`, users can sign an off-chain approval instead of sending an `approve()` transaction first, turning a two-transaction UX (`approve` + `deposit`) into one:
 
 ```solidity
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";

@@ -3,27 +3,31 @@
   "entries": [
     {
       "id": "coral-launch",
-      "date": null,
+      "date": "2026-10-25",
       "network": "coral",
       "version": "Geth/v1.7.8",
       "title": "Coral Testnet (first ocean-species upgrade)",
       "status": "live",
-      "changes": ["New default testnet mirroring Mainnet Osaka execution rules."],
-      "impact": "Coral Testnet (chain ID 54635) is live at https://coralrpc.mstblockchain.com. Point testnet tooling at Coral; Legacy Testnet remains available during migration."
+      "changes": [
+        "First release under MST Blockchain's ocean-species naming convention for network upgrades.",
+        "Launched Osaka-compatible EVM infrastructure on Coral Testnet (explorer at coral.mstscan.com)."
+      ],
+      "impact": "Coral Testnet (chain ID 54635) is live at https://coralrpc.mstblockchain.com (WebSocket: wss://coralrpc.mstblockchain.com). Point testnet tooling at Coral; Legacy Testnet remains available during migration."
     },
     {
       "id": "mainnet-osaka",
-      "date": null,
+      "date": "2026-10-25",
       "network": "mainnet",
       "version": "Geth/v1.7.8",
       "title": "Osaka execution rules active on Mainnet",
       "status": "live",
       "changes": [
-        "CLZ opcode (EIP-7939)",
-        "P256VERIFY precompile at 0x100 (EIP-7951)",
-        "MODEXP inputs capped at 1,024 bytes (EIP-7823)",
+        "Activated around block #21,640,719 on October 25, 2026 (officially announced live October 30, 2026).",
         "Per-transaction gas limit capped at 16,777,216 (EIP-7825)",
-        "Prague BLS12-381 precompiles available (EIP-2537)"
+        "CLZ (Count Leading Zeros) opcode (EIP-7939)",
+        "Native P256VERIFY precompile at 0x100 for secp256r1 passkey/WebAuthn verification (EIP-7951)",
+        "MODEXP inputs capped at 1,024 bytes (EIP-7823)",
+        "Prague BLS12-381 precompiles (EIP-2537), EIP-7702 smart account support, and blob transaction support"
       ],
       "impact": "Transactions requesting more than 16,777,216 gas are rejected. Compile with evmVersion \"osaka\" (solc ≥ 0.8.29) to use CLZ."
     }

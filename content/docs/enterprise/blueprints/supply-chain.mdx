@@ -11,13 +11,7 @@ lastReviewed: "2026-11-27"
 
 ## Architecture
 
-```text
- Manufacturer ─ registerProduct(id, metaHash) ─┐
- Logistics    ─ transferCustody(id, to)        ├─▶ SupplyChain contract ──events──▶ Indexer
- Inspector    ─ addCheckpoint(id, kind, hash)  │        (participant-gated)            │
- Owner        ─ recall(id)                     ┘                                       ▼
-                                                    Public /track/[productId] page ◀─ QR code on package
-```
+<BlueprintArchitecture id="supply-chain" />
 
 ## Data model
 
@@ -40,5 +34,5 @@ The template includes product registration, participant-gated custody transfer, 
 - **Roles**: separate `MANUFACTURER`, `LOGISTICS` and `INSPECTOR` roles with `AccessControl`. Revoke roles when partners leave.
 - **Gas-free participants**: sponsor partners' transactions with a relayer (ERC-2771) so warehouse staff never handle MSTC. See [Gas model](/docs/understand/gas#gasless-ux-meta-transactions).
 - **Batching**: register pallets or lots, not individual items, when volume is high. Keep batches under the per-transaction gas cap.
-- **Cost**: at 1 gwei, a checkpoint costs a fraction of a cent. Model your volume with the [estimator](/docs/enterprise/cost-estimator) using the *data anchoring* type.
+- **Cost**: at 1 gwei, a checkpoint costs a fraction of a cent.
 - **Recalls**: emit a `Recalled` event and show it prominently on the public tracking page.

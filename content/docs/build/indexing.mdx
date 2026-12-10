@@ -50,7 +50,20 @@ Tips:
 
 ## Live updates
 
-There's no public WebSocket endpoint yet, so `eth_subscribe` isn't available. Poll instead. Every 3 s matches block time:
+**MST Mainnet** (`{{mainnet.ws}}`) and **Coral Testnet** (`{{coral.ws}}`) expose public WebSocket endpoints that support `eth_subscribe`:
+
+```ts title="watch-ws.ts"
+import { createPublicClient, parseAbiItem, webSocket } from 'viem';
+
+const client = createPublicClient({ transport: webSocket('{{mainnet.ws}}') }); // or '{{coral.ws}}'
+const unwatch = client.watchEvent({
+  address: TOKEN,
+  event: parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)'),
+  onLogs: (logs) => console.log(logs),
+});
+```
+
+On Legacy Testnet (HTTP-only) or when using HTTP as a fallback, poll every 3 s (matching block time):
 
 ```ts
 const unwatch = client.watchContractEvent({

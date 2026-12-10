@@ -77,7 +77,7 @@ See the table in [Verify contracts](/docs/build/verify-contracts#when-verificati
 
 **Cause:** the method isn't exposed on public RPC. This applies to `debug_*`, `trace_*`, `txpool_*`, and `eth_subscribe` over HTTP.
 
-**Fix:** use the [supported methods](/docs/reference/json-rpc), the explorer API, or a dedicated RPC provider.
+**Fix:** use the [supported methods](/docs/reference/json-rpc), the explorer API, or the WebSocket endpoints (`{{mainnet.ws}}` on Mainnet, `{{coral.ws}}` on Coral) for `eth_subscribe`.
 
 ## `finalized` returns block 0
 

@@ -20,7 +20,7 @@ type UiState = AddResult['state'] | 'idle' | 'pending';
 
 const messages: Record<Exclude<UiState, 'idle' | 'pending'>, string> = {
   added: 'Network added',
-  switched: 'Already added — switched',
+  switched: 'Already added, switched',
   rejected: 'Request dismissed in wallet',
   'not-found': 'No wallet found',
   mismatch: 'Chain ID mismatch',
@@ -89,7 +89,7 @@ export function AddToWalletButton({
 
   const done = state === 'added' || state === 'switched';
   const text = !connectable
-    ? `${network.shortName} — coming soon`
+    ? `${network.shortName} (coming soon)`
     : state === 'pending'
       ? 'Check your wallet…'
       : done

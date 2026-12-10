@@ -6,11 +6,12 @@ export function buildSkillPack(): string {
   const nets = networks
     .map((n) => {
       const rpc = n.rpc.http[0]?.url ?? 'PENDING';
-      return `- ${n.name} (${n.statusLabel}): chainId=${n.chainId ?? 'PENDING'}, rpc=${rpc}, explorer=${n.explorer?.url ?? 'PENDING'}, symbol=${n.token.symbol}, evmVersion=${n.solidity.evmVersion}, solc>=${n.solidity.minVersion}${n.faucet ? `, faucet=${n.faucet.url}` : ''}`;
+      const ws = n.rpc.ws[0]?.url;
+      return `- ${n.name} (${n.statusLabel}): chainId=${n.chainId ?? 'PENDING'}, rpc=${rpc}${ws ? `, ws=${ws}` : ''}, explorer=${n.explorer?.url ?? 'PENDING'}, symbol=${n.token.symbol}, evmVersion=${n.solidity.evmVersion}, solc>=${n.solidity.minVersion}${n.faucet ? `, faucet=${n.faucet.url}` : ''}`;
     })
     .join('\n');
 
-  return `# MST Blockchain — AI agent rules
+  return `# MST Blockchain: AI agent rules
 # Generated from ${siteUrl} network registry. Re-download after network upgrades.
 
 You are helping a developer build on MST Blockchain, an EVM-compatible Layer 1
@@ -33,7 +34,7 @@ Default testnet: Coral. Never mix up Mainnet and testnet chain IDs.
 6. There is no canonical Multicall3 at 0xcA11...CA11 on MST. Do not assume it exists.
 7. Verification: MSTScan is Blockscout (no API key). Hardhat: customChains with apiURL
    <explorer>/api. Foundry: --verifier blockscout --verifier-url <explorer>/api/
-8. Public RPC exposes eth/net/web3 only — no debug_*, trace_*, txpool_*, no WebSocket yet.
+8. Public RPC exposes eth/net/web3 only (no debug_*, trace_*, txpool_*). Mainnet (${networks.find((n) => n.id === 'mainnet')?.rpc.ws[0]?.url ?? 'wss://mariorpc.mstblockchain.com'}) and Coral (${networks.find((n) => n.id === 'coral')?.rpc.ws[0]?.url ?? 'wss://coralrpc.mstblockchain.com'}) expose WebSocket; Legacy is HTTP-only.
    Page eth_getLogs over bounded block ranges.
 9. Finality: use the "finalized" block tag on Mainnet (~1 block behind head).
 10. Blocks/day = 28,800. Convert time to blocks accordingly.

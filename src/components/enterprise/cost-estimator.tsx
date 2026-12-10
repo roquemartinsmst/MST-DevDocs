@@ -123,7 +123,7 @@ export function CostEstimator() {
     <div className="not-prose my-6 overflow-hidden rounded-2xl border border-fd-border bg-fd-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border bg-fd-background px-5 py-3">
         <p className="font-display font-semibold">Transaction Cost &amp; Throughput Estimator</p>
-        {rates.isDemo && <Badge tone="warn">Demo prices — not live market data</Badge>}
+        {rates.isDemo && <Badge tone="warn">Demo prices (not live market data)</Badge>}
       </div>
 
       <div className="grid gap-6 p-5 lg:grid-cols-[minmax(0,20rem)_1fr]">

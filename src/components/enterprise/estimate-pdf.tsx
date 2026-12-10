@@ -50,7 +50,7 @@ function Report({ volume, txLabel, rows, rates }: Props) {
         </View>
         {rates.isDemo && (
           <Text style={s.warn}>
-            Demo prices — not live market data. Prices and gas values as of {new Date(rates.updatedAt).toUTCString()} (
+            Demo prices (not live market data). Prices and gas values as of {new Date(rates.updatedAt).toUTCString()} (
             {rates.source}).
           </Text>
         )}

@@ -34,7 +34,7 @@ export function TxLifecycle() {
         })}
       </ol>
       <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
-        Life of an MST transaction — from local signature to fast finality.
+        Life of an MST transaction, from local signature to fast finality.
       </figcaption>
     </figure>
   );

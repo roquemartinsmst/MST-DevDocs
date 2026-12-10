@@ -7,17 +7,11 @@ networks: [mainnet]
 lastReviewed: "2026-12-05"
 ---
 
-**Goal:** lock project funds in an auditable on-chain escrow and release tranches only when agreed milestones are verified—giving sponsors, auditors and recipients a single source of truth.
+**Goal:** lock project funds in an auditable on-chain escrow and release tranches only when agreed milestones are verified, giving sponsors, auditors and recipients a single source of truth.
 
 ## Architecture
 
-```text
- Sponsor / Donor ── deposit(projectId, amount) ──▶ MilestoneEscrow (ERC-20 / MSTC)
-                                                      ▲
- Approver multisig / Inspector ── approveMilestone() ─┤  releases tranche (pull payment)
-                                                      ▼
-                                                Recipient / Vendor ──▶ Public impact dashboard
-```
+<BlueprintArchitecture id="milestone-escrow" />
 
 ## Components
 
@@ -34,7 +28,7 @@ lastReviewed: "2026-12-05"
 - **Hash deliverables, not files**: store `keccak256(invoiceOrReport)` alongside milestone approvals on-chain, and keep sensitive commercial contracts or recipient PII in encrypted off-chain storage.
 - **Multisig and timelocks**: require M-of-N sign-off for milestone approvals, refunds, and emergency pauses (`Pausable` + `ReentrancyGuard`).
 - **Finality before shipping**: suppliers and grant administrators should wait for the **finalized** block (~1 block behind head on Mainnet) before treating a deposit or release as settled.
-- **Predictable accounting**: at 1 gwei gas price, releasing dozens of small vendor or grant tranches stays negligible in cost. Model your transaction volume in the [cost estimator](/docs/enterprise/cost-estimator).
+- **Predictable accounting**: at 1 gwei gas price, releasing dozens of small vendor or grant tranches stays negligible in cost.
 
 ## Build it fast
 

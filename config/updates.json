@@ -21,7 +21,7 @@
       "category": "docs",
       "tag": "Docs · Build & Enterprise",
       "title": "Progressive Build track, 4 new blueprints, and white paper overview",
-      "summary": "Reorganized Build & Deploy from Basics to Advanced with guides on smart-contract fundamentals, NFTs, token transfers, 16.7M gas-cap patterns, EIP-712, and passkeys—plus new blueprints for parametric insurance, vesting/loyalty, passkey custody, and milestone escrow.",
+      "summary": "Reorganized Build & Deploy from Basics to Advanced with guides on smart-contract fundamentals, NFTs, token transfers, 16.7M gas-cap patterns, EIP-712, and passkeys, plus new blueprints for parametric insurance, vesting/loyalty, passkey custody, and milestone escrow.",
       "action": null,
       "links": [
         { "label": "Smart contract basics", "href": "/docs/build/smart-contract-basics" },

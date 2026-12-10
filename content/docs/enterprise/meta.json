@@ -3,5 +3,5 @@
   "description": "Architect & CTO track",
   "icon": "Landmark",
   "root": true,
-  "pages": ["cost-estimator", "---Blueprints---", "...blueprints", "---Adoption---", "migrate-from-ethereum", "audit-readiness"]
+  "pages": ["---Blueprints---", "...blueprints", "---Adoption---", "migrate-from-ethereum", "audit-readiness"]
 }

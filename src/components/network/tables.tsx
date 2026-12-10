@@ -4,7 +4,7 @@ import { chainIdHex, getNetwork, liveNetworks, networks, valueOrPending } from '
 import features from '../../../config/evm-features.json';
 import changelog from '../../../config/changelog.json';
 import canonical from '../../../config/canonical-contracts.json';
-import { Badge, statusTone } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Pending } from './pending';
 
@@ -28,10 +28,6 @@ export function CompatibilityMatrix() {
     );
   }
   const rows: [string, (id: string) => React.ReactNode][] = [
-    ['Status', (id) => {
-      const n = getNetwork(id)!;
-      return <Badge tone={statusTone(n.status)}>{n.statusLabel}</Badge>;
-    }],
     ['Chain ID', (id) => {
       const n = getNetwork(id)!;
       return n.chainId == null ? <Pending text="Pending" /> : <code>{n.chainId} ({chainIdHex(n)})</code>;

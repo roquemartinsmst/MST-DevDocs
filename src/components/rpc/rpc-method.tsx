@@ -111,7 +111,7 @@ export async function RpcMethod({ name }: { name: string }) {
       <section>
         <h2 id="returns">Returns</h2>
         <p>
-          <code>{m.returns.type}</code> — {m.returns.description}
+          <code>{m.returns.type}</code>: {m.returns.description}
         </p>
       </section>
 
@@ -173,7 +173,7 @@ export function RpcMethodIndex() {
           {unavailableMethods.map((u) => (
             <li key={u.pattern}>
               <code className="font-mono text-[0.8rem]">{u.pattern}</code>
-              <span className="text-fd-muted-foreground"> — {u.reason}</span>
+              <span className="text-fd-muted-foreground">: {u.reason}</span>
             </li>
           ))}
         </ul>

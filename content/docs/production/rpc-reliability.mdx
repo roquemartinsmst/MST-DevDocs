@@ -1,5 +1,5 @@
 ---
-title: RPC reliability and rate-limit strategy
+title: RPC reliability and fallback strategy
 description: Move from the shared public endpoint to production-grade RPC with fallbacks, caching and retries.
 type: how-to
 icon: Gauge
@@ -75,11 +75,10 @@ Pin reads to a block number instead of `latest` when you want cacheable, consist
 
 ## Known limits of the public endpoint
 
-| Limit | Status |
+| Detail | Status |
 | --- | --- |
-| Published rate limit | Not published. Assume shared, best-effort capacity. |
-| WebSocket | No public WebSocket endpoint yet |
+| WebSocket | Available on Mainnet (`{{mainnet.ws}}`) and Coral (`{{coral.ws}}`); HTTP-only on Legacy |
 | Debug and trace APIs | Not exposed |
 | CORS | Allowed (`*`), so browser dApps can call it directly |
 
-When MST publishes official rate limits or additional endpoints, they'll appear on [Network settings](/docs/start-here/networks).
+When MST publishes additional endpoints, they'll appear on [Network settings](/docs/start-here/networks).

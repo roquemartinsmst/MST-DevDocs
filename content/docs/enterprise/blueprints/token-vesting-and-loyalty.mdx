@@ -11,15 +11,7 @@ lastReviewed: "2026-12-05"
 
 ## Architecture
 
-```text
- Treasury multisig ── fund & createSchedule() ──▶ Vesting (cliff + linear release)
-                                                      │ release()
-                                                      ▼
- Participants / users ── stake() / claimReward() ◀── ProjectToken (MEP-20) ◀── Staking / Loyalty pool
-                                                      │
-                                                      ▼
-                                              Indexer / portfolio UI
-```
+<BlueprintArchitecture id="token-vesting-and-loyalty" />
 
 ## Components
 
@@ -52,7 +44,7 @@ It includes `ProjectToken`, Synthetix-style `Staking`, and linear `Vesting` with
 
 | Need | MST |
 | --- | --- |
-| High-frequency micro-rewards | 1 gwei gas price makes frequent claims and point redemptions affordable. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| High-frequency micro-rewards | 1 gwei gas price makes frequent claims and point redemptions affordable. |
 | Instant UX | 3 s block times and fast finality confirm reward claims immediately |
 | Standard tooling | Full EVM and OpenZeppelin compatibility; works with MetaMask and BridgeKey |
 

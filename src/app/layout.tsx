@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: appName, template: `%s · ${appName}` },
   description:
-    'Build on MST Blockchain — network settings, quickstarts, protocol concepts, JSON-RPC reference, SDKs and production guides for the EVM-compatible MST Layer 1.',
+    'Build on MST Blockchain: network settings, quickstarts, protocol concepts, JSON-RPC reference, SDKs and production guides for the EVM-compatible MST Layer 1.',
   icons: { icon: '/brand/mst-mark.svg' },
 };
 

@@ -9,6 +9,8 @@ lastReviewed: "2026-11-27"
 
 Testnet transactions still need gas. That gas is paid in **tMSTC**, which has no market value and works only on testnets.
 
+<FaucetButton network="coral" />
+
 <Steps>
 <Step>
 
@@ -31,14 +33,12 @@ Copy your public address (`0x…`). A faucet never needs your private key or see
 <Tabs items={['Coral Testnet', 'Legacy Testnet']} groupId="network-testnet" persist>
 <Tab value="Coral Testnet">
 
-Faucet: [`{{coral.faucet}}`]({{coral.faucet}}). Paste your address, complete the captcha and submit.
-
-<PendingNetworkNotice network="coral" />
+Faucet: [`{{coral.faucet}}`]({{coral.faucet}}). Paste your address, complete the hCaptcha and click **Get Test MSTC** (`50 tMSTC` per request).
 
 </Tab>
 <Tab value="Legacy Testnet">
 
-Faucet: [`{{legacy.faucet}}`]({{legacy.faucet}}). Paste your address and submit. The faucet sends a fixed amount per request.
+Faucet: [`{{legacy.faucet}}`]({{legacy.faucet}}). Paste your address, complete the hCaptcha and click **Get Test MSTC** (`50 tMSTC` per request).
 
 </Tab>
 </Tabs>

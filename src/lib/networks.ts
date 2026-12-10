@@ -5,7 +5,6 @@ export type RpcEndpoint = {
   label: string;
   provider: string;
   official: boolean;
-  rateLimit: string | null;
 };
 
 export type Network = {
@@ -20,7 +19,7 @@ export type Network = {
   token: { name: string | null; symbol: string; decimals: number };
   rpc: { http: RpcEndpoint[]; ws: RpcEndpoint[] };
   explorer: { name: string; url: string; apiUrl: string; engine: string } | null;
-  faucet: { url: string; dripAmount: string | null; rateLimit: string | null } | null;
+  faucet: { url: string; dripAmount: string | null } | null;
   evmVersion: string;
   solidity: { evmVersion: string; minVersion: string; notes: string | null };
   blockTimeSeconds: number | null;

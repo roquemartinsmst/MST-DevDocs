@@ -11,14 +11,7 @@ lastReviewed: "2026-11-27"
 
 ## Architecture
 
-```text
- Issuer admin ─ issue(to, metadataHash) / batchIssue / revoke ─▶ Certificate (soulbound ERC-721)
-                                                                     │ events
- Holder shares link or QR ─▶ /verify/[tokenId]  ◀───── reads ownerOf, revoked, metadataHash
-                               │ recomputes hash of the PDF the holder presents
-                               ▼
-                       ✓ Valid  /  ✗ Revoked  /  ✗ Tampered
-```
+<BlueprintArchitecture id="digital-certificates" />
 
 ## Two patterns
 

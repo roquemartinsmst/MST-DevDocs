@@ -4,7 +4,7 @@ import { ArrowRight, Blocks, Building2, Code2, MonitorSmartphone, Server, Search
 export const roles = [
   {
     title: 'Deploy smart contracts',
-    desc: 'Hardhat, Foundry or Remix — deployed and verified on testnet in under 15 minutes.',
+    desc: 'Hardhat, Foundry or Remix: deployed and verified on testnet in under 15 minutes.',
     href: '/docs/start-here/quickstart-hardhat',
     icon: Code2,
     links: [
@@ -35,12 +35,13 @@ export const roles = [
   },
   {
     title: 'Evaluate for enterprise',
-    desc: 'Cost estimator, solution blueprints and migration guidance for architects and CTOs.',
-    href: '/docs/enterprise/cost-estimator',
+    desc: 'Solution blueprints, Ethereum migration and audit readiness for architects and CTOs.',
+    href: '/docs/enterprise/blueprints/real-estate-tokenization',
     icon: Building2,
     links: [
-      ['Cost estimator', '/docs/enterprise/cost-estimator'],
       ['Blueprints', '/docs/enterprise/blueprints/real-estate-tokenization'],
+      ['Migrate from Ethereum', '/docs/enterprise/migrate-from-ethereum'],
+      ['Audit readiness', '/docs/enterprise/audit-readiness'],
     ],
   },
   {

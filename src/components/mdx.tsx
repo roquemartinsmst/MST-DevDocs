@@ -5,7 +5,7 @@ import { File, Files, Folder } from 'fumadocs-ui/components/files';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
 import type { MDXComponents } from 'mdx/types';
-import { NetworkCard, NetworkCards } from './network/network-cards';
+import { FaucetButton, NetworkCard, NetworkCards } from './network/network-cards';
 import {
   CanonicalContracts,
   CompatibilityMatrix,
@@ -19,6 +19,7 @@ import { AddToWalletButton } from './wallet/add-to-wallet-button';
 import { RpcPlayground } from './rpc/rpc-playground';
 import { RpcMethod, RpcMethodIndex } from './rpc/rpc-method';
 import { CostEstimator } from './enterprise/cost-estimator';
+import { BlueprintArchitecture } from './enterprise/blueprint-architecture';
 import { MainnetChecklist } from './production/mainnet-checklist';
 import { ConnectAIToolsPanel } from './header/connect-ai-tools';
 import { Pending } from './network/pending';
@@ -37,6 +38,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Accordion,
     Accordions,
     TypeTable,
+    FaucetButton,
     NetworkCard,
     NetworkCards,
     CanonicalContracts,
@@ -51,6 +53,7 @@ export function getMDXComponents(components?: MDXComponents) {
     RpcMethod,
     RpcMethodIndex,
     CostEstimator,
+    BlueprintArchitecture,
     MainnetChecklist,
     ConnectAIToolsPanel,
     Pending,

@@ -11,16 +11,7 @@ lastReviewed: "2026-11-27"
 
 ## Architecture
 
-```text
- Investor ──▶ Onboarding portal (KYC/AML provider) ──▶ Compliance service
-                                                         │ addToWhitelist(addr)
-                                                         ▼
- Issuer multisig ──▶ RWAShareToken (permissioned ERC-20) ◀── NAV oracle / admin
-                        │  transfer() checks whitelist
-                        │  redeem() burns & emits RedemptionRequested
-                        ▼
-                  Off-chain settlement (fiat payout) ──▶ Indexer / investor dashboard
-```
+<BlueprintArchitecture id="real-estate-tokenization" />
 
 ## Components
 
@@ -54,7 +45,7 @@ It includes `RWAShareToken` (whitelist-gated transfers, admin-set `pricePerShare
 
 | Need | MST |
 | --- | --- |
-| Predictable operating cost | 1 gwei gas price. See the [cost estimator](/docs/enterprise/cost-estimator). |
+| Predictable operating cost | 1 gwei gas price keeps issuance and servicing fees low and predictable. |
 | Fast settlement | 3 s blocks with finality about 1 block behind head |
 | Standard tooling and audits | Full EVM. Auditors already know ERC-20 and OpenZeppelin. |
 | Passkey-friendly custody | Native P-256 verification (Osaka) for WebAuthn-based smart accounts |

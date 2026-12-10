@@ -2,53 +2,22 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
-  Download,
-  FileText,
   Gauge,
-  Layers,
+  Megaphone,
   Rocket,
   ShieldCheck,
   Terminal,
   Zap,
 } from 'lucide-react';
 import { getNetwork } from '@/lib/networks';
-import changelog from '../../../config/changelog.json';
 import updates from '../../../config/updates.json';
 import { CopyButton } from '@/components/ui/copy-button';
-import { Badge, statusTone } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
 import { LiveBlock } from '@/components/network/live-block';
 import { Pending } from '@/components/network/pending';
 import { RoleRouter } from '@/components/page/role-router';
-import { ConnectAIToolsButton } from '@/components/header/connect-ai-tools';
 import { external } from '@/lib/shared';
-
-function UpgradeBanner() {
-  const live = changelog.entries.find((e) => e.status === 'live');
-  const next = changelog.entries.find((e) => e.status === 'upcoming');
-  return (
-    <div className="border-b border-fd-border bg-fd-muted/50">
-      <div className="mx-auto flex max-w-(--fd-layout-width) flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:px-8 sm:text-[0.8rem] lg:px-12 xl:px-16 2xl:px-20">
-        <span className="font-mono uppercase tracking-wider text-fd-primary">Network status</span>
-        {live && <span>{live.title}</span>}
-        {next && (
-          <>
-            <span className="text-fd-muted-foreground max-sm:hidden">·</span>
-            <span className="text-fd-muted-foreground">{next.title}: details coming soon</span>
-          </>
-        )}
-        <Link href="/docs/start-here/changelog" className="inline-flex items-center gap-0.5 font-medium text-fd-primary hover:underline">
-          Network changelog <ArrowRight className="size-3" />
-        </Link>
-        <span className="text-fd-muted-foreground max-sm:hidden">·</span>
-        <Link href="/docs/start-here/updates" className="inline-flex items-center gap-0.5 font-medium hover:underline">
-          Developer updates <ArrowRight className="size-3" />
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 function Hero() {
   const main = getNetwork('mainnet')!;
@@ -79,7 +48,12 @@ function Hero() {
             >
               <Rocket className="size-4" /> Start in 5 minutes
             </Link>
-            <AddToWalletButton network="testnet" variant="outline" label="Add Coral Testnet" />
+            <Link
+              href="/docs/start-here/updates"
+              className="inline-flex items-center gap-2 rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+            >
+              <Megaphone className="size-4" /> Developer updates
+            </Link>
           </div>
           <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-4 border-t border-fd-border pt-6">
             {[
@@ -101,15 +75,11 @@ function Hero() {
         </div>
 
         {/* Terminal card */}
-        <div className="relative min-w-0">
-          <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-fd-primary/15 via-transparent to-transparent blur-2xl" />
-          <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-card shadow-xl shadow-black/5">
+        <div className="min-w-0">
+          <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-card shadow-lg shadow-black/5">
             <div className="flex items-center gap-2 border-b border-fd-border bg-fd-background px-4 py-2.5">
-              <span className="size-2.5 rounded-full bg-fd-primary/70" />
-              <span className="size-2.5 rounded-full bg-fd-muted-foreground/30" />
-              <span className="size-2.5 rounded-full bg-fd-muted-foreground/30" />
-              <span className="ml-2 inline-flex items-center gap-1.5 font-mono text-xs text-fd-muted-foreground">
-                <Terminal className="size-3.5" /> zsh — mst
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-fd-muted-foreground">
+                <Terminal className="size-3.5" /> Quick workflow
               </span>
               <LiveBlock network="mainnet" className="ml-auto text-xs text-fd-muted-foreground" />
             </div>
@@ -121,14 +91,14 @@ function Hero() {
                 {'\n\n'}
                 <span className="text-fd-muted-foreground"># 2 · confirm you are on MST Mainnet</span>
                 {'\n'}
-                <span className="text-fd-primary">$</span> cast chain-id --rpc-url {main.rpc.http[0]?.url.replace('https://', '')}
+                <span className="text-fd-primary">$</span> cast chain-id --rpc-url {main.rpc.http[0]?.url}
                 {'\n'}
                 <span className="text-(--color-ok)">{main.chainId}</span>
                 {'\n\n'}
                 <span className="text-fd-muted-foreground"># 3 · deploy &amp; verify on MSTScan</span>
                 {'\n'}
-                <span className="text-fd-primary">$</span> forge create src/Token.sol:Token --verify \{'\n'}
-                {'    '}--verifier blockscout --broadcast
+                <span className="text-fd-primary">$</span> forge create src/Token.sol:Token --rpc-url {main.rpc.http[0]?.url} \{'\n'}
+                {'    '}--verify --verifier blockscout --verifier-url {main.explorer?.apiUrl}/ --broadcast
                 {'\n'}
                 <span className="text-(--color-ok)">✓ Deployed &amp; verified</span>
               </code>
@@ -147,10 +117,7 @@ function NetworkTile({ id }: { id: string }) {
     <div className="flex min-w-0 flex-col rounded-2xl border border-fd-border bg-fd-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-display text-lg font-semibold">{n.name}</h3>
-            <Badge tone={n.id === 'coral' ? 'brand' : statusTone(n.status)}>{n.statusLabel}</Badge>
-          </div>
+          <h3 className="font-display text-lg font-semibold">{n.name}</h3>
           <p className="mt-0.5 text-sm text-fd-muted-foreground">{n.purpose}</p>
         </div>
         <LiveBlock network={n.id} className="shrink-0 text-xs text-fd-muted-foreground" />
@@ -216,7 +183,6 @@ const quickstarts = [
 export default function HomePage() {
   return (
     <div className="flex-1 overflow-x-clip">
-      <UpgradeBanner />
       <Hero />
 
       <Section
@@ -241,18 +207,17 @@ export default function HomePage() {
           }
         >
           <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-            {quickstarts.map((q, i) => (
+            {quickstarts.map((q) => (
               <Link
                 key={q.title}
                 href={q.href}
                 className="group flex flex-col rounded-2xl border border-fd-border bg-fd-card p-5 transition-all hover:-translate-y-0.5 hover:border-fd-primary/40 hover:shadow-lg hover:shadow-black/5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-fd-muted-foreground">0{i + 1}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-xl font-semibold">{q.title}</h3>
                   <ArrowUpRight className="size-4 text-fd-muted-foreground transition-colors group-hover:text-fd-primary" />
                 </div>
-                <h3 className="mt-3 font-display text-xl font-semibold">{q.title}</h3>
-                <p className="mt-1 text-sm text-fd-muted-foreground">{q.desc}</p>
+                <p className="mt-1.5 text-sm text-fd-muted-foreground">{q.desc}</p>
                 <code className="mt-5 rounded-md border border-fd-border bg-fd-background px-2.5 py-1.5 font-mono text-xs">
                   {q.cmd}
                 </code>
@@ -266,7 +231,7 @@ export default function HomePage() {
         <RoleRouter />
       </Section>
 
-      <div className="border-y border-fd-border bg-fd-muted/30">
+      <div className="border-t border-fd-border bg-fd-muted/30">
         <Section
           eyebrow="What's new"
           title="Latest developer updates"
@@ -301,45 +266,6 @@ export default function HomePage() {
           </div>
         </Section>
       </div>
-
-      <section className="mx-auto max-w-(--fd-layout-width) px-4 pt-14 pb-16 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
-        <div className="relative overflow-hidden rounded-3xl border border-fd-border bg-mst-ink p-8 text-white sm:p-10 dark:bg-fd-card">
-          <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-mst-red/30 blur-3xl" />
-          <div className="relative grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-white/60">AI-ready docs</p>
-              <h2 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">Your coding assistant, fluent in MST</h2>
-              <p className="mt-3 max-w-2xl text-white/70">
-                Machine-readable docs, an MCP server and an Agent Skill Pack keep Claude, Cursor, VS Code and Windsurf
-                accurate about chain IDs, the Osaka gas cap and MST-specific pitfalls.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2 [&_button]:border-white/20 [&_button]:text-white [&_button:hover]:bg-white/10">
-                <ConnectAIToolsButton />
-                <Link href="/docs/tools/ai-tools" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-white/80 hover:text-white">
-                  Learn more <ArrowRight className="size-3.5" />
-                </Link>
-              </div>
-            </div>
-            <div className="grid gap-2 font-mono text-sm">
-              {[
-                [FileText, '/llms.txt', 'Index of every page', '/llms.txt'],
-                [Layers, '/llms-full.txt', 'Entire docs as Markdown', '/llms-full.txt'],
-                [Download, 'mst.cursorrules', 'Agent Skill Pack', '/skill-packs/mst.cursorrules'],
-                [Bot, 'mcp.mstblockchain.com', 'Docs MCP server (OAuth)', '/docs/tools/ai-tools#mst-docs-mcp-server'],
-              ].map(([Icon, label, hint, href]) => {
-                const I = Icon as typeof Bot;
-                return (
-                  <a key={label as string} href={href as string} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 transition-colors hover:bg-white/10">
-                    <I className="size-4 text-mst-red" />
-                    <span>{label as string}</span>
-                    <span className="ml-auto font-sans text-xs text-white/50">{hint as string}</span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
 
       <footer className="border-t border-fd-border">
         <div className="mx-auto grid max-w-(--fd-layout-width) gap-8 px-4 py-10 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12 lg:px-12 xl:px-16 2xl:px-20">

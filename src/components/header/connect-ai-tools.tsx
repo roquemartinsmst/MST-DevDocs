@@ -103,7 +103,7 @@ export function ConnectAIToolsPanel() {
           <pre className="overflow-x-auto bg-fd-background p-3 font-mono text-[0.78rem] leading-relaxed">{tool.code}</pre>
         </div>
         <p className="mt-2 text-xs text-fd-muted-foreground">
-          The server uses OAuth — your client will open a browser window to authorize on first use. It gives the
+          The server uses OAuth; your client will open a browser window to authorize on first use. It gives the
           assistant search and retrieval over the MST documentation.
         </p>
       </div>

@@ -138,7 +138,7 @@ export function TryItPanel({
               {rpcMethods.map((m) => (
                 <option key={m.name} value={m.name} disabled={!m.tryIt}>
                   {m.name}
-                  {!m.tryIt ? ' (write — disabled)' : ''}
+                  {!m.tryIt ? ' (write, disabled)' : ''}
                 </option>
               ))}
             </select>
@@ -179,7 +179,7 @@ export function TryItPanel({
               className="inline-flex items-center gap-1.5 rounded-lg bg-fd-primary px-3.5 py-2 text-sm font-medium text-fd-primary-foreground shadow-sm hover:bg-fd-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
-              {def.tryIt ? 'Send request' : 'Write method — not executable'}
+              {def.tryIt ? 'Send request' : 'Write method (not executable)'}
             </button>
             <span className="truncate font-mono text-[0.7rem] text-fd-muted-foreground">{url}</span>
           </div>

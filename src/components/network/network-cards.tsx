@@ -1,8 +1,8 @@
 import { ExternalLink, Droplets, Terminal } from 'lucide-react';
-import { chainIdHex, networks, type Network } from '@/lib/networks';
+import { chainIdHex, getNetwork, networks, type Network } from '@/lib/networks';
 import canonical from '../../../config/canonical-contracts.json';
 import { CopyButton } from '@/components/ui/copy-button';
-import { Badge, statusTone } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
 import { LiveBlock } from './live-block';
 import { Pending } from './pending';
@@ -39,7 +39,6 @@ export function NetworkCard({ network: n }: { network: Network }) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-lg font-semibold">{n.name}</h3>
-            <Badge tone={n.id === 'coral' ? 'brand' : statusTone(n.status)}>{n.statusLabel}</Badge>
             {n.status === 'pending' && <Badge tone="warn">Details pending</Badge>}
           </div>
           <p className="mt-1 text-sm text-fd-muted-foreground">{n.purpose}</p>
@@ -75,9 +74,7 @@ export function NetworkCard({ network: n }: { network: Network }) {
                 <li key={r.url} className="flex flex-wrap items-center gap-2">
                   <Value value={r.url} label="RPC URL" />
                   <Badge tone={r.official ? 'ok' : 'neutral'}>{r.official ? 'Official' : r.provider}</Badge>
-                  <span className="text-xs text-fd-muted-foreground">
-                    {r.label} · rate limit: {r.rateLimit ?? 'not published'}
-                  </span>
+                  <span className="text-xs text-fd-muted-foreground">{r.label}</span>
                 </li>
               ))}
             </ul>
@@ -132,9 +129,11 @@ export function NetworkCard({ network: n }: { network: Network }) {
                 >
                   <Droplets className="size-3.5 text-fd-primary" /> Get test tokens
                 </a>
-                <span className="text-xs text-fd-muted-foreground">
-                  Drip: {n.faucet.dripAmount ?? 'not published'} · limit: {n.faucet.rateLimit ?? 'not published'}
-                </span>
+                {n.faucet.dripAmount && (
+                  <span className="text-xs text-fd-muted-foreground">
+                    Drip: {n.faucet.dripAmount}
+                  </span>
+                )}
               </span>
             ) : (
               <Pending />
@@ -172,10 +171,27 @@ export function NetworkCard({ network: n }: { network: Network }) {
         </Row>
       </dl>
       <footer className="border-t border-fd-border px-5 py-2 text-[0.7rem] text-fd-muted-foreground">
-        {n.lastVerified ? `Values verified against the live RPC on ${n.lastVerified}.` : 'Awaiting publication.'}{' '}
-        Source: <code className="font-mono">config/networks.json</code>
+        {n.lastVerified ? `Values verified against the live RPC on ${n.lastVerified}.` : 'Awaiting publication.'}
       </footer>
     </section>
+  );
+}
+
+export function FaucetButton({ network: id = 'coral', label }: { network?: string; label?: string }) {
+  const n = getNetwork(id);
+  if (!n?.faucet) return null;
+  return (
+    <a
+      href={n.faucet.url}
+      target="_blank"
+      rel="noreferrer noopener"
+      data-faucet-link={n.id}
+      className="not-prose inline-flex items-center gap-2 rounded-lg bg-fd-primary px-4 py-2 text-sm font-medium text-fd-primary-foreground shadow-sm transition-colors hover:bg-fd-primary/90"
+    >
+      <Droplets className="size-4" />
+      {label ?? `Open ${n.shortName} Faucet`}
+      <ExternalLink className="size-3.5 opacity-80" />
+    </a>
   );
 }
 

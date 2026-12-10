@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { networks } from '@/lib/networks';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
 import { Modal } from '@/components/ui/modal';
-import { Badge, statusTone } from '@/components/ui/badge';
-import { ConnectAIToolsButton } from './connect-ai-tools';
 
 export function AddNetworkMenu() {
   const [open, setOpen] = useState(false);
@@ -35,9 +33,9 @@ export function AddNetworkMenu() {
             <div key={n.id} className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 hover:bg-fd-muted/60">
               <div className="min-w-0">
                 <p className="text-sm font-medium">{n.name}</p>
-                <Badge tone={n.id === 'coral' ? 'brand' : statusTone(n.status)} className="mt-0.5">
-                  {n.status === 'pending' ? 'Pending' : n.statusLabel}
-                </Badge>
+                {n.chainId != null && (
+                  <p className="font-mono text-xs text-fd-muted-foreground">Chain ID {n.chainId}</p>
+                )}
               </div>
               <AddToWalletButton network={n.id} variant="compact" />
             </div>
@@ -75,7 +73,7 @@ export function FloatingBuddyButton() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Buddy AI — coming soon"
+        title="Buddy AI (coming soon)"
         description="A documentation-grounded assistant with source citations on every answer."
       >
         <div className="space-y-3 text-sm">
@@ -88,7 +86,7 @@ export function FloatingBuddyButton() {
               Press <kbd className="rounded border border-fd-border px-1 font-mono text-xs">Ctrl/⌘ K</kbd> to search pages, RPC
               methods and error codes.
             </li>
-            <li>Connect your AI IDE to the docs via MCP or /llms.txt (header → Connect AI).</li>
+            <li>Connect your AI IDE to the docs via MCP or /llms.txt (Tools &amp; AI → AI tools).</li>
           </ul>
         </div>
       </Modal>
@@ -99,9 +97,6 @@ export function FloatingBuddyButton() {
 export function HeaderActions() {
   return (
     <div className="flex items-center gap-2">
-      <span className="max-md:hidden">
-        <ConnectAIToolsButton />
-      </span>
       <AddNetworkMenu />
     </div>
   );

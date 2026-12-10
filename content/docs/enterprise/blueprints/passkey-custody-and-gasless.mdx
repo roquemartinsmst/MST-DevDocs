@@ -7,22 +7,11 @@ networks: [mainnet, coral]
 lastReviewed: "2026-12-05"
 ---
 
-**Goal:** let employees, customers or field operators authenticate with Face ID, Touch ID, hardware security keys or HSMs—and transact without holding MSTC for gas.
+**Goal:** let employees, customers or field operators authenticate with Face ID, Touch ID, hardware security keys or HSMs, and transact without holding MSTC for gas.
 
 ## Architecture
 
-```text
- User device (Passkey / Secure Enclave / HSM)
-   │ signs challenge (secp256r1 / P-256)
-   ▼
- App frontend ──▶ Relayer / Sponsor API (rate-limited, funded with MSTC)
-                      │ submits sponsored tx
-                      ▼
-               PasskeyAccount / ERC2771Forwarder
-                      │ staticcall(0x100) → P256VERIFY
-                      ▼
-               Target application contracts (RWA, SupplyChain, Loyalty)
-```
+<BlueprintArchitecture id="passkey-custody-and-gasless" />
 
 ## Components
 

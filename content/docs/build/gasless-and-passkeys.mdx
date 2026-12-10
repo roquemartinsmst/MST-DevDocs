@@ -34,7 +34,7 @@ contract GaslessRegistry is ERC2771Context {
 ### Relayer operational rules
 
 - **Deploy OpenZeppelin `ERC2771Forwarder`** (or verify an existing forwarder) and pass its address as `trustedForwarder`.
-- **Use `_msgSender()` everywhere** inside the target contract—if you also inherit `Ownable` or `AccessControl`, override `_msgSender()`, `_msgData()`, and `_contextSuffixLength()` to resolve to `ERC2771Context`.
+- **Use `_msgSender()` everywhere** inside the target contract. If you also inherit `Ownable` or `AccessControl`, override `_msgSender()`, `_msgData()`, and `_contextSuffixLength()` to resolve to `ERC2771Context`.
 - **Rate-limit your relayer API**: cap sponsored transactions per user/IP per day, restrict target contracts/selectors, and monitor your relayer's `MSTC` balance ([Monitoring and alerting](/docs/production/monitoring)).
 
 ## Part 2: Passkey verification with `P256VERIFY` (`0x100`)
@@ -72,7 +72,7 @@ library PasskeyVerifier {
 
 ### Handling WebAuthn responses in your frontend
 
-A browser `navigator.credentials.get(...)` call does **not** sign the raw challenge directly—WebAuthn signs `sha256(authenticatorData ‖ sha256(clientDataJSON))`, and returns the signature in ASN.1 DER format:
+A browser `navigator.credentials.get(...)` call does **not** sign the raw challenge directly. WebAuthn signs `sha256(authenticatorData ‖ sha256(clientDataJSON))`, and returns the signature in ASN.1 DER format:
 
 1. Extract `(r, s)` from the DER-encoded `response.signature` (normalizing `s` to low-`s` if needed).
 2. Pass `authenticatorData`, `clientDataJSON`, `r`, `s` to your smart account (or verify `challenge` + `origin`/RP ID hash on-chain before calling `PasskeyVerifier.verify(digest, r, s, qx, qy)`).

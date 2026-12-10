@@ -19,7 +19,7 @@ const sections = [
   {
     title: 'MST-specific checks',
     items: [
-      { id: 'gascap', text: 'No transaction path needs more than 16,777,216 gas (Osaka per-tx cap) — batch jobs are chunked' },
+      { id: 'gascap', text: 'No transaction path needs more than 16,777,216 gas (Osaka per-tx cap); batch jobs are chunked' },
       { id: 'evm', text: 'Compiled with evmVersion "osaka" (solc ≥ 0.8.29) or an older target you have tested' },
       { id: 'chainid', text: `Deploy scripts assert the chain ID before broadcasting (Mainnet: ${getNetwork('mainnet')?.chainId})` },
       { id: 'fork', text: 'Full flow rehearsed on a Mainnet fork and on the testnet' },
@@ -31,7 +31,7 @@ const sections = [
       { id: 'multisig', text: 'Admin / treasury roles transferred to a multisig (no single EOA owner)' },
       { id: 'upgrade', text: 'If upgradeable: proxy admin secured, storage layout validated, upgrade runbook written' },
       { id: 'pause', text: 'Emergency pause tested and the responders know how to trigger it' },
-      { id: 'secrets', text: 'Deployer keys live in a hardware wallet or secrets manager — never in the repo' },
+      { id: 'secrets', text: 'Deployer keys live in a hardware wallet or secrets manager, never in the repo' },
     ],
   },
   {
