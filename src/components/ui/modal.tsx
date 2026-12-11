@@ -44,7 +44,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`relative w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-2xl border border-fd-border bg-fd-popover text-fd-popover-foreground shadow-2xl outline-none`}
+        className={`relative w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} rounded-lg border border-fd-border bg-fd-popover text-fd-popover-foreground shadow-2xl outline-none`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-fd-border px-5 py-4">
           <div>

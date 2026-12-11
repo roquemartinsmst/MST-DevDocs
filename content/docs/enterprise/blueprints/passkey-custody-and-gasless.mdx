@@ -22,29 +22,28 @@ lastReviewed: "2026-12-05"
 | `ERC2771Forwarder` | On | Verifies user intent, checks nonce/deadline, and forwards `_msgSender()` to target contracts |
 | Relayer service | Off | Pays MSTC gas on behalf of verified users, enforces per-user quotas and monitors balance |
 
-## How MST enables this natively
-
-MST Mainnet and Coral run the **Osaka** EVM, which includes **`P256VERIFY` at address `0x0000…0100`** ([EIP-7951](/docs/understand/osaka#4-p256verify-native-secp256r1)). Verifying a WebAuthn/P-256 signature in pure Solidity is prohibitively expensive; calling `0x100` makes passkey verification cheap enough for everyday enterprise apps.
-
-```solidity
-// Verify a P-256 (WebAuthn / HSM) signature natively on MST Mainnet & Coral
-function verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) view returns (bool) {
-    (bool ok, bytes memory out) = address(0x100).staticcall(abi.encode(h, r, s, qx, qy));
-    return ok && out.length == 32 && abi.decode(out, (uint256)) == 1;
-}
-```
-
-<Callout type="warn" title="Osaka networks only">
-`P256VERIFY` (`0x100`) is live on **Mainnet** and **Coral Testnet**, not on Legacy Testnet. See the [EVM feature matrix](/docs/tools/evm-feature-matrix).
-</Callout>
-
 ## Design decisions
 
+- **Native P-256 verification**: MST Mainnet and Coral run the **Osaka** EVM (`P256VERIFY` at `0x0000…0100`, [EIP-7951](/docs/understand/osaka#4-p256verify-native-secp256r1)), making hardware passkey and HSM checks cheap enough for everyday enterprise calls (not available on Legacy Testnet).
 - **Recovery and key rotation**: passkeys are tied to a device or synced cloud keychain. Always configure a second guardian key or enterprise multisig recovery path on `PasskeyAccount` so a lost device doesn't lock funds.
-- **Anti-malleability and domain binding**: verify the WebAuthn `authenticatorData`, `clientDataJSON` challenge, and RP ID hash before passing the digest to `0x100`, and enforce low-`s` canonical signatures.
+- **Anti-malleability and domain binding**: verify the WebAuthn `authenticatorData`, `clientDataJSON` challenge, and RP ID hash before passing the digest to `0x100`, and enforce canonical low-`s` signatures.
 - **Relayer guardrails**: cap sponsored gas per user/day, whitelist target contracts and methods, and monitor relayer MSTC balance with [Monitoring and alerting](/docs/production/monitoring).
 - **Non-custodial by design**: neither the app backend nor the relayer ever sees private keys. Users authorize actions directly from their device hardware.
 
 ## Build it fast
 
-Start from a `create-mst-app` scaffold (such as `--template blank` or `--template token`), compile with `evmVersion: "osaka"`, and add OpenZeppelin `ERC2771Context` / `ERC2771Forwarder` for gasless execution. See [Gas model → Gasless UX](/docs/understand/gas#gasless-ux-meta-transactions) and [Compiler settings](/docs/build/compiler-settings).
+Follow [Gasless UX and passkeys](/docs/build/gasless-and-passkeys) for the step-by-step Solidity `PasskeyVerifier` library and WebAuthn DER signature extraction code, then scaffold your app with `npx create-mst-app` (`--template blank` or `--template token`), compiled with `evmVersion: "osaka"` ([Compiler settings](/docs/build/compiler-settings)).
+
+## Reference Solidity template
+
+<BlueprintContract id="passkey-target" />
+
+## Why MST for passkey custody
+
+| Need | MST |
+| --- | --- |
+| Seedless hardware UX | Native Osaka `P256VERIFY` (`0x100`) verifies Face ID, Touch ID, and HSM signatures at low cost |
+| Predictable sponsorship costs | 1 gwei gas price keeps enterprise gasless relayer budgets predictable |
+| Instant user feedback | ~3 s blocks confirm sponsored passkey actions with fast finality |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

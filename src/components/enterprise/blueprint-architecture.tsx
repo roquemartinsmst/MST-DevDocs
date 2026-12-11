@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowRight } from 'lucide-react';
-import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { ArrowDown, ArrowRight, Cpu, FileCode2, Server, User, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
 type Layer = 'actor' | 'offchain' | 'onchain' | 'precompile';
 
@@ -20,11 +20,11 @@ type BlueprintSpec = {
   stages: [ArchStage, ArchStage, ArchStage];
 };
 
-const layerMeta: Record<Layer, { label: string; tone: BadgeTone }> = {
-  actor: { label: 'Actor / User', tone: 'neutral' },
-  offchain: { label: 'Off-chain', tone: 'info' },
-  onchain: { label: 'On-chain', tone: 'brand' },
-  precompile: { label: 'Precompile', tone: 'ok' },
+const layerMeta: Record<Layer, { label: string; Icon: LucideIcon; onChain: boolean }> = {
+  actor: { label: 'Participant', Icon: User, onChain: false },
+  offchain: { label: 'Off-chain', Icon: Server, onChain: false },
+  onchain: { label: 'Contract', Icon: FileCode2, onChain: true },
+  precompile: { label: 'Precompile', Icon: Cpu, onChain: true },
 };
 
 const specs = {
@@ -378,6 +378,56 @@ const specs = {
       },
     ],
   },
+  'carbon-credits': {
+    caption: 'Auditable carbon credit lifecycle: verified batches mint ERC-1155 credits per vintage, while retire() permanently burns offsets to prevent double-counting.',
+    stages: [
+      {
+        heading: '1. Verification & Issuance',
+        nodes: [
+          {
+            title: 'Registry & Auditor (VVB)',
+            layer: 'actor',
+            call: 'issueBatch(to, batchId, tons)',
+            detail: 'Verifies methodology and issuance caps off-chain before minting vintage batches.',
+          },
+          {
+            title: 'MRV & Methodology Files',
+            layer: 'offchain',
+            call: 'keccak256(dossier)',
+            detail: 'Keeps satellite data, baseline audits, and serial logs off-chain; stores hashes on-chain.',
+          },
+        ],
+      },
+      {
+        heading: '2. Core Registry Contract',
+        nodes: [
+          {
+            title: 'CarbonCreditRegistry (ERC-1155)',
+            layer: 'onchain',
+            call: 'AccessControl · Pausable · _burn()',
+            detail: 'Tracks issued vs retired tonnages per batch ID and blocks retired credits from reuse.',
+          },
+        ],
+      },
+      {
+        heading: '3. Retirement & ESG Proof',
+        nodes: [
+          {
+            title: 'Corporate Buyer',
+            layer: 'actor',
+            call: 'retire(batchId, amount, ref)',
+            detail: 'Permanently burns credits to claim offsets with an auditable beneficiary reference.',
+          },
+          {
+            title: 'Public Climate Ledger',
+            layer: 'offchain',
+            call: 'CreditsRetired events',
+            detail: 'Indexes issued vs retired supply across vintages for third-party ESG reporting.',
+          },
+        ],
+      },
+    ],
+  },
 } satisfies Record<string, BlueprintSpec>;
 
 export type BlueprintId = keyof typeof specs;
@@ -386,33 +436,46 @@ export type BlueprintId = keyof typeof specs;
 export function BlueprintArchitecture({ id }: { id: BlueprintId }) {
   const spec = specs[id];
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-2xl border border-fd-border bg-fd-card">
+    <figure className="not-prose my-6 overflow-hidden rounded-lg border border-fd-border bg-fd-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border bg-fd-background px-4 py-2.5">
         <span className="font-mono text-xs font-medium text-fd-muted-foreground">Architecture flow</span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(['actor', 'offchain', 'onchain', ...(id === 'passkey-custody-and-gasless' ? (['precompile'] as const) : [])] as const).map(
-            (layer) => (
-              <Badge key={layer} tone={layerMeta[layer].tone}>
-                {layerMeta[layer].label}
-              </Badge>
-            ),
-          )}
+        <div className="flex items-center gap-4 text-[11px] font-mono text-fd-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-0.5 bg-fd-primary" aria-hidden="true" />
+            On-chain
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-[2px] border border-dashed border-fd-muted-foreground" aria-hidden="true" />
+            Off-chain
+          </span>
         </div>
       </div>
 
       <div className="grid gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch">
         {spec.stages.map((stage, i) => (
           <div key={stage.heading} className="contents">
-            <div className="flex flex-col rounded-xl border border-fd-border bg-fd-background p-3.5">
+            <div className="flex flex-col rounded-lg border border-fd-border bg-fd-background p-3.5">
               <p className="eyebrow mb-2.5">{stage.heading}</p>
               <div className="flex flex-1 flex-col justify-center gap-2.5">
                 {stage.nodes.map((node) => {
                   const meta = layerMeta[node.layer];
+                  const Icon = meta.Icon;
                   return (
-                    <div key={node.title} className="rounded-lg border border-fd-border bg-fd-card p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="font-display text-sm font-semibold">{node.title}</span>
-                        <Badge tone={meta.tone}>{meta.label}</Badge>
+                    <div
+                      key={node.title}
+                      className={cn(
+                        'rounded-lg p-3',
+                        meta.onChain
+                          ? 'border border-fd-border border-l-2 border-l-fd-primary bg-fd-card'
+                          : 'border border-dashed border-fd-border bg-fd-background',
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-display text-sm font-semibold text-fd-foreground">{node.title}</span>
+                        <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 font-mono text-[11px] text-fd-muted-foreground">
+                          <Icon className="size-3" aria-hidden="true" />
+                          {meta.label}
+                        </span>
                       </div>
                       {node.call && (
                         <p className="mt-1.5 inline-block rounded bg-fd-muted px-1.5 py-0.5 font-mono text-[0.72rem] text-fd-foreground">

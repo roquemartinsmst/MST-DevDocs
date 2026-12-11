@@ -1,0 +1,50 @@
+---
+title: "Blueprint: Carbon credits and ESG retirement"
+description: Reference architecture for issuing vintage-tracked carbon credits as ERC-1155 batches on MST, with tamper-evident on-chain retirement and double-count prevention.
+type: explanation
+icon: Leaf
+networks: [mainnet]
+lastReviewed: "2026-12-11"
+---
+
+**Goal:** represent verified carbon offset batches (`tCO₂e` by project and vintage year) on-chain so project developers, marketplaces, and corporate buyers can transfer credits transparently and burn them permanently upon retirement.
+
+## Architecture
+
+<BlueprintArchitecture id="carbon-credits" />
+
+## Components
+
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `CarbonCreditRegistry` | On | ERC-1155 token where each `batchId` maps to a verified project hash, vintage year, issued cap, and retired total |
+| Registry / Verifier (`VVB`) | Off + On | Audits project baselines and MRV telemetry off-chain, then calls `issueBatch()` for verified tonnage |
+| MRV & methodology dossier | Off | Stores satellite telemetry, audit PDFs, and registry serials in IPFS/object storage, anchored by `projectHash` |
+| Buyer retirement flow | On | Calls `retire(batchId, tons, beneficiaryRef)` to burn credits permanently and emit an immutable `CreditsRetired` proof |
+| Public climate ledger | Off | Indexes `BatchIssued`, `TransferSingle`, and `CreditsRetired` events to prove zero double-counting |
+
+## Design decisions
+
+- **Burn to retire (no double-counting)**: `retire()` calls `_burn()` rather than moving tokens to a custodian address. Once retired, supply decreases permanently and `batches[batchId].retired` records the exact burned tonnage.
+- **ERC-1155 for vintages**: representing each project/vintage pair as an ERC-1155 token ID avoids deploying hundreds of separate ERC-20 contracts while letting buyers transfer or retire exact amounts across batches in one call.
+- **Anchor MRV dossiers by hash**: keep large measurement reports, imagery, and buyer corporate metadata off-chain; record only `keccak256` hashes (`projectHash`, `beneficiaryRef`) on-chain.
+- **Batch sizing under the 16.7M gas cap**: mint project issuance batches in bounded transactions or let buyers claim/retire individually rather than looping over hundreds of recipients in a single call.
+- **Finalized retirement certificates**: wait for the **finalized** block (~1 block behind head on Mainnet) before issuing official ESG/sustainability retirement receipts.
+
+## Build it fast
+
+Scaffold with `npx create-mst-app my-carbon-registry --template token` (or `--template blank`) for Hardhat, Next.js, OpenZeppelin v5, and MST network configs, then add the ERC-1155 registry contract below. See [ERC-1155 in the NFT guide](/docs/build/deploy-an-nft#multi-token-collections-erc-1155), [create-mst-app](/docs/build/create-mst-app), and [Pre-Mainnet checklist](/docs/production/mainnet-checklist).
+
+## Reference Solidity template
+
+<BlueprintContract id="carbon-credits" />
+
+## Why MST for carbon registries
+
+| Need | MST |
+| --- | --- |
+| Low per-ton accounting overhead | 1 gwei gas price keeps micro-retirements and granular ESG tracking affordable. |
+| Fast settlement | ~3 s blocks with finality about 1 block behind head |
+| Standard EVM tooling | Full OpenZeppelin ERC-1155 support and Blockscout source verification on MSTScan |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

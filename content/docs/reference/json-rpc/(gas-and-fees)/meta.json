@@ -1,0 +1,10 @@
+{
+  "title": "Gas & fees",
+  "defaultOpen": false,
+  "pages": [
+    "eth-gasprice",
+    "eth-maxpriorityfeepergas",
+    "eth-feehistory",
+    "eth-blobbasefee"
+  ]
+}

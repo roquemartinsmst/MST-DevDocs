@@ -48,7 +48,7 @@ export function CompatibilityMatrix() {
     }],
   ];
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-fd-border">
+    <div className="not-prose my-6 overflow-x-auto rounded-lg border border-fd-border">
       <table className="w-full min-w-[640px] text-sm">
         <thead className="bg-fd-muted/60">
           <tr>
@@ -76,7 +76,7 @@ export function CompatibilityMatrix() {
 export function EvmFeatureMatrix({ kind }: { kind?: 'opcode' | 'precompile' | 'rule' }) {
   const list = kind ? features.features.filter((f) => f.kind === kind) : features.features;
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-fd-border">
+    <div className="not-prose my-6 overflow-x-auto rounded-lg border border-fd-border">
       <table className="w-full min-w-[680px] text-sm">
         <thead className="bg-fd-muted/60">
           <tr>
@@ -151,7 +151,7 @@ export function NetworkChangelog() {
 
 export function CanonicalContracts() {
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-xl border border-fd-border">
+    <div className="not-prose my-6 overflow-x-auto rounded-lg border border-fd-border">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="bg-fd-muted/60">
           <tr>

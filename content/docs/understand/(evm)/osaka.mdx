@@ -1,0 +1,92 @@
+---
+title: Osaka EVM changes
+description: Execution-layer changes active on MST Mainnet, including the 2²⁴ per-transaction gas cap, CLZ, the MODEXP input cap and P-256 verification, with what each means for your contracts.
+type: explanation
+icon: Cpu
+networks: [mainnet, coral]
+lastReviewed: "2026-12-11"
+---
+
+MST Mainnet executes transactions with the **Osaka** rule set, the execution-layer half of Ethereum's Fusaka upgrade. It sits on top of everything from earlier forks (Shanghai, Cancun, Prague). Every change below was **verified on the live chain** by executing probe calls against `{{mainnet.rpc}}`.
+
+<Callout type="warn" title="Legacy Testnet runs pre-Osaka rules">
+Legacy Testnet supports Cancun features only. Code that relies on anything on this page works on Mainnet but **fails on Legacy Testnet**. The opposite also happens: a transaction above 16.7M gas can pass on Legacy and be rejected on Mainnet. Coral Testnet mirrors Mainnet.
+</Callout>
+
+## Summary
+
+| Change | EIP | What you notice |
+| --- | --- | --- |
+| Per-transaction gas cap of 16,777,216 (2²⁴) | [7825](https://eips.ethereum.org/EIPS/eip-7825) | Transactions or estimates above the cap are rejected |
+| `CLZ` opcode (`0x1E`) | [7939](https://eips.ethereum.org/EIPS/eip-7939) | Cheap count-leading-zeros for bit math |
+| MODEXP inputs capped at 1,024 bytes | [7823](https://eips.ethereum.org/EIPS/eip-7823) | Oversized `modexp` calls fail |
+| `P256VERIFY` precompile at `0x100` | [7951](https://eips.ethereum.org/EIPS/eip-7951) | Native secp256r1 (passkey / WebAuthn) signature checks |
+
+The full per-network table is in the [EVM feature matrix](/docs/tools/evm-feature-matrix).
+
+## 1. The 16,777,216 per-transaction gas cap
+
+No single transaction may request more than **2²⁴ = 16,777,216 gas**, even though a Mainnet block holds 30M. The rule makes block validation more predictable.
+
+**Symptoms**
+
+```text
+gas required exceeds allowance (16777216)      ← eth_estimateGas
+```
+
+Wallets or libraries may also reject a manually set `gas` above the cap before broadcasting.
+
+**What to do**
+
+- Process large sets in **batches** (pagination, cursors).
+- Split huge deployments: move code into libraries, or use proxies or diamonds.
+- Never hard-code `gasLimit: 30_000_000` in scripts written for older chains.
+
+## 2. `CLZ`: count leading zeros
+
+`CLZ` pops a 256-bit word and pushes the number of leading zero bits (`256` for zero). It replaces loops and binary searches in log2, fixed-point math and bitmap code.
+
+```solidity
+// Requires evmVersion "osaka" (solc ≥ 0.8.29)
+function clz(uint256 x) pure returns (uint256 n) {
+    assembly { n := clz(x) }
+}
+```
+
+Compile with `evmVersion: "osaka"`. Bytecode that uses `CLZ` reverts with `invalid opcode` on Legacy Testnet.
+
+## 3. MODEXP input cap
+
+The `modexp` precompile (`0x05`) now rejects any base, exponent or modulus longer than **1,024 bytes**:
+
+```text
+one or more of base/exponent/modulus length exceeded 1024 bytes
+```
+
+This affects only exotic big-number cryptography, such as RSA keys above 8,192 bits. Standard RSA-2048 and RSA-4096 are unaffected.
+
+## 4. `P256VERIFY`: native secp256r1
+
+The precompile at address `0x0000…0100` verifies **P-256** signatures. That's the curve used by passkeys, WebAuthn, Apple Secure Enclave and many HSMs. It makes passkey-controlled smart accounts practical.
+
+**Input** (160 bytes): `hash ‖ r ‖ s ‖ qx ‖ qy`. **Output**: `0x…01` (32 bytes) if valid, empty if invalid.
+
+```solidity
+function verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) view returns (bool) {
+    (bool ok, bytes memory out) = address(0x100).staticcall(abi.encode(h, r, s, qx, qy));
+    return ok && out.length == 32 && abi.decode(out, (uint256)) == 1;
+}
+```
+
+## Also available (from Prague)
+
+Mainnet and Coral Testnet also include the **BLS12-381 precompiles** (`0x0B`–`0x11`, [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537)) and **[EIP-7702](https://eips.ethereum.org/EIPS/eip-7702)** Type 4 (`0x04`) EOA code delegation, both verified against the live RPCs. Legacy Testnet lacks both.
+
+## Compiler settings
+
+| Target | `evmVersion` | Minimum solc |
+| --- | --- | --- |
+| Mainnet / Coral | `osaka` | `{{mainnet.solcMin}}` (default target from 0.8.31) |
+| Legacy Testnet | `cancun` | `{{legacy.solcMin}}` |
+
+See [Compiler settings](/docs/build/compiler-settings) for Hardhat, Foundry and Remix snippets, or test Osaka `CLZ` and `P256VERIFY` live in the [Solidity playground](/docs/tools/solidity-playground?example=osaka-clz).

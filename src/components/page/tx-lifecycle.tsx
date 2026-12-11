@@ -13,7 +13,7 @@ const steps = [
 export function TxLifecycle() {
   return (
     <figure className="not-prose my-8">
-      <ol className="grid gap-px overflow-hidden rounded-2xl border border-fd-border bg-fd-border sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="grid gap-px overflow-hidden rounded-lg border border-fd-border bg-fd-border sm:grid-cols-2 lg:grid-cols-3">
         {steps.map((s, i) => {
           const Icon = s.icon;
           return (

@@ -1,0 +1,51 @@
+---
+title: Blocks
+description: What an MST block contains, how often blocks are produced, how much they can hold, and which header fields differ from Ethereum.
+type: explanation
+icon: Box
+lastReviewed: "2026-12-11"
+---
+
+A block is an ordered batch of transactions plus a header that commits to the resulting state. Each header includes the hash of its parent, which links the chain together.
+
+## Cadence and capacity
+
+| | Mainnet & Coral | Legacy Testnet |
+| --- | --- | --- |
+| Block time | 3.0 s (≈ 28,800 blocks/day) | 3.0 s |
+| Block gas limit | 30,000,000 | 55,000,000 |
+| Per-transaction gas cap | 16,777,216 | none (pre-Osaka) |
+| Finality | ~1 block behind head | `finalized` tag not served |
+
+<Callout type="info">
+28,800 blocks per day × 365 = 10,512,000 blocks per year. That's the basis of the MSTC block-reward halving schedule. See [MSTC](/docs/understand/mstc#block-rewards-and-halving).
+</Callout>
+
+## Header fields
+
+MST headers use Ethereum's post-Cancun layout plus one extra field:
+
+| Field | Meaning on MST |
+| --- | --- |
+| `parentHash` | Hash of the previous block |
+| `miner` | Address of the validator that sealed the block |
+| `stateRoot`, `transactionsRoot`, `receiptsRoot` | Merkle-Patricia roots committing to state, transactions and receipts |
+| `logsBloom` | Bloom filter over the block's logs, used by `eth_getLogs` |
+| `difficulty` | `0x2` for in-turn blocks. Not proof of work. |
+| `number`, `timestamp` | Height and Unix time in seconds |
+| **`milliTimestamp`** | **MST extension**: block time in milliseconds |
+| `gasLimit`, `gasUsed` | Capacity and consumption |
+| `baseFeePerGas` | Present, currently `0x0` |
+| `blobGasUsed`, `excessBlobGas` | Cancun fields, present and zero |
+| `extraData` | Client version plus the validator's seal (signature) and attestation data |
+| `mixHash`, `nonce`, `sha3Uncles` | Fixed or unused under PoSA. There are no uncles. |
+
+```bash title="Inspect the latest block"
+cast block latest --rpc-url {{mainnet.rpc}}
+```
+
+## What this means for you
+
+- **Timestamps**: `block.timestamp` advances about 3 seconds per block. Don't rely on it for precision below the block time. Use `milliTimestamp` off-chain if you need milliseconds.
+- **Capacity**: at a 30M block gas limit, Mainnet fits about 1,428 plain transfers per block. Real usage is far below that today.
+- **Big transactions**: on Osaka networks no single transaction can use more than 16,777,216 gas, even though the block limit is higher.

@@ -4,7 +4,7 @@ description: Issue verifiable, revocable credentials (degrees, training, complia
 type: explanation
 icon: Award
 networks: [mainnet]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-11"
 ---
 
 **Goal:** an employer, regulator or customer can verify a certificate in seconds, without calling the issuer and without seeing personal data.
@@ -13,12 +13,23 @@ lastReviewed: "2026-11-27"
 
 <BlueprintArchitecture id="digital-certificates" />
 
-## Two patterns
+## Components
 
-| Pattern | How | Best for |
+| Component | On / off chain | Responsibility |
 | --- | --- | --- |
-| **Soulbound token** | Non-transferable ERC-721 minted to the holder's address | Credentials tied to a wallet identity |
-| **Hash anchoring** | Store `keccak256(document)` plus the issuer and timestamp. No token. | High volume, holders without wallets |
+| `Certificate` (Soulbound ERC-721) | On | Mints non-transferable credentials tied to a holder wallet, or anchors raw `keccak256(document)` hashes without a token |
+| Revocation registry (`isValid`) | On | Lets issuers revoke expired/compromised credentials with a single source of truth |
+| Off-chain PDF & PII store | Off | Holds full certificate PDFs and recipient personal records; never written to chain |
+| Public verifier (`/verify/[tokenId]`) | Off | Recomputes the presented file's hash and checks `isValid(tokenId)` on-chain |
+
+## Design decisions
+
+- **Two issuance patterns**: use **soulbound ERC-721** tokens when credentials belong to a holder's wallet, or **hash anchoring** (`keccak256(document)` + issuer + timestamp) for high-volume issuers whose recipients don't use wallets.
+- **No personal data on-chain**: use a hash of the certificate and keep the PDF and personal data off-chain.
+- **Revocation** must be checked by every verifier. Make `isValid(tokenId)` the single source of truth.
+- **Batch issue** for graduations or cohorts, sized to stay under the 16.7M per-transaction gas cap. A few hundred per transaction is typical.
+- **Issuer identity**: publish the contract address on your official website and verify the contract on MSTScan. That proves who the issuer is.
+- **Passkey verification**: MST's native P-256 precompile lets institutions sign attestations with WebAuthn or HSM keys. See [Osaka](/docs/understand/osaka#4-p256verify-native-secp256r1).
 
 ## Build it fast
 
@@ -28,12 +39,18 @@ npx create-mst-app my-certs --template certificate
 
 It includes a soulbound `Certificate` contract with single and batch issue, revocation, and a public `/verify/[tokenId]` page with QR codes.
 
-## Design decisions
+## Reference Solidity template
 
-- **No personal data on-chain**: use a hash of the certificate and keep the PDF and personal data off-chain.
-- **Revocation** must be checked by every verifier. Make `isValid(tokenId)` the single source of truth.
-- **Batch issue** for graduations or cohorts, sized to stay under the 16.7M per-transaction gas cap. A few hundred per transaction is typical.
-- **Issuer identity**: publish the contract address on your official website and verify the contract on MSTScan. That proves who the issuer is.
-- **Passkey verification**: MST's native P-256 precompile lets institutions sign attestations with WebAuthn or HSM keys. See [Osaka](/docs/understand/osaka#4-p256verify-native-secp256r1).
+<BlueprintContract id="certificate" />
+
+## Why MST for digital certificates
+
+| Need | MST |
+| --- | --- |
+| High-volume cohort issuance | 1 gwei gas price keeps institutional credential batches economical |
+| Instant verification | ~3 s blocks confirm issuances and revocations almost immediately |
+| Institutional passkey signing | Native `P256VERIFY` (`0x100`) supports HSM and WebAuthn signatures |
 
 MST's own ecosystem works in this area too: [ProofEasy](https://proofeasy.io/), one of the MST Technologies products, focuses on document verification.
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

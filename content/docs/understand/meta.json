@@ -3,5 +3,10 @@
   "description": "Protocol & EVM concepts",
   "icon": "Lightbulb",
   "root": true,
-  "pages": ["architecture", "---Protocol---", "consensus", "blocks", "transactions", "gas", "mstc", "accounts", "---EVM---", "evm-and-opcodes", "osaka", "precompiles", "---White Paper---", "whitepaper"]
+  "pages": [
+    "architecture",
+    "(protocol)",
+    "(evm)",
+    "(white-paper)"
+  ]
 }

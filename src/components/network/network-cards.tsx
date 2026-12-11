@@ -33,10 +33,10 @@ export function NetworkCard({ network: n }: { network: Network }) {
   return (
     <section
       id={`network-${n.id}`}
-      className="not-prose scroll-mt-28 overflow-hidden rounded-2xl border border-fd-border bg-fd-card"
+      className="not-prose scroll-mt-28 overflow-hidden rounded-lg border border-fd-border bg-fd-card"
     >
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-fd-border bg-fd-background px-5 py-4">
-        <div>
+      <header className="flex items-start justify-between gap-4 border-b border-fd-border bg-fd-background px-5 py-4 max-sm:flex-col">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-lg font-semibold">{n.name}</h3>
             {n.status === 'pending' && <Badge tone="warn">Details pending</Badge>}
@@ -44,7 +44,9 @@ export function NetworkCard({ network: n }: { network: Network }) {
           <p className="mt-1 text-sm text-fd-muted-foreground">{n.purpose}</p>
           <LiveBlock network={n.id} className="mt-2 inline-block text-xs text-fd-muted-foreground" />
         </div>
-        <AddToWalletButton network={n.id} />
+        <div className="shrink-0">
+          <AddToWalletButton network={n.id} />
+        </div>
       </header>
 
       <dl className="px-5 py-2">

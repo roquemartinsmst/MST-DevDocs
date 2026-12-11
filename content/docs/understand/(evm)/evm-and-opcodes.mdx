@@ -1,0 +1,58 @@
+---
+title: The EVM and opcodes
+description: How the Ethereum Virtual Machine executes contracts on MST, its memory model, and the opcodes and gas costs that matter most.
+type: explanation
+icon: Binary
+lastReviewed: "2026-12-11"
+---
+
+The **Ethereum Virtual Machine (EVM)** is a deterministic, sandboxed stack machine. Every MST node runs the same bytecode against the same state and must reach the same result. That shared execution is how the network agrees on contract outcomes.
+
+## A state machine
+
+```text
+S' = Υ(S, T)     new state = apply(transaction, old state)
+```
+
+World state maps addresses to accounts and is stored in a Modified Merkle-Patricia Trie. Its root (`stateRoot`) goes in every block header.
+
+## Execution model
+
+| Area | Lifetime | Notes |
+| --- | --- | --- |
+| **Stack** | Single call frame | 1,024 items max, 256-bit words |
+| **Memory** | Single call frame | Byte array, cost grows quadratically with size |
+| **Transient storage** | Single transaction | `TSTORE`/`TLOAD` ([EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)), cleared after the transaction |
+| **Storage** | Permanent | 256-bit slot → 256-bit value per contract. Most expensive. |
+| **Calldata** | Read-only input | Cheapest place for external arguments |
+
+## Opcodes that matter
+
+Gas costs follow the Ethereum spec for the active fork. Highlights:
+
+| Opcode | Gas (approx.) | Notes |
+| --- | --- | --- |
+| `ADD`, `SUB`, `LT`, `EQ`, `AND`… | 3 | Arithmetic and logic |
+| `MUL`, `DIV`, `MOD` | 5 | |
+| `EXP` | 10 + 50/byte of exponent | |
+| `KECCAK256` | 30 + 6/word | Hashing |
+| `PUSH0` | 2 | Shanghai. Use solc ≥ 0.8.20. |
+| `MLOAD` / `MSTORE` | 3 + memory expansion | |
+| `SLOAD` | 2,100 cold / 100 warm | Access lists can pre-warm |
+| `SSTORE` | up to 20,000 (new slot) | Refunds when clearing |
+| `TLOAD` / `TSTORE` | 100 | Cheap reentrancy locks |
+| `MCOPY` | 3 + 3/word | Cancun memory copy |
+| `CLZ` | low (fixed) | **Osaka**. Mainnet and Coral only. |
+| `LOG0`–`LOG4` | 375 + 375/topic + 8/byte | Events |
+| `CALL` | 100 warm / 2,600 cold + value | |
+| `CREATE` / `CREATE2` | 32,000 + init cost | |
+| `SELFDESTRUCT` | 5,000 | Since Cancun it only sends the balance, except in the creation transaction |
+
+Exact costs depend on warm/cold access and memory expansion. Use `eth_estimateGas` or `forge test --gas-report` for real numbers.
+
+## MST differences that affect bytecode
+
+- **Osaka rules on Mainnet and Coral**: `CLZ`, the `P256VERIFY` precompile, MODEXP cap, EIP-7702 delegation, and the per-transaction gas cap. See [Osaka EVM changes](/docs/understand/osaka).
+- **`BASEFEE` returns 0**, because `baseFeePerGas` is 0.
+- **`PREVRANDAO` (formerly `DIFFICULTY`) returns `2`** on in-turn blocks. **It isn't randomness.** Never use it, or `blockhash`, for lotteries or games. Use commit-reveal or an oracle VRF.
+- **`CHAINID`** returns `{{mainnet.chainId}}` on Mainnet. Use it to guard signatures against cross-chain replay.

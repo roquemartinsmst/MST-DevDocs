@@ -48,7 +48,7 @@ export function ConnectAIToolsPanel() {
   return (
     <div className="space-y-5">
       <div className="grid gap-2 sm:grid-cols-3">
-        <div className="rounded-xl border border-fd-border p-3">
+        <div className="rounded-lg border border-fd-border p-3">
           <FileText className="size-4 text-fd-primary" />
           <p className="mt-2 text-sm font-medium">/llms.txt</p>
           <p className="text-xs text-fd-muted-foreground">Index of every page for LLMs.</p>
@@ -57,7 +57,7 @@ export function ConnectAIToolsPanel() {
             <CopyButton value={llms} label="llms.txt URL" event="Copy llms.txt" />
           </div>
         </div>
-        <div className="rounded-xl border border-fd-border p-3">
+        <div className="rounded-lg border border-fd-border p-3">
           <Sparkles className="size-4 text-fd-primary" />
           <p className="mt-2 text-sm font-medium">.md on any page</p>
           <p className="text-xs text-fd-muted-foreground">
@@ -68,7 +68,7 @@ export function ConnectAIToolsPanel() {
           href="/skill-packs/mst.cursorrules"
           download
           onClick={() => track('Download skill pack', { format: 'cursorrules' })}
-          className="rounded-xl border border-fd-border p-3 transition-colors hover:border-fd-primary/40 hover:bg-fd-accent"
+          className="rounded-lg border border-fd-border p-3 transition-colors hover:border-fd-primary/40 hover:bg-fd-accent"
         >
           <Download className="size-4 text-fd-primary" />
           <p className="mt-2 text-sm font-medium">Agent Skill Pack</p>
@@ -95,7 +95,7 @@ export function ConnectAIToolsPanel() {
             </button>
           ))}
         </div>
-        <div className="mt-3 overflow-hidden rounded-xl border border-fd-border">
+        <div className="mt-3 overflow-hidden rounded-lg border border-fd-border">
           <div className="flex items-center justify-between border-b border-fd-border bg-fd-muted/60 px-3 py-1.5">
             <span className="font-mono text-xs text-fd-muted-foreground">{tool.file}</span>
             <CopyButton value={tool.code} label={`${tool.name} config`} event="Copy AI IDE config" showLabel />

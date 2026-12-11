@@ -17,12 +17,15 @@ import {
 import { DeveloperUpdates } from './network/updates-feed';
 import { AddToWalletButton } from './wallet/add-to-wallet-button';
 import { RpcPlayground } from './rpc/rpc-playground';
+import { SolidityPlayground } from './tools/solidity-playground';
 import { RpcMethod, RpcMethodIndex } from './rpc/rpc-method';
 import { CostEstimator } from './enterprise/cost-estimator';
 import { BlueprintArchitecture } from './enterprise/blueprint-architecture';
+import { BlueprintContract } from './enterprise/blueprint-contract';
 import { MainnetChecklist } from './production/mainnet-checklist';
 import { ConnectAIToolsPanel } from './header/connect-ai-tools';
 import { Pending } from './network/pending';
+import { DocCodeBlock } from './ui/doc-code-block';
 import { RoleRouter } from './page/role-router';
 import { TxLifecycle } from './page/tx-lifecycle';
 
@@ -30,6 +33,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ...TabsComponents,
+    pre: DocCodeBlock,
     Step,
     Steps,
     File,
@@ -50,10 +54,12 @@ export function getMDXComponents(components?: MDXComponents) {
     PendingNetworkNotice,
     AddToWalletButton,
     RpcPlayground,
+    SolidityPlayground,
     RpcMethod,
     RpcMethodIndex,
     CostEstimator,
     BlueprintArchitecture,
+    BlueprintContract,
     MainnetChecklist,
     ConnectAIToolsPanel,
     Pending,

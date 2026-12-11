@@ -5,27 +5,10 @@
   "root": true,
   "pages": [
     "create-mst-app",
-    "---Basics---",
-    "blockchain-basics",
-    "smart-contract-basics",
-    "solidity",
-    "deploy-a-token",
-    "deploy-an-nft",
-    "tokens-and-transfers",
-    "---Core Workflow---",
-    "compiler-settings",
-    "testing-and-forking",
-    "verify-contracts",
-    "---Applications---",
-    "frontend",
-    "indexing",
-    "---Advanced---",
-    "gas-cap-patterns",
-    "eip712-signatures",
-    "gasless-and-passkeys",
-    "upgradeable-contracts",
-    "---Help---",
-    "troubleshooting",
-    "external:[Ecosystem examples](https://build.mstblockchain.com)"
+    "(basics)",
+    "(core-workflow)",
+    "(applications)",
+    "(advanced)",
+    "(help)"
   ]
 }

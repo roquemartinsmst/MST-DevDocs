@@ -9,20 +9,31 @@ const { methods } = JSON.parse(await readFile(path.join(root, 'config/rpc-method
 const today = new Date().toISOString().slice(0, 10);
 
 const slug = (n) => n.toLowerCase().replace(/_/g, '-');
+const groupDir = (cat) => `(${cat.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')})`;
 
 await mkdir(outDir, { recursive: true });
-for (const f of await readdir(outDir)) {
-  if (f.endsWith('.mdx') && f !== 'index.mdx') await rm(path.join(outDir, f));
+for (const entry of await readdir(outDir, { withFileTypes: true })) {
+  if (entry.isDirectory() && /^\(.+\)$/.test(entry.name)) {
+    await rm(path.join(outDir, entry.name), { recursive: true, force: true });
+  } else if (entry.isFile() && entry.name.endsWith('.mdx') && entry.name !== 'index.mdx') {
+    await rm(path.join(outDir, entry.name));
+  }
 }
 
-const order = [];
+const folderOrder = [];
 const byCat = new Map();
 for (const m of methods) byCat.set(m.category, [...(byCat.get(m.category) ?? []), m]);
 
 for (const [cat, list] of byCat) {
-  order.push(`---${cat}---`);
+  const dirName = groupDir(cat);
+  const catDir = path.join(outDir, dirName);
+  await mkdir(catDir, { recursive: true });
+  folderOrder.push(dirName);
+
+  const pages = [];
   for (const m of list) {
-    order.push(slug(m.name));
+    const fileSlug = slug(m.name);
+    pages.push(fileSlug);
     const body = `---
 title: ${m.name}
 description: ${JSON.stringify(m.summary)}
@@ -40,12 +51,17 @@ lastReviewed: "${today}"
 
 <RpcMethod name="${m.name}" />
 `;
-    await writeFile(path.join(outDir, `${slug(m.name)}.mdx`), body);
+    await writeFile(path.join(catDir, `${fileSlug}.mdx`), body);
   }
+
+  await writeFile(
+    path.join(catDir, 'meta.json'),
+    JSON.stringify({ title: cat, defaultOpen: false, pages }, null, 2) + '\n',
+  );
 }
 
 await writeFile(
   path.join(outDir, 'meta.json'),
-  JSON.stringify({ title: 'JSON-RPC API', defaultOpen: true, pages: ['index', ...order] }, null, 2) + '\n',
+  JSON.stringify({ title: 'JSON-RPC API', defaultOpen: false, pages: ['index', ...folderOrder] }, null, 2) + '\n',
 );
-console.log(`[rpc-pages] generated ${methods.length} method pages`);
+console.log(`[rpc-pages] generated ${methods.length} method pages across ${folderOrder.length} collapsible sections`);

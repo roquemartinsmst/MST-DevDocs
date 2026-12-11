@@ -1,5 +1,5 @@
 {
-  "$comment": "Per-network EVM capability matrix. true/false values were verified by executing eth_call probes against the public RPCs (Mainnet/Legacy on 2026-11-27, Coral on 2026-12-05).",
+  "$comment": "Per-network EVM capability matrix. true/false values were verified by executing eth_call and transaction probes against the public RPCs (Mainnet/Legacy on 2026-11-27, Coral on 2026-12-05, EIP-7702 across all three on 2026-12-11).",
   "features": [
     { "id": "push0", "name": "PUSH0", "kind": "opcode", "code": "0x5F", "fork": "Shanghai", "eip": 3855, "support": { "mainnet": true, "coral": true, "legacy": true } },
     { "id": "tstore", "name": "TLOAD / TSTORE", "kind": "opcode", "code": "0x5C / 0x5D", "fork": "Cancun", "eip": 1153, "support": { "mainnet": true, "coral": true, "legacy": true } },
@@ -9,6 +9,7 @@
     { "id": "ecrecover", "name": "ecRecover … blake2f", "kind": "precompile", "code": "0x01–0x09", "fork": "Frontier–Istanbul", "eip": null, "support": { "mainnet": true, "coral": true, "legacy": true } },
     { "id": "pointeval", "name": "KZG point evaluation", "kind": "precompile", "code": "0x0A", "fork": "Cancun", "eip": 4844, "support": { "mainnet": true, "coral": true, "legacy": true } },
     { "id": "bls", "name": "BLS12-381 precompiles", "kind": "precompile", "code": "0x0B–0x11", "fork": "Prague", "eip": 2537, "support": { "mainnet": true, "coral": true, "legacy": false } },
+    { "id": "eip7702", "name": "EIP-7702 EOA code delegation", "kind": "rule", "code": "Tx type 0x04", "fork": "Prague", "eip": 7702, "support": { "mainnet": true, "coral": true, "legacy": false } },
     { "id": "p256", "name": "P256VERIFY (secp256r1)", "kind": "precompile", "code": "0x100", "fork": "Osaka", "eip": 7951, "support": { "mainnet": true, "coral": true, "legacy": false } },
     { "id": "modexpcap", "name": "MODEXP 1,024-byte input cap", "kind": "rule", "code": "0x05", "fork": "Osaka", "eip": 7823, "support": { "mainnet": true, "coral": true, "legacy": false } },
     { "id": "txgascap", "name": "Per-tx gas cap 16,777,216 (2²⁴)", "kind": "rule", "code": "—", "fork": "Osaka", "eip": 7825, "support": { "mainnet": true, "coral": true, "legacy": false } },

@@ -124,7 +124,7 @@ export function TryItPanel({
   const curl = `curl -s -X POST ${url ?? '<RPC_URL>'} \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`;
 
   return (
-    <div className={cn('not-prose overflow-hidden rounded-2xl border border-fd-border bg-fd-card', className)}>
+    <div className={cn('not-prose overflow-hidden rounded-lg border border-fd-border bg-fd-card', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fd-border bg-fd-background px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <span className="rounded bg-(--color-ok-soft) px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-(--color-ok)">POST</span>

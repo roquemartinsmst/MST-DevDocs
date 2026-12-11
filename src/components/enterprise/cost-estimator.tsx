@@ -120,7 +120,7 @@ export function CostEstimator() {
   }
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-2xl border border-fd-border bg-fd-card">
+    <div className="not-prose my-6 overflow-hidden rounded-lg border border-fd-border bg-fd-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border bg-fd-background px-5 py-3">
         <p className="font-display font-semibold">Transaction Cost &amp; Throughput Estimator</p>
         {rates.isDemo && <Badge tone="warn">Demo prices (not live market data)</Badge>}
@@ -216,7 +216,7 @@ export function CostEstimator() {
                 ['Annual', mst.annual],
               ] as const
             ).map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-fd-primary/25 bg-fd-accent/50 p-3">
+              <div key={k} className="rounded-lg border border-fd-primary/25 bg-fd-accent/50 p-3">
                 <p className="eyebrow">{k} on MST</p>
                 <p className="mt-1 font-display text-xl font-semibold tabular-nums">{fmtUsd(v)}</p>
                 <p className="font-mono text-[0.7rem] text-fd-muted-foreground">
@@ -229,7 +229,7 @@ export function CostEstimator() {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-fd-border">
+          <div className="overflow-x-auto rounded-lg border border-fd-border">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-fd-muted/60 text-left text-xs text-fd-muted-foreground">
                 <tr>

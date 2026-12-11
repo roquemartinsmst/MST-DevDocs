@@ -19,7 +19,8 @@ const files = await walk(contentDir);
 const pages = new Set(
   files.map((f) => {
     const rel = path.relative(contentDir, f).replace(/\\/g, '/').replace(/\.mdx$/, '');
-    return '/docs/' + rel.replace(/(^|\/)index$/, '');
+    const clean = rel.split('/').filter((seg) => !/^\(.+\)$/.test(seg)).join('/');
+    return '/docs/' + clean.replace(/(^|\/)index$/, '');
   }),
 );
 pages.add('/docs');

@@ -22,6 +22,14 @@ lastReviewed: "2026-12-05"
 | `Staking` | On | Rewards stakers over time using a pull-based reward-per-token accumulator |
 | Relayer (optional) | Off | Sponsors `claim()` / `stake()` gas via ERC-2771 for consumer loyalty apps |
 
+## Design decisions
+
+- **Pull over push**: never loop over thousands of recipients to distribute rewards or vested tokens in one transaction. It will hit the **16,777,216 per-transaction gas cap**. Let users pull their own claims or use Merkle claim proofs.
+- **Schedule timing**: MST produces **28,800 blocks/day** (3.0 s blocks). Prefer `block.timestamp` for vesting cliffs and reward epochs so schedules stay aligned with calendar time.
+- **Revocation accounting**: when revoking an employee or partner vesting schedule, settle vested-but-unclaimed tokens to the beneficiary first and return only the unvested remainder to the treasury multisig.
+- **Gasless loyalty UX**: for consumer loyalty programs, pair MEP-20 points with an ERC-2771 forwarder so customers redeem rewards without holding MSTC. See [Gasless UX and passkeys](/docs/build/gasless-and-passkeys).
+- **Precision**: scale reward-per-token accumulators by `1e18` to prevent rounding loss on small balances.
+
 ## Build it fast
 
 `create-mst-app` ships this as a template:
@@ -32,13 +40,9 @@ npx create-mst-app my-defi --template defi
 
 It includes `ProjectToken`, Synthetix-style `Staking`, and linear `Vesting` with cliff and revocation, secured with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
 
-## Design decisions
+## Reference Solidity template
 
-- **Pull over push**: never loop over thousands of recipients to distribute rewards or vested tokens in one transaction. It will hit the **16,777,216 per-transaction gas cap**. Let users pull their own claims or use Merkle claim proofs.
-- **Schedule timing**: MST produces **28,800 blocks/day** (3.0 s blocks). Prefer `block.timestamp` for vesting cliffs and reward epochs so schedules stay aligned with calendar time.
-- **Revocation accounting**: when revoking an employee or partner vesting schedule, settle vested-but-unclaimed tokens to the beneficiary first and return only the unvested remainder to the treasury multisig.
-- **Gasless loyalty UX**: for consumer loyalty programs, pair MEP-20 points with an ERC-2771 forwarder so customers redeem rewards without holding MSTC. See [Gas model](/docs/understand/gas#gasless-ux-meta-transactions).
-- **Precision**: scale reward-per-token accumulators by `1e18` to prevent rounding loss on small balances.
+<BlueprintContract id="vesting" />
 
 ## Why MST for incentives and loyalty
 

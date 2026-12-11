@@ -1,20 +1,15 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import './global.css';
-import { IBM_Plex_Sans, JetBrains_Mono, Poppins } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { appName, siteUrl } from '@/lib/shared';
 import { FloatingBuddyButton } from '@/components/header/header-actions';
 
-const plex = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex',
-});
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-poppins',
+  variable: '--font-inter',
+  display: 'swap',
 });
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
@@ -33,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e0c0b' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
   ],
 };
 
@@ -43,7 +38,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${plex.variable} ${poppins.variable} ${jetbrains.variable} font-sans`}
+      className={`${inter.variable} ${jetbrains.variable} font-sans`}
       suppressHydrationWarning
     >
       <body className="flex flex-col min-h-screen antialiased">

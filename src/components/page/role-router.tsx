@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Blocks, Building2, Code2, MonitorSmartphone, Server, Search } from 'lucide-react';
+import { Blocks, Building2, Code2, MonitorSmartphone, Server, Search } from 'lucide-react';
 
 export const roles = [
   {
@@ -69,40 +69,28 @@ export const roles = [
 
 export function RoleRouter() {
   return (
-    <div className="@container not-prose my-6">
-      <div className="grid gap-3 sm:grid-cols-2 @4xl:grid-cols-3 lg:gap-4">
-        {roles.map((r) => {
-          const Icon = r.icon;
-          return (
-            <div
-              key={r.title}
-              className="group relative flex flex-col rounded-xl border border-fd-border bg-fd-card p-4 transition-colors hover:border-fd-primary/35"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-fd-accent text-fd-primary">
-                  <Icon className="size-4" />
-                </span>
-                <Link href={r.href} className="font-display font-semibold after:absolute after:inset-0">
-                  {r.title}
-                </Link>
-                <ArrowRight className="ml-auto size-4 text-fd-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-fd-primary" />
-              </div>
-              <p className="mt-2 text-sm text-fd-muted-foreground">{r.desc}</p>
-              <div className="relative z-10 mt-3 flex flex-wrap gap-1.5">
-                {r.links.map(([label, href]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="rounded-md border border-fd-border bg-fd-background px-2 py-0.5 text-xs hover:border-fd-primary/40 hover:text-fd-primary"
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
+    <div className="not-prose my-6 grid gap-px overflow-hidden rounded-lg border border-fd-border bg-fd-border sm:grid-cols-2">
+      {roles.map((r) => {
+        const Icon = r.icon;
+        return (
+          <div key={r.title} className="group relative flex flex-col bg-fd-background p-5 transition-colors hover:bg-fd-muted/50">
+            <div className="flex items-center gap-2">
+              <Icon className="size-4 text-fd-muted-foreground group-hover:text-fd-primary" aria-hidden />
+              <Link href={r.href} className="text-[0.95rem] font-semibold after:absolute after:inset-0">
+                {r.title}
+              </Link>
             </div>
-          );
-        })}
-      </div>
+            <p className="mt-1.5 text-sm leading-relaxed text-fd-muted-foreground">{r.desc}</p>
+            <p className="relative z-10 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {r.links.map(([label, href]) => (
+                <Link key={href} href={href} className="font-medium text-fd-primary hover:underline">
+                  {label}
+                </Link>
+              ))}
+            </p>
+          </div>
+        );
+      })}
     </div>
   );
 }

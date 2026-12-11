@@ -1,0 +1,178 @@
+---
+title: Working with MSTC and MEP-20 tokens
+description: Read balances, send native MSTC, approve allowances and transfer MEP-20 tokens safely using viem, ethers v6 or cast.
+type: how-to
+icon: ArrowLeftRight
+networks: [coral, mainnet]
+lastReviewed: "2026-12-11"
+---
+
+Most applications interact with two kinds of assets: the native coin (**MSTC** / `tMSTC`) and **MEP-20** (ERC-20) tokens.
+
+## Units and decimals
+
+- **Native `MSTC`**: always uses **18 decimals** (`1 MSTC = 10¹⁸ wei`).
+- **MEP-20 tokens**: usually 18 decimals, though stablecoins often use **6** (`USDC`/`USDT`). Always read `decimals()` from the token contract before formatting or parsing user input.
+
+## Native MSTC balance and transfer
+
+<Tabs items={['viem', 'ethers v6', 'cast']} groupId="client" persist>
+<Tab value="viem">
+
+```ts
+import { createPublicClient, createWalletClient, formatEther, http, parseEther } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const chain = {
+  id: {{coral.chainId}},
+  name: '{{coral.name}}',
+  nativeCurrency: { name: '{{coral.tokenName}}', symbol: '{{coral.symbol}}', decimals: 18 },
+  rpcUrls: { default: { http: ['{{coral.rpc}}'] } },
+} as const;
+
+const publicClient = createPublicClient({ chain, transport: http() });
+const account = privateKeyToAccount(process.env.PRIVATE_KEY as `0x${string}`);
+const walletClient = createWalletClient({ account, chain, transport: http() });
+
+// 1. Read balance
+const wei = await publicClient.getBalance({ address: account.address });
+console.log('Balance:', formatEther(wei), '{{coral.symbol}}');
+
+// 2. Send 0.5 tMSTC and wait for inclusion
+const hash = await walletClient.sendTransaction({
+  to: '0xRecipientAddress',
+  value: parseEther('0.5'),
+});
+const receipt = await publicClient.waitForTransactionReceipt({ hash });
+console.log('Confirmed in block', receipt.blockNumber, receipt.status);
+```
+
+</Tab>
+<Tab value="ethers v6">
+
+```ts
+import { JsonRpcProvider, Wallet, formatEther, parseEther } from 'ethers';
+
+const provider = new JsonRpcProvider('{{coral.rpc}}', {{coral.chainId}});
+const wallet = new Wallet(process.env.PRIVATE_KEY!, provider);
+
+// 1. Read balance
+const wei = await provider.getBalance(wallet.address);
+console.log('Balance:', formatEther(wei), '{{coral.symbol}}');
+
+// 2. Send 0.5 tMSTC
+const tx = await wallet.sendTransaction({
+  to: '0xRecipientAddress',
+  value: parseEther('0.5'),
+});
+const receipt = await tx.wait();
+console.log('Confirmed in block', receipt?.blockNumber);
+```
+
+</Tab>
+<Tab value="cast">
+
+```bash
+# Read balance in ether units
+cast balance <ADDRESS> --ether --rpc-url {{coral.rpc}}
+
+# Send 0.5 tMSTC from keystore
+cast send <RECIPIENT> --value 0.5ether --rpc-url {{coral.rpc}} --account mst-dev
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="warn" title="Server-side keys only">
+Never put `PRIVATE_KEY` in browser code. In a React/Next.js frontend, use the user's connected wallet (`useSendTransaction` / `useWriteContract` in wagmi) instead of `privateKeyToAccount`. See [Frontend integration](/docs/build/frontend).
+</Callout>
+
+## MEP-20 balance, approve and transfer
+
+Spender contracts (such as vaults, DEXs or escrows) cannot pull your MEP-20 tokens until you grant an **allowance** with `approve(spender, amount)`.
+
+<Tabs items={['viem', 'ethers v6']} groupId="client" persist>
+<Tab value="viem">
+
+```ts
+import { erc20Abi, formatUnits, parseUnits } from 'viem';
+
+const TOKEN = '0xYourTokenAddress';
+const SPENDER = '0xSpenderContract';
+
+const [decimals, rawBalance] = await Promise.all([
+  publicClient.readContract({ address: TOKEN, abi: erc20Abi, functionName: 'decimals' }),
+  publicClient.readContract({ address: TOKEN, abi: erc20Abi, functionName: 'balanceOf', args: [account.address] }),
+]);
+console.log('Token balance:', formatUnits(rawBalance, decimals));
+
+// Approve a contract to spend 100 tokens
+const approveHash = await walletClient.writeContract({
+  address: TOKEN,
+  abi: erc20Abi,
+  functionName: 'approve',
+  args: [SPENDER, parseUnits('100', decimals)],
+});
+await publicClient.waitForTransactionReceipt({ hash: approveHash });
+
+// Direct transfer
+const transferHash = await walletClient.writeContract({
+  address: TOKEN,
+  abi: erc20Abi,
+  functionName: 'transfer',
+  args: ['0xRecipientAddress', parseUnits('25', decimals)],
+});
+await publicClient.waitForTransactionReceipt({ hash: transferHash });
+```
+
+</Tab>
+<Tab value="ethers v6">
+
+```ts
+import { Contract, formatUnits, parseUnits } from 'ethers';
+
+const ERC20_ABI = [
+  'function decimals() view returns (uint8)',
+  'function balanceOf(address) view returns (uint256)',
+  'function approve(address spender, uint256 value) returns (bool)',
+  'function transfer(address to, uint256 value) returns (bool)',
+];
+
+const token = new Contract('0xYourTokenAddress', ERC20_ABI, wallet);
+const decimals = await token.decimals();
+const balance = await token.balanceOf(wallet.address);
+console.log('Token balance:', formatUnits(balance, decimals));
+
+await (await token.approve('0xSpenderContract', parseUnits('100', decimals))).wait();
+await (await token.transfer('0xRecipientAddress', parseUnits('25', decimals))).wait();
+```
+
+</Tab>
+</Tabs>
+
+## Single-transaction token calls (`permit` vs. `ERC-1363`)
+
+Standard MEP-20 (`ERC-20`) deposits normally require two transactions (`approve` followed by `deposit`). There are three ways to reduce that to one transaction on MST:
+
+| Approach | How it works | When to choose it |
+| --- | --- | --- |
+| **EIP-2612 `permit`** | User signs an off-chain [EIP-712](/docs/build/eip712-signatures) approval; the target vault or relayer executes `permit` + action in one tx | Best default when your token is `ERC20Permit` (included in `create-mst-app --template token`) |
+| **ERC-1363 (`transferAndCall`)** | Payable-token standard (`OpenZeppelin ERC1363`): transfers tokens and invokes `onTransferReceived` on a contract implementing `IERC1363Receiver` | Useful for custom token payments into a single receiver contract; guard target methods with `ReentrancyGuard` because it runs an external callback |
+| **EIP-7702 batching** | User delegates their EOA to execute `approve` + `deposit` atomically in a Type 4 transaction (live on Mainnet and Coral) | Works even with existing tokens that lack `permit` or `ERC-1363` |
+
+## Waiting for finality
+
+On Mainnet and Coral Testnet, blocks finalize about **1 block (~3–6 s)** after inclusion. For high-value deposits or accounting updates, verify that the transaction's block is at or below the `finalized` block:
+
+```ts
+const finalized = await publicClient.getBlock({ blockTag: 'finalized' });
+const isFinal = receipt.blockNumber <= finalized.number;
+```
+
+## What's next
+
+<Cards>
+  <Card title="Tokenized vaults (ERC-4626)" href="/docs/build/erc4626-vaults" description="Build share-based yield and RWA vaults with inflation-attack protection." />
+  <Card title="Compiler settings" href="/docs/build/compiler-settings" description="Target Osaka cleanly in Hardhat, Foundry and Remix." />
+  <Card title="Frontend integration" href="/docs/build/frontend" description="Connect React and Next.js with wagmi + viem." />
+</Cards>

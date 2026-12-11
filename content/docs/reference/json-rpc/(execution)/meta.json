@@ -1,0 +1,9 @@
+{
+  "title": "Execution",
+  "defaultOpen": false,
+  "pages": [
+    "eth-call",
+    "eth-estimategas",
+    "eth-createaccesslist"
+  ]
+}

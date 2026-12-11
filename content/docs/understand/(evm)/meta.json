@@ -1,0 +1,9 @@
+{
+  "title": "EVM",
+  "defaultOpen": false,
+  "pages": [
+    "evm-and-opcodes",
+    "osaka",
+    "precompiles"
+  ]
+}

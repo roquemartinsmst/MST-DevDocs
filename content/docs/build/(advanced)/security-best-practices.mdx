@@ -1,0 +1,92 @@
+---
+title: Security best practices
+description: Secure smart-contract coding patterns and MST-specific execution safeguards covering the 16.7M gas cap, Parlia randomness, reentrancy, access control, signatures, and proxies.
+type: how-to
+icon: Lock
+networks: [mainnet, coral]
+lastReviewed: "2026-12-11"
+---
+
+Smart contracts on MST Mainnet are public and immutable from the moment they are deployed. Combine standard EVM security hygiene with MST's specific execution rules before shipping code with real value.
+
+## 1. MST-specific security rules
+
+Generic Ethereum checklists overlook four traits specific to MST Mainnet and Coral Testnet:
+
+1. **Gas-cap denial of service (`16,777,216` limit)**: even though a block fits 30M gas, any single transaction exceeding **16,777,216 gas** reverts on Osaka networks. Loops over growing arrays (payout lists, reward claims, participant registries) that work in tests or on Legacy Testnet (`55M` block limit) will permanently lock once state grows. Always use **pull payouts** and **bounded batching**. See [Working within the 16.7M gas cap](/docs/build/gas-cap-patterns).
+2. **`block.prevrandao` is NOT random**: under Parlia PoSA, `block.prevrandao` (`DIFFICULTY`) returns `2` on in-turn blocks, and `blockhash` can be biased or predicted. Never use them for lotteries, mint traits, or winner selection. Use a **commit-reveal** scheme or an **external VRF oracle**.
+3. **3.0-second block cadence (`28,800` blocks/day)**: don't hard-code Ethereum's ~12 s block timing (`7,200` blocks/day) for timelocks, vesting cliffs, or auction windows. Prefer **`block.timestamp`** for calendar durations.
+4. **Settle off-chain actions only on `finalized`**: exchanges, bridges, and fiat settlement pipelines must wait for the **`finalized`** block tag (~1 block / ~3–6 s behind head on Mainnet) before crediting deposits or releasing assets.
+
+## 2. Reentrancy and Checks-Effects-Interactions
+
+Whenever a contract makes an external `.call`, token transfer callback (e.g. ERC-721 `onERC721Received`), or untrusted interface call, assume the callee can re-enter your contract before returning.
+
+Follow **Checks → Effects → Interactions (CEI)** and add a reentrancy guard:
+
+```solidity
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+
+contract Escrow is ReentrancyGuard {
+    mapping(address => uint256) public claimable;
+
+    function withdraw() external nonReentrant {
+        uint256 amount = claimable[msg.sender];
+        require(amount > 0, "Nothing to withdraw"); // 1. Checks
+
+        claimable[msg.sender] = 0;                 // 2. Effects (before external call)
+
+        (bool ok, ) = payable(msg.sender).call{value: amount}("");
+        require(ok, "Transfer failed");            // 3. Interactions
+    }
+}
+```
+
+Also guard against **read-only reentrancy**: if another protocol reads a `view` pricing or share-value function on your contract mid-callback, ensure accounting state is already consistent before any external call.
+
+## 3. Access control and privilege hygiene
+
+- **Never use `tx.origin` for authorization**: a malicious contract called by an admin can pass `tx.origin == admin` checks. Always check `msg.sender` (or `_msgSender()` inside `ERC2771Context` meta-transaction contracts).
+- **Separate operational roles**: use OpenZeppelin `AccessControl` (`MINTER_ROLE`, `PAUSER_ROLE`, `ORACLE_ROLE`) instead of giving every key full `DEFAULT_ADMIN_ROLE`.
+- **Two-step ownership (`Ownable2Step`)**: if you use `Ownable`, prefer `Ownable2Step` so a typo during ownership transfer can't brick admin control.
+- **Multisig + timelocks before Mainnet**: move admin and proxy-upgrade authority off single EOAs onto an M-of-N multisig paired with a `TimelockController`. See [Upgradeable contracts](/docs/build/upgradeable-contracts#multisig-ownership).
+
+## 4. Signatures, permits, and passkeys
+
+When verifying off-chain authorizations on-chain:
+
+- **Bind domain separation ([EIP-712](/docs/build/eip712-signatures))**: always include `block.chainid` (`{{mainnet.chainId}}` on Mainnet, `{{coral.chainId}}` on Coral) and `address(this)` so Coral Testnet signatures cannot replay on Mainnet.
+- **Enforce nonces and deadlines**: reject expired approvals and increment a per-signer nonce on consumption.
+- **Guard against signature malleability**:
+  - For ECDSA (`secp256k1`), use OpenZeppelin's `ECDSA.recover` (rejects high-`s` malleable signatures and zero-address `ecrecover` failures).
+  - For WebAuthn / passkeys on Osaka (`P256VERIFY` at `0x100`), enforce canonical low-`s` (`s <= HALF_ORDER`) and verify WebAuthn `authenticatorData` + `clientDataJSON` RP ID / origin hashes. See [Gasless UX & passkeys](/docs/build/gasless-and-passkeys).
+
+## 5. Tokens, arithmetic, and vaults
+
+- **Use `SafeERC20`**: some legacy ERC-20 tokens do not return a `bool` on `transfer`/`transferFrom` or revert unless allowance resets to `0` first. Always use `safeTransfer`, `safeTransferFrom`, and `forceApprove`.
+- **Measure received balances**: if supporting arbitrary third-party tokens, measure `balanceAfter - balanceBefore` instead of trusting the input `amount` argument (fee-on-transfer or rebasing tokens transfer less).
+- **Multiply before dividing**: prevent precision truncation by performing multiplication prior to division, or scaling rates (`1e18`).
+- **Protect vault shares against inflation attacks**: for share-based pools or ERC-4626 vaults, enforce virtual shares/assets offsets (OpenZeppelin v5 `ERC4626`) or minimum dead-shares on first deposit. See [Tokenized vaults (ERC-4626)](/docs/build/erc4626-vaults#the-inflation-first-depositor-attack-and-defense).
+
+## 6. Upgradeable proxies and external calls
+
+- Lock implementation contracts against takeover by calling `_disableInitializers()` in the implementation's `constructor`.
+- Never allow `delegatecall` to user-supplied or untrusted target addresses: a callee running via `delegatecall` can overwrite any storage slot or drain the proxy.
+- Validate storage compatibility across upgrades with OpenZeppelin Upgrades (`@custom:oz-upgrades-from`). See [Upgradeable contracts](/docs/build/upgradeable-contracts).
+
+## 7. Pre-launch verification workflow
+
+| Stage | Tool / Practice | Goal |
+| --- | --- | --- |
+| **Static analysis** | Slither / Aderyn in CI | Flag reentrancy, uninitialized state, unchecked returns, and shadowed variables |
+| **Unit, fuzz & invariant tests** | `forge test` ([Testing & forking](/docs/build/testing-and-forking)) | Prove accounting invariants (`sum(balances) <= supply`, solvency caps) across random inputs |
+| **Fork rehearsal** | `anvil --fork-url {{mainnet.rpc}}` | Verify gas usage < `16,777,216` and integration with live Mainnet state |
+| **Independent audit & monitoring** | External audit + [Monitoring](/docs/production/monitoring) | Review privileged paths before launch and alert on `Upgraded`, `Paused`, and `RoleGranted` events |
+
+## What's next
+
+<Cards>
+  <Card title="Pre-Mainnet launch checklist" href="/docs/production/mainnet-checklist" description="Interactive launch readiness checklist before deploying to Mainnet." />
+  <Card title="Gas optimization" href="/docs/build/gas-optimization" description="Storage packing, transient storage, calldata, and Foundry gas profiling." />
+  <Card title="Monitoring and alerting" href="/docs/production/monitoring" description="Watch critical contract events and reverted transactions live." />
+</Cards>

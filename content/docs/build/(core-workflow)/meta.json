@@ -1,0 +1,9 @@
+{
+  "title": "Core Workflow",
+  "defaultOpen": false,
+  "pages": [
+    "compiler-settings",
+    "testing-and-forking",
+    "verify-contracts"
+  ]
+}

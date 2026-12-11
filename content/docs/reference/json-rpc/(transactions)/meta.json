@@ -1,0 +1,9 @@
+{
+  "title": "Transactions",
+  "defaultOpen": false,
+  "pages": [
+    "eth-gettransactionbyhash",
+    "eth-gettransactionreceipt",
+    "eth-sendrawtransaction"
+  ]
+}

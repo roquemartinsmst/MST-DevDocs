@@ -4,7 +4,7 @@ description: Reference for mst-sdk-python, a client, provider and signer for MST
 type: reference
 icon: FileCodeCorner
 networks: [mainnet, legacy]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-11"
 ---
 
 | | |
@@ -65,7 +65,7 @@ print("Deployed at", receipt.contractAddress)
 | `"mainnet"` | `{{mainnet.rpc}}` |
 
 <Callout type="info" title="Coral support">
-The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Coral will need an SDK update once its RPC is published. Until then, use web3.py directly for any custom endpoint.
+The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Until an SDK release adds `"coral"` as a named preset, pass `{{coral.rpc}}` directly with `web3.py`.
 </Callout>
 
 ## API

@@ -1,0 +1,122 @@
+---
+title: Tokenized vaults (ERC-4626)
+description: Build yield-bearing and RWA fund share vaults using OpenZeppelin ERC-4626, virtual-share inflation attack protection, and safe rounding on MST.
+type: how-to
+icon: Vault
+networks: [coral, mainnet]
+lastReviewed: "2026-12-11"
+---
+
+**ERC-4626** standardizes tokenized vaults: users deposit an underlying MEP-20 (`ERC-20`) asset and receive vault shares (`ERC-20`) representing a proportional claim on the vault's pool and yield. Because every vault exposes the same `deposit`, `mint`, `withdraw`, `redeem`, and `convertToAssets` interface, wallets, aggregators, and frontends integrate without custom adapters.
+
+Common uses on MST include:
+
+- **Yield-bearing pools**: staking wrappers, lending reserves, or fee-sharing vaults.
+- **RWA fund shares**: treasury or real-estate funds where shares track net asset value (NAV). Pair with whitelist checks from the [Real-estate tokenization blueprint](/docs/enterprise/blueprints/real-estate-tokenization).
+
+## How shares and assets relate
+
+```text
+deposit(assets)  ──▶  mints vault shares  ──▶  vault accrues yield / asset balance rises
+redeem(shares)   ──▶  burns vault shares  ──▶  returns larger asset payout per share
+```
+
+| Action | Parameter you specify | Return value | Rounding rule (favor the vault) |
+| --- | --- | --- | --- |
+| `deposit(assets, receiver)` | Exact assets in | Shares minted | Rounds shares **down** |
+| `mint(shares, receiver)` | Exact shares out | Assets pulled | Rounds assets **up** |
+| `withdraw(assets, receiver, owner)` | Exact assets out | Shares burned | Rounds shares **up** |
+| `redeem(shares, receiver, owner)` | Exact shares in | Assets returned | Rounds assets **down** |
+
+Never write your own share-price division by hand; always delegate to OpenZeppelin's `previewDeposit` / `previewRedeem` helpers, which enforce rounding in favor of the vault so attackers cannot drain dust via repeated small deposits and redemptions.
+
+## The inflation (first-depositor) attack and defense
+
+In a naive ERC-4626 vault (`shares = assets * totalSupply / totalAssets`), an attacker can manipulate the exchange rate on an empty vault:
+
+1. Attacker deposits **1 wei** of asset and receives **1 share**.
+2. Attacker directly transfers **2,000 tokens** (`2e21` wei) straight into the vault via `asset.transfer(vault, ...)`, bypassing `deposit()`. Now 1 share equals `2e21 + 1` assets.
+3. Next user deposits **1,500 tokens**. Because `1500e18 * 1 / (2e21 + 1)` truncates to **0 shares**, the victim receives nothing, and the attacker redeems their single share for the entire 3,500-token pool.
+
+### How OpenZeppelin v5 prevents it
+
+OpenZeppelin `ERC4626` adds **virtual shares and virtual assets** controlled by `_decimalsOffset()`:
+
+```text
+virtualShares = 10 ** _decimalsOffset()
+virtualAssets = 1
+```
+
+Setting `_decimalsOffset()` to `3` (or `6`) creates `1,000` (or `1,000,000`) virtual shares per unit of virtual asset. To force even 1 wei of rounding theft against a depositor, an attacker would have to donate `10 ** offset` times the victim's deposit directly to the vault, making the attack strictly unprofitable.
+
+## Reference ERC-4626 vault
+
+```solidity title="contracts/YieldVault.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
+
+import {ERC20, IERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
+import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+
+contract YieldVault is ERC4626, AccessControl, Pausable {
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+
+    constructor(
+        IERC20 asset_,
+        string memory name_,
+        string memory symbol_,
+        address admin
+    ) ERC20(name_, symbol_) ERC4626(asset_) {
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
+        _grantRole(PAUSER_ROLE, admin);
+    }
+
+    /// @dev Adds 1,000 virtual shares (10 ** 3) to defeat first-depositor inflation attacks.
+    function _decimalsOffset() internal pure override returns (uint8) {
+        return 3;
+    }
+
+    function pause() external onlyRole(PAUSER_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(PAUSER_ROLE) {
+        _unpause();
+    }
+
+    function _deposit(address caller, address receiver, uint256 assets, uint256 shares)
+        internal
+        override
+        whenNotPaused
+    {
+        super._deposit(caller, receiver, assets, shares);
+    }
+
+    function _withdraw(
+        address caller,
+        address receiver,
+        address owner,
+        uint256 assets,
+        uint256 shares
+    ) internal override whenNotPaused {
+        super._withdraw(caller, receiver, owner, assets, shares);
+    }
+}
+```
+
+## Security & RWA considerations on MST
+
+- **Dead shares on deploy (belt and suspenders)**: even with `_decimalsOffset() >= 3`, seeding a small initial deposit from the deployer multisig and burning/locking those initial shares at deployment eliminates empty-vault edge cases completely.
+- **Permissioned or RWA funds**: if underlying assets sit off-chain (treasuries, property income) rather than liquid inside the contract, override `maxWithdraw` / `maxRedeem` to reflect available on-chain liquidity and emit redemption request events for off-chain settlement (see [Real-estate tokenization](/docs/enterprise/blueprints/real-estate-tokenization)).
+- **Rebasing or fee-on-transfer assets**: standard `ERC4626` assumes `safeTransferFrom` delivers the exact `assets` amount. Reject fee-on-transfer or rebasing tokens unless you measure actual before/after balance deltas inside `_deposit`.
+- **Single-tx UX**: combine `ERC20Permit` ([EIP-712 signatures](/docs/build/eip712-signatures)) or a deposit wrapper with **EIP-7702** delegation so users do not need separate approval transactions.
+- **Mainnet checklist**: keep deposits and redemptions well below MST's **16,777,216** per-transaction gas cap (avoid iterating over depositor arrays inside yield distribution; update a cumulative `assetsPerShare` or balance snapshot instead). See [Security best practices](/docs/build/security-best-practices).
+
+## What's next
+
+<Cards>
+  <Card title="Real-estate RWA blueprint" href="/docs/enterprise/blueprints/real-estate-tokenization" description="Permissioned RWA shares, KYC whitelisting, and fiat settlement." />
+  <Card title="Security best practices" href="/docs/build/security-best-practices" description="Reentrancy, vault inflation defenses, and MST-specific execution rules." />
+</Cards>

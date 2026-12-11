@@ -21,14 +21,14 @@ export function AddNetworkMenu() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-fd-primary px-3 py-1.5 text-sm font-medium text-fd-primary-foreground shadow-sm transition-colors hover:bg-fd-primary/90"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-fd-border bg-fd-background px-3 py-1.5 text-sm font-medium transition-colors hover:bg-fd-muted"
       >
         <Wallet className="size-4" />
         <span className="max-sm:hidden">Add to Wallet</span>
-        <ChevronDown className="size-3.5 opacity-80" />
+        <ChevronDown className="size-3.5 text-fd-muted-foreground" />
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border border-fd-border bg-fd-popover p-2 shadow-xl">
+        <div className="absolute right-0 z-50 mt-2 w-80 rounded-lg border border-fd-border bg-fd-popover p-2 shadow-xl">
           {networks.map((n) => (
             <div key={n.id} className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 hover:bg-fd-muted/60">
               <div className="min-w-0">
@@ -59,7 +59,7 @@ export function FloatingBuddyButton() {
         data-print-hide
         aria-label="Ask Buddy"
         title="Ask Buddy"
-        className="group fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full border border-white/15 bg-mst-ink p-2.5 shadow-lg shadow-black/25 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring sm:right-6 sm:bottom-6"
+        className="group fixed right-5 bottom-5 z-50 flex size-11 items-center justify-center rounded-full border border-white/10 bg-mst-ink p-2 shadow-md transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring sm:right-6 sm:bottom-6"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

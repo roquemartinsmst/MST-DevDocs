@@ -1,0 +1,8 @@
+{
+  "title": "Help",
+  "defaultOpen": false,
+  "pages": [
+    "troubleshooting",
+    "external:[Ecosystem examples](https://build.mstblockchain.com)"
+  ]
+}

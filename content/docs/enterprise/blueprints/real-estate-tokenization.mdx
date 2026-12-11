@@ -4,7 +4,7 @@ description: Reference architecture for issuing compliant, permissioned shares o
 type: explanation
 icon: Building
 networks: [mainnet]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-11"
 ---
 
 **Goal:** represent fractional ownership of a property (or fund) as on-chain shares that only verified investors can hold. Keep investor data off-chain, and make NAV and redemptions transparent.
@@ -23,6 +23,14 @@ lastReviewed: "2026-11-27"
 | Settlement | Off | Pays redemptions in fiat, then records completion on-chain |
 | Indexer + dashboard | Off | Holdings, NAV history and redemption status from events |
 
+## Design decisions
+
+- **Privacy**: never put personal data on-chain. Store a whitelist flag or a hash of an off-chain attestation.
+- **Transfer restrictions**: enforce them in `_update` (OpenZeppelin v5) so every path, including `transferFrom`, is covered.
+- **NAV updates**: require the multisig, emit an event every time, and consider a timelock so investors can see changes before they apply.
+- **Corporate actions**: distribute dividends with a pull-based claim contract, so batches don't exceed the **16.7M per-transaction gas cap**.
+- **Finality**: credit subscriptions and redemptions only from **finalized** blocks.
+
 ## Build it fast
 
 `create-mst-app` ships this as a template:
@@ -31,15 +39,11 @@ lastReviewed: "2026-11-27"
 npx create-mst-app my-rwa --template rwa
 ```
 
-It includes `RWAShareToken` (whitelist-gated transfers, admin-set `pricePerShare`, burn-to-redeem emitting `RedemptionRequested`) with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
+It includes `RWAShareToken` (whitelist-gated transfers, admin-set `pricePerShare`, burn-to-redeem emitting `RedemptionRequested`) with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. For yield-bearing or pooled RWA fund shares, see [Tokenized vaults (ERC-4626)](/docs/build/erc4626-vaults) and [create-mst-app](/docs/build/create-mst-app).
 
-## Design decisions
+## Reference Solidity template
 
-- **Privacy**: never put personal data on-chain. Store a whitelist flag or a hash of an off-chain attestation.
-- **Transfer restrictions**: enforce them in `_update` (OpenZeppelin v5) so every path, including `transferFrom`, is covered.
-- **NAV updates**: require the multisig, emit an event every time, and consider a timelock so investors can see changes before they apply.
-- **Corporate actions**: distribute dividends with a pull-based claim contract, so batches don't exceed the **16.7M per-transaction gas cap**.
-- **Finality**: credit subscriptions and redemptions only from **finalized** blocks.
+<BlueprintContract id="rwa" />
 
 ## Why MST for RWA
 

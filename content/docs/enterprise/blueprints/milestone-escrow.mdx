@@ -33,3 +33,17 @@ lastReviewed: "2026-12-05"
 ## Build it fast
 
 Scaffold a project with `npx create-mst-app my-escrow --template token` (or `--template blank`) to get Hardhat, Next.js, OpenZeppelin `AccessControl`, `Pausable`, `ReentrancyGuard` and MST network configs wired up, then add your milestone state machine. See [create-mst-app](/docs/build/create-mst-app) and [Pre-Mainnet checklist](/docs/production/mainnet-checklist).
+
+## Reference Solidity template
+
+<BlueprintContract id="escrow" />
+
+## Why MST for milestone escrow
+
+| Need | MST |
+| --- | --- |
+| Negligible disbursement fees | 1 gwei gas price keeps frequent vendor or NGO tranche payouts low cost |
+| Clear settlement timing | Fast finality (~1 block / ~3–6 s behind head) avoids ambiguous payment states |
+| Auditable governance | Standard OpenZeppelin `AccessControl`, `Pausable`, and multisig workflows |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

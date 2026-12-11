@@ -1,0 +1,11 @@
+{
+  "title": "Node",
+  "defaultOpen": false,
+  "pages": [
+    "web3-clientversion",
+    "web3-sha3",
+    "net-version",
+    "net-listening",
+    "net-peercount"
+  ]
+}

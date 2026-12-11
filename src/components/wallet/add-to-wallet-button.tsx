@@ -157,7 +157,7 @@ export function AddToWalletButton({
       {menu && (
         <div
           role="menu"
-          className="absolute top-full left-0 z-50 mt-2 w-72 rounded-xl border border-fd-border bg-fd-popover p-1.5 text-sm shadow-xl"
+          className="absolute top-full left-0 z-50 mt-2 w-72 rounded-lg border border-fd-border bg-fd-popover p-1.5 text-sm shadow-xl"
         >
           {providers.length > 0 ? (
             <>

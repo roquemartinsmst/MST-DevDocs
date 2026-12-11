@@ -66,7 +66,7 @@ export function DeveloperUpdates() {
 
       <ol className="relative space-y-6 border-l border-fd-border pl-6">
         {visible.map((e) => (
-          <li key={e.id} id={e.id} className="relative scroll-mt-28 rounded-2xl border border-fd-border bg-fd-card p-5">
+          <li key={e.id} id={e.id} className="relative scroll-mt-28 rounded-lg border border-fd-border bg-fd-card p-5">
             <span className="absolute top-6 -left-[1.95rem] size-3 rounded-full border-2 border-fd-background bg-fd-primary ring-1 ring-fd-border" />
             <div className="flex flex-wrap items-center gap-2 text-xs text-fd-muted-foreground">
               <time className="font-mono">{e.date}</time>

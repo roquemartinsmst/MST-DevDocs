@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { FileText, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { getPageImageUrl, gitConfig, githubRepoUrl, siteUrl } from '@/lib/shared';
 import { PageMeta } from '@/components/page/page-meta';
 import { Feedback } from '@/components/page/feedback';
@@ -29,25 +29,20 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     : undefined;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
-      <PageMeta
-        type={page.data.type}
-        networks={page.data.networks}
-        lastReviewed={page.data.lastReviewed}
-        status={effectiveStatus(page.data.status, page.data.networks, page.data.lastReviewed)}
-      />
+    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'normal' }}>
       <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row flex-wrap items-center gap-2 border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={editUrl} pageUrl={`${siteUrl}${page.url}`} />
-        <a
-          href={markdownUrl}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-sm text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"
-        >
-          <FileText className="size-3.5" />
-          View .md
-        </a>
+      <DocsDescription className="mb-0 text-base leading-relaxed">{page.data.description}</DocsDescription>
+      <div className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-fd-border pb-5">
+        <PageMeta
+          type={page.data.type}
+          networks={page.data.networks}
+          lastReviewed={page.data.lastReviewed}
+          status={effectiveStatus(page.data.status, page.data.networks, page.data.lastReviewed)}
+        />
+        <div className="flex items-center gap-2">
+          <MarkdownCopyButton markdownUrl={markdownUrl} />
+          <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={editUrl} pageUrl={`${siteUrl}${page.url}`} />
+        </div>
       </div>
       <DocsBody>
         <MDX

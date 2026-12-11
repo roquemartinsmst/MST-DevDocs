@@ -1,0 +1,67 @@
+---
+title: Parlia PoSA consensus and finality
+description: How MST's validator set produces blocks every 3 seconds, how staking and slashing keep it honest, and what fast finality means for your app.
+type: explanation
+icon: ShieldCheck
+lastReviewed: "2026-12-11"
+---
+
+MST uses **Parlia**, a **Proof of Staked Authority (PoSA)** consensus engine. PoSA combines two ideas:
+
+- **Proof of Authority**: a bounded set of known validators takes turns producing blocks. This gives low latency and predictable block times.
+- **Delegated Proof of Stake**: MSTC holders stake, and validators are selected by stake and governance. Misbehavior costs staked MSTC.
+
+## The validator set
+
+| Property | Mainnet today |
+| --- | --- |
+| Active validators | **14** (accepted range of `eth_getFinalizedBlock`) |
+| Block time | 3.0 s |
+| Block producer | In-turn validator, round-robin across the active set |
+| Selection | Stake-weighted from the candidate pool, plus on-chain governance |
+
+<Callout type="info" title="Where the numbers come from">
+The validator count is read from the chain itself: `eth_getFinalizedBlock` rejects thresholds above the active set size with `neither within the range [1,14]`. Block time is measured from block timestamps (1,000 blocks in 3,000 seconds).
+</Callout>
+
+### Block production
+
+At each height one validator is **in turn**. It orders transactions from its pool, executes them, and seals the block. Its signature goes in the header's `extraData`, and in-turn blocks carry `difficulty: 2`. If the in-turn validator is offline, another validator can produce an out-of-turn block after a short delay, so the chain keeps moving.
+
+### Epochs and set rotation
+
+The active set is recalculated periodically from staking and governance state held in system contracts. On Mainnet these include verified `StakeCredit` (`0x…2003`), `MSTGovernor` (`0x…2004`) and `GovToken` (`0x…2005`). See [Precompiles and system contracts](/docs/understand/precompiles).
+
+## Staking and slashing
+
+| Behavior | Consequence |
+| --- | --- |
+| Producing blocks honestly | Block rewards and transaction fees |
+| **Double-signing** (two blocks at the same height) | Slashing of staked MSTC and removal from the set |
+| **Extended downtime** (missing many in-turn slots) | Slashing and possible jailing |
+
+## Fast finality
+
+Producing a block isn't the same as finalizing it. Validators also **vote on** (attest to) recent blocks. When enough attestations are collected, the block is **finalized**.
+
+- `latest`: the newest block, which can still be reorganized in rare cases.
+- `safe` / `finalized`: attested blocks. On Mainnet `finalized` trails `latest` by about **1 block**.
+
+```ts title="Read finalized state with viem"
+import { createPublicClient, http } from 'viem';
+
+const client = createPublicClient({ transport: http('{{mainnet.rpc}}') });
+const finalized = await client.getBlock({ blockTag: 'finalized' });
+```
+
+For a custom threshold, call the MST-specific [`eth_getFinalizedBlock`](/docs/reference/json-rpc/eth-getfinalizedblock).
+
+<Callout type="warn" title="Legacy Testnet">
+Legacy Testnet doesn't serve the `finalized` tag (it returns block 0). Don't build finality logic against it. Use Mainnet or Coral Testnet to test finality behavior.
+</Callout>
+
+## What this means for your app
+
+- **Confirmation UX**: show "confirmed" after inclusion and "final" once the block is at or below `finalized`, usually within about 6 s.
+- **Bridges and exchanges**: credit deposits from finalized blocks only.
+- **Indexers**: index up to `finalized` to avoid reorg handling, or index `latest` and reconcile.

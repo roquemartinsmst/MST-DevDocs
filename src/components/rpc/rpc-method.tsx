@@ -66,7 +66,7 @@ export async function RpcMethod({ name }: { name: string }) {
   return (
     <div className="space-y-6">
       {m.mstNotes && (
-        <div className="not-prose flex gap-2.5 rounded-xl border border-fd-primary/25 bg-fd-accent/60 p-3 text-sm">
+        <div className="not-prose flex gap-2.5 rounded-lg border border-fd-primary/25 bg-fd-accent/60 p-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-fd-primary" />
           <div>
             <p className="font-medium text-fd-accent-foreground">MST behavior</p>
@@ -80,7 +80,7 @@ export async function RpcMethod({ name }: { name: string }) {
         {m.params.length === 0 ? (
           <p>None.</p>
         ) : (
-          <div className="not-prose overflow-x-auto rounded-xl border border-fd-border">
+          <div className="not-prose overflow-x-auto rounded-lg border border-fd-border">
             <table className="w-full text-sm">
               <thead className="bg-fd-muted/60 text-left text-xs text-fd-muted-foreground">
                 <tr>
@@ -152,7 +152,7 @@ export function RpcMethodIndex() {
     <div className="not-prose my-6 space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
         {[...groups.entries()].map(([cat, list]) => (
-          <div key={cat} className="rounded-xl border border-fd-border bg-fd-card p-4">
+          <div key={cat} className="rounded-lg border border-fd-border bg-fd-card p-4">
             <p className="eyebrow mb-2">{cat}</p>
             <ul className="space-y-1.5">
               {list.map((m) => (
@@ -167,7 +167,7 @@ export function RpcMethodIndex() {
           </div>
         ))}
       </div>
-      <div className="rounded-xl border border-dashed border-fd-border p-4">
+      <div className="rounded-lg border border-dashed border-fd-border p-4">
         <p className="eyebrow mb-2">Not available on public RPC</p>
         <ul className="space-y-1.5 text-sm">
           {unavailableMethods.map((u) => (

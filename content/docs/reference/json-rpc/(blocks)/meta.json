@@ -1,0 +1,13 @@
+{
+  "title": "Blocks",
+  "defaultOpen": false,
+  "pages": [
+    "eth-blocknumber",
+    "eth-getblockbynumber",
+    "eth-getblockbyhash",
+    "eth-getblockreceipts",
+    "eth-getblocktransactioncountbynumber",
+    "eth-getfinalizedblock",
+    "eth-getheaderbynumber"
+  ]
+}

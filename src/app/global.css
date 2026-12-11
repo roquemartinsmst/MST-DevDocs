@@ -9,132 +9,129 @@
    surfaces stay warm-neutral so long-form reading is calm.
 ------------------------------------------------------------------- */
 @theme {
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), var(--font-plex), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-mst-red: #ee0000;
+  --color-mst-red: #e00000;
   --color-mst-maroon: #9b0000;
-  --color-mst-ink: #17110f;
+  --color-mst-ink: #111113;
 
+  /* Neutral, high-contrast surfaces. Red is used only for links and active state. */
   --color-fd-background: #ffffff;
-  --color-fd-foreground: #17110f;
-  --color-fd-muted: #f6f3f1;
-  --color-fd-muted-foreground: #6b625d;
+  --color-fd-foreground: #18181b;
+  --color-fd-muted: #f4f4f5;
+  --color-fd-muted-foreground: #52525b;
   --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #17110f;
-  --color-fd-card: #fbfaf9;
-  --color-fd-card-foreground: #17110f;
-  --color-fd-border: #ebe5e1;
-  --color-fd-primary: #cf1018;
+  --color-fd-popover-foreground: #18181b;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #18181b;
+  --color-fd-border: #e4e4e7;
+  --color-fd-primary: #c8102e;
   --color-fd-primary-foreground: #ffffff;
-  --color-fd-secondary: #f4f0ed;
-  --color-fd-secondary-foreground: #17110f;
-  --color-fd-accent: #fbeeec;
-  --color-fd-accent-foreground: #8f0b10;
-  --color-fd-ring: #ee0000;
+  --color-fd-secondary: #f4f4f5;
+  --color-fd-secondary-foreground: #18181b;
+  --color-fd-accent: #f4f4f5;
+  --color-fd-accent-foreground: #18181b;
+  --color-fd-ring: #c8102e;
 
-  --color-ok: #0f7b4b;
-  --color-ok-soft: #e7f5ee;
-  --color-warn: #a35a00;
-  --color-warn-soft: #fdf3e2;
-  --color-info: #1f5fbf;
-  --color-info-soft: #eaf1fc;
+  --color-ok: #15803d;
+  --color-ok-soft: #f0fdf4;
+  --color-warn: #a16207;
+  --color-warn-soft: #fefce8;
+  --color-info: #1d4ed8;
+  --color-info-soft: #eff6ff;
 }
 
 .dark {
-  --color-fd-background: #0e0c0b;
-  --color-fd-foreground: #eee9e6;
-  --color-fd-muted: #1b1715;
-  --color-fd-muted-foreground: #a69c96;
-  --color-fd-popover: #161312;
-  --color-fd-popover-foreground: #eee9e6;
-  --color-fd-card: #141110;
-  --color-fd-card-foreground: #eee9e6;
-  --color-fd-border: #2a2421;
-  --color-fd-primary: #ff5a52;
-  --color-fd-primary-foreground: #1a0503;
-  --color-fd-secondary: #1d1917;
-  --color-fd-secondary-foreground: #eee9e6;
-  --color-fd-accent: #2a1513;
-  --color-fd-accent-foreground: #ffb3ad;
-  --color-fd-ring: #ff5a52;
+  --color-fd-background: #0b0b0c;
+  --color-fd-foreground: #ededed;
+  --color-fd-muted: #18181b;
+  --color-fd-muted-foreground: #a1a1aa;
+  --color-fd-popover: #121214;
+  --color-fd-popover-foreground: #ededed;
+  --color-fd-card: #111113;
+  --color-fd-card-foreground: #ededed;
+  --color-fd-border: #27272a;
+  --color-fd-primary: #ff6b6b;
+  --color-fd-primary-foreground: #0b0b0c;
+  --color-fd-secondary: #18181b;
+  --color-fd-secondary-foreground: #ededed;
+  --color-fd-accent: #1c1c1f;
+  --color-fd-accent-foreground: #ededed;
+  --color-fd-ring: #ff6b6b;
 
-  --color-ok: #4cd391;
-  --color-ok-soft: #0f2a1e;
-  --color-warn: #f2b45a;
-  --color-warn-soft: #2d2010;
-  --color-info: #7fb0ff;
-  --color-info-soft: #13213a;
+  --color-ok: #4ade80;
+  --color-ok-soft: #0d1f14;
+  --color-warn: #facc15;
+  --color-warn-soft: #221d0a;
+  --color-info: #93c5fd;
+  --color-info-soft: #0f1a2e;
 }
 
+/* ------------------------------------------------------------------
+   Layout: a centered 1400px frame, left-aligned content, readable
+   line length (~75 characters) for prose pages.
+------------------------------------------------------------------- */
 :root {
-  --fd-layout-width: 100%;
+  --fd-layout-width: 1400px;
+  --mst-content-width: 760px;
 }
 
-/* Override Fumadocs HomeLayout's hardcoded [--fd-layout-width:1400px] */
 #nd-home-layout {
-  --fd-layout-width: 100%;
+  --fd-layout-width: 1200px;
 }
 
-/* Align HomeLayout header padding with HomePage sections across viewports */
-#nd-nav .mx-auto {
-  padding-inline: 1rem;
-}
-@media (min-width: 640px) {
-  #nd-nav .mx-auto {
-    padding-inline: 2rem;
-  }
-}
-@media (min-width: 1024px) {
-  #nd-nav .mx-auto {
-    padding-inline: 3rem;
-  }
-}
-@media (min-width: 1280px) {
-  #nd-nav .mx-auto {
-    padding-inline: 4rem;
-  }
-}
-@media (min-width: 1536px) {
-  #nd-nav .mx-auto {
-    padding-inline: 5rem;
-  }
-}
-
-/* Docs notebook layout fills the viewport dynamically so sidebar and TOC dock to the edges */
-#nd-notebook-layout {
-  --fd-layout-width: 100%;
-}
-
-/* Center the docs stage navigation tabs (Start Here, Understand MST, etc.) */
+/* Section tabs (Start Here, Understand MST, …): centered */
 [data-header-tabs] {
   justify-content: center;
   justify-content: safe center;
+  gap: 1.75rem;
+}
+[data-header-tabs] a {
+  font-weight: 500;
+  font-size: 0.875rem;
 }
 
 #nd-page {
   width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
 }
-
-#nd-page[data-full='true'] {
-  max-width: none;
+/* Prose pages: comfortable reading width */
+#nd-page:not([data-full='true']) > * {
+  max-width: var(--mst-content-width);
 }
-
-#nd-page > * {
-  max-width: 100%;
+/* Wide tools (playgrounds, matrices, estimator) */
+#nd-page[data-full='true'] > * {
+  max-width: 1200px;
 }
 
 @media (min-width: 1280px) {
   #nd-page {
     padding-inline: 3rem;
-    padding-top: 2.5rem;
+    padding-top: 3rem;
   }
-  #nd-toc {
-    padding-inline-end: 1.5rem;
-  }
+}
+
+/* Sidebar: group labels as small caps headings, items with clear spacing */
+#nd-sidebar p {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-fd-foreground);
+  opacity: 0.6;
+  margin-top: 1.5rem;
+}
+#nd-sidebar a,
+#nd-sidebar button {
+  font-size: 0.875rem;
+  padding-block: 0.375rem;
+  border-radius: 0.375rem;
+}
+#nd-sidebar a[data-active='true'] {
+  background: transparent;
+  color: var(--color-fd-primary);
+  font-weight: 500;
 }
 
 html {
@@ -149,35 +146,97 @@ html > body[data-scroll-locked] {
 body {
   background: var(--color-fd-background);
   color: var(--color-fd-foreground);
-  font-feature-settings: 'ss01', 'cv11';
+  text-rendering: optimizeLegibility;
 }
 
-/* Headings use the brand display face */
-.prose :where(h1, h2, h3, h4),
+/* ------------------------------------------------------------------
+   Typography
+------------------------------------------------------------------- */
 h1,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
-.prose :where(h2) {
+#nd-page h1 {
+  font-size: 2rem;
+  line-height: 1.2;
   font-weight: 600;
 }
 
-.prose :where(a):not(:where([class~='not-prose'] *)) {
-  text-decoration-color: color-mix(in oklab, var(--color-fd-primary) 35%, transparent);
+.prose {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-fd-foreground);
+}
+.prose :where(p, li):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  color: color-mix(in oklab, var(--color-fd-foreground) 88%, transparent);
+}
+.prose :where(h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 2.75em;
+  margin-bottom: 0.75em;
+}
+.prose :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 2em;
+}
+.prose :where(h4):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  color: var(--color-fd-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)):hover {
+  text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.prose :where(code):not(:where(pre *)) {
-  font-size: 0.86em;
+/* Heading anchor links keep the heading colour */
+.prose :is(h1, h2, h3, h4, h5, h6) a,
+.prose :is(h1, h2, h3, h4, h5, h6) a:hover {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.prose :where(code):not(:where(pre *, [class~='not-prose'], [class~='not-prose'] *)) {
+  font-size: 0.85em;
+  font-weight: 450;
+  padding: 0.15em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--color-fd-muted);
+  border: 1px solid var(--color-fd-border);
+}
+
+/* Tables: compact, readable, left-aligned */
+.prose :where(table):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.prose :where(thead th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-weight: 600;
+  text-align: left;
+  background: var(--color-fd-muted);
+}
+.prose :where(th, td):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
 }
 
 /* Small-caps eyebrow label used across widgets */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-fd-muted-foreground);
 }

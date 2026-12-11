@@ -1,57 +1,97 @@
 ---
 title: RPC reliability and fallback strategy
-description: Move from the shared public endpoint to production-grade RPC with fallbacks, caching and retries.
+description: Configure viem and ethers v6 fallbacks, HTTP JSON-RPC batching, caching, and WebSocket failover on MST Mainnet and Coral.
 type: how-to
 icon: Gauge
-networks: [mainnet]
-lastReviewed: "2026-11-27"
+networks: [mainnet, coral]
+lastReviewed: "2026-12-11"
 ---
 
-The public endpoint (`{{mainnet.rpc}}`) is perfect for development, wallets and light traffic. Production apps should treat any single endpoint as a dependency that can slow down or fail.
+The official public endpoints (`{{mainnet.rpc}}` on Mainnet, `{{coral.rpc}}` on Coral Testnet) are suitable for development, wallets, and moderate traffic. Production services should still wrap any single RPC URL with **caching**, **timeouts**, **bounded retries**, and a **fallback endpoint** so a transient outage does not stall your app.
 
 ## The production stack
 
 ```text
-            ┌────────────── your app ──────────────┐
-            │  cache (reads)  →  fallback transport │
-            └───────┬──────────────┬───────────────┘
-                    ▼              ▼
-          dedicated provider   your own node   →  public RPC (last resort)
+Your App
+  ├── Read cache (finalized blocks, receipts, bytecode)
+  └── Fallback transport
+        ├── 1st: Private / dedicated RPC
+        └── 2nd: Official MST RPC (HTTP + WebSocket fallback)
 ```
 
-1. **Dedicated capacity**: your own MST node or a dedicated provider endpoint.
-2. **Fallback**: automatically fail over between endpoints.
-3. **Caching**: most reads, such as finalized blocks, receipts and code, never change.
-4. **Backoff**: retry transient errors with jitter, and don't retry user errors (reverts).
+1. **Dedicated capacity**: place your private or dedicated RPC URL first in the fallback list, with the official public endpoint as secondary.
+2. **Automatic failover**: fail over on timeouts, network errors, `429`, and `5xx` responses.
+3. **Caching**: pin historical reads to finalized block numbers so receipts, logs, and contract calls can be cached permanently.
+4. **Selective retries**: retry transient transport errors with jitter; never retry deterministic reverts or Osaka `16,777,216` gas-cap errors.
 
-## Fallback transport (viem)
+## Fallback transport (`viem`)
+
+Define your chain once (see [Frontend integration](/docs/build/frontend)), filter out optional env vars so `http(undefined)` never duplicates defaults, and enable JSON-RPC HTTP batching (`batch: true`) on each HTTP transport:
 
 ```ts title="lib/client.ts"
-import { createPublicClient, fallback, http } from 'viem';
+import { createPublicClient, fallback, http, webSocket } from 'viem';
 import { mstMainnet } from './chains';
+
+const httpEndpoints = [
+  process.env.MST_RPC_PRIMARY, // private or dedicated endpoint (optional)
+  '{{mainnet.rpc}}',           // official MST Mainnet RPC
+].filter((url): url is string => Boolean(url));
 
 export const client = createPublicClient({
   chain: mstMainnet,
   transport: fallback(
     [
-      http(process.env.MST_RPC_PRIMARY),   // your node / dedicated provider
-      http('{{mainnet.rpc}}'),             // official public endpoint
+      ...httpEndpoints.map((url) =>
+        http(url, {
+          batch: true,       // combines concurrent reads into one JSON-RPC HTTP array
+          retryCount: 2,
+          timeout: 10_000,
+        }),
+      ),
+      webSocket('{{mainnet.ws}}'),
     ],
     { rank: true, retryCount: 3 },
   ),
-  batch: { multicall: false }, // no canonical Multicall3 on MST yet
+  batch: { multicall: false }, // no canonical Multicall3 at 0xcA11…CA11 on MST yet
 });
 ```
 
-With ethers v6 use `FallbackProvider`:
+<Callout type="info" title="JSON-RPC batching vs. Multicall3">
+There is no canonical `Multicall3` contract deployed on MST at `0xcA11bde05977b3631167028862bE2a173976CA11`, so keep `batch: { multicall: false }` unless you deploy your own instance. HTTP JSON-RPC batching (`http(url, { batch: true })`) works on Mainnet and Coral and batches independent RPC calls without an on-chain Multicall3 contract.
+</Callout>
 
-```ts
+## Fallback provider (`ethers` v6)
+
+In `ethers` v6, `FallbackProvider` defaults `quorum` to half of the sum of weights rounded up. If you assign `weight: 2` to primary and `weight: 1` to backup without setting `quorum: 1`, failover breaks whenever the primary is down because the backup alone only has weight `1`. Always set `quorum: 1` explicitly when configuring failover, and pass `staticNetwork: true` to skip repeated `eth_chainId` checks:
+
+```ts title="lib/ethers-provider.ts"
 import { FallbackProvider, JsonRpcProvider } from 'ethers';
 
-const provider = new FallbackProvider([
-  { provider: new JsonRpcProvider(process.env.MST_RPC_PRIMARY, {{mainnet.chainId}}), priority: 1, weight: 2 },
-  { provider: new JsonRpcProvider('{{mainnet.rpc}}', {{mainnet.chainId}}), priority: 2, weight: 1 },
-]);
+const configs = [
+  process.env.MST_RPC_PRIMARY
+    ? {
+        provider: new JsonRpcProvider(process.env.MST_RPC_PRIMARY, {{mainnet.chainId}}, {
+          staticNetwork: true,
+        }),
+        priority: 1,
+        weight: 1,
+        stallTimeout: 1_500,
+      }
+    : null,
+  {
+    provider: new JsonRpcProvider('{{mainnet.rpc}}', {{mainnet.chainId}}, {
+      staticNetwork: true,
+    }),
+    priority: 2,
+    weight: 1,
+    stallTimeout: 2_000,
+  },
+].filter((c): c is NonNullable<typeof c> => c !== null);
+
+export const provider = new FallbackProvider(configs, {{mainnet.chainId}}, {
+  quorum: 1,
+  pollingInterval: 3_000, // match MST's 3-second block cadence
+});
 ```
 
 ## What to cache
@@ -62,23 +102,27 @@ const provider = new FallbackProvider([
 | Blocks and receipts at or below `finalized` | Forever |
 | `eth_call` at a finalized block number | Forever |
 | `latest` reads (balances, `eth_blockNumber`) | One block time (~3 s) |
-| `eth_gasPrice` | ~30 s (it's stable at 1 gwei) |
+| `eth_gasPrice` / `eth_maxPriorityFeePerGas` | ~30 s (flat 1 gwei) |
 
-Pin reads to a block number instead of `latest` when you want cacheable, consistent results across several calls.
+Pin multi-step read sequences to a concrete `finalized` block number rather than `latest` so results remain consistent and cacheable across calls.
 
 ## Reduce request volume
 
-- **JSON-RPC batching**: send several requests in one HTTP call (`http(url, { batch: true })`).
-- **Bounded `eth_getLogs`**: page by block range. See [Indexing](/docs/build/indexing).
-- **`eth_getBlockReceipts`** instead of one receipt request per transaction.
-- **Poll at block time**. Polling faster than every 3 s just returns the same block.
+- **JSON-RPC batching**: send concurrent read calls in one HTTP `POST` array (`http(url, { batch: true })`).
+- **Bounded `eth_getLogs`**: page queries by fixed block ranges rather than scanning from genesis. See [Indexing](/docs/build/indexing).
+- **Use `eth_getBlockReceipts`**: fetch all receipts for a block in a single RPC call instead of one `eth_getTransactionReceipt` per transaction.
+- **Match polling to block time**: MST seals a block every **3.0 s** (`pollingInterval: 3_000`). Polling faster wastes requests on identical blocks. For live event streams, prefer WebSocket subscriptions (`{{mainnet.ws}}` or `{{coral.ws}}`).
+- **Do not retry execution errors**: `execution reverted`, `nonce too low`, and `gas required exceeds allowance (16777216)` are deterministic and should fail fast without retries.
 
-## Known limits of the public endpoint
+## Public endpoint behavior
 
 | Detail | Status |
 | --- | --- |
-| WebSocket | Available on Mainnet (`{{mainnet.ws}}`) and Coral (`{{coral.ws}}`); HTTP-only on Legacy |
-| Debug and trace APIs | Not exposed |
-| CORS | Allowed (`*`), so browser dApps can call it directly |
+| WebSocket (`eth_subscribe`) | Available on Mainnet (`{{mainnet.ws}}`) and Coral (`{{coral.ws}}`); HTTP-only on Legacy |
+| HTTP JSON-RPC batching | Supported on Mainnet and Coral |
+| `eth_getBlockReceipts` | Supported on Mainnet and Coral |
+| Debug and trace APIs (`debug_*`, `trace_*`) | Not exposed on public endpoints (`-32601`) |
+| Execution & `eth_call` gas cap | `16,777,216` gas per call/tx on Mainnet and Coral |
+| CORS | `Access-Control-Allow-Origin: *` (browser dApps supported) |
 
-When MST publishes additional endpoints, they'll appear on [Network settings](/docs/start-here/networks).
+All active endpoints are maintained in [Network settings](/docs/start-here/networks).

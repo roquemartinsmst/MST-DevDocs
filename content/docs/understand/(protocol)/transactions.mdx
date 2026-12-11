@@ -1,0 +1,71 @@
+---
+title: Transactions
+description: Transaction types MST accepts, every field you set, how signing and replay protection work, and the full lifecycle from signature to finality.
+type: explanation
+icon: ArrowRightLeft
+lastReviewed: "2026-12-11"
+---
+
+A **transaction** is a message signed by an externally-owned account (EOA) that changes state. It can transfer MSTC, deploy a contract, or call one. Transactions are atomic: they either fully succeed or revert, though gas is still charged when they revert.
+
+## Types you can send
+
+| Type | Format | Use on MST |
+| --- | --- | --- |
+| `0x0` Legacy | `gasPrice` | Works everywhere. Set `gasPrice` to 1 gwei. |
+| `0x1` Access list ([EIP-2930](https://eips.ethereum.org/EIPS/eip-2930)) | `gasPrice` + `accessList` | Optional gas savings for cross-contract calls |
+| `0x2` Dynamic fee ([EIP-1559](https://eips.ethereum.org/EIPS/eip-1559)) | `maxFeePerGas`, `maxPriorityFeePerGas` | Default in ethers and viem. Base fee is 0, so you pay the priority fee. |
+| `0x4` Set EOA code ([EIP-7702](https://eips.ethereum.org/EIPS/eip-7702)) | `authorizationList` + EIP-1559 fields | Supported on Mainnet and Coral Testnet for smart-account delegation; not supported on Legacy Testnet. |
+
+Most libraries choose a type automatically. Both legacy and type-2 transactions are valid because MST headers include the London `baseFeePerGas` field.
+
+## Fields
+
+| Field | Description |
+| --- | --- |
+| `chainId` | `{{mainnet.chainId}}` on Mainnet. Signed into the transaction for replay protection ([EIP-155](https://eips.ethereum.org/EIPS/eip-155)). |
+| `nonce` | Number of transactions this account has sent. Must be exact and sequential. |
+| `to` | Recipient EOA or contract. Empty for contract creation. |
+| `value` | MSTC in wei (1 MSTC = 10¹⁸ wei) |
+| `data` | Empty for transfers. Init code for deployments. 4-byte selector + ABI-encoded args for calls. |
+| `gas` | Gas limit, at most 16,777,216 on Osaka networks. Unused gas isn't charged. |
+| `gasPrice` / `maxFeePerGas` / `maxPriorityFeePerGas` | Price per gas, see [Gas model](/docs/understand/gas) |
+| `v, r, s` / `yParity` | ECDSA secp256k1 signature components |
+
+```json title="A decoded MST Mainnet transaction (illustrative)"
+{
+  "type": "0x2",
+  "chainId": "{{mainnet.chainIdHex}}",
+  "nonce": "0x0",
+  "to": "0x07a565b7ed7d7a678680a4c162885bedbb695fe0",
+  "value": "0xde0b6b3a7640000",
+  "data": "0x",
+  "gas": "0x5208",
+  "maxFeePerGas": "0x3b9aca00",
+  "maxPriorityFeePerGas": "0x3b9aca00"
+}
+```
+
+## Three kinds of transaction
+
+1. **Transfer**: `to` is an address, `data` is empty, and `value` is the amount. Costs exactly 21,000 gas.
+2. **Contract deployment**: `to` is empty and `data` is init code. The new address is derived from the sender's address and nonce (`CREATE`), or from a salt (`CREATE2`, [EIP-1014](https://eips.ethereum.org/EIPS/eip-1014)).
+3. **Contract call**: `to` is the contract and `data = selector ‖ abi.encode(args)`.
+
+## Lifecycle
+
+1. **Build and sign** locally. Your key never leaves your wallet.
+2. **Broadcast** with `eth_sendRawTransaction`. The node checks the signature, chain ID, nonce, balance and gas cap.
+3. **Pending** in the mempool. Inspect it with `eth_getTransactionByHash`, which returns `blockNumber: null` while pending.
+4. **Included** in a block within about 3 s. `eth_getTransactionReceipt` returns `status: 0x1` (success) or `0x0` (reverted).
+5. **Finalized** once the block is attested. On Mainnet that happens about one block later.
+
+```ts title="Send and wait for finality (viem)"
+const hash = await wallet.sendTransaction({ to, value: parseEther('1') });
+const receipt = await publicClient.waitForTransactionReceipt({ hash });
+// receipt.status === 'success'
+```
+
+<Callout type="warn" title="Stuck transaction?">
+A transaction with a nonce gap blocks every later one from the same account. Replace it by sending a new transaction with the **same nonce**. See [Troubleshooting](/docs/build/troubleshooting).
+</Callout>

@@ -4,7 +4,7 @@ description: An interactive checklist covering security, MST-specific checks, ow
 type: how-to
 icon: ListChecks
 networks: [mainnet]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-11"
 ---
 
 A Mainnet deployment is **irreversible**: contracts and the value they hold are public from the first block. Work through every item. Each one links to a guide where relevant.
@@ -15,21 +15,22 @@ A Mainnet deployment is **irreversible**: contracts and the value they hold are 
 
 ### Security
 
-- **Static analysis**: run [Slither](https://github.com/crytic/slither) in CI. Triage every high and medium finding.
-- **Fuzzing and invariants**: `forge test` fuzzing or [Echidna](https://github.com/crytic/echidna). Encode invariants such as "sum of balances = totalSupply".
-- **Audit**: get an independent third-party review for anything holding value. Fix the findings and publish the report.
-- **Attack vectors to review**: reentrancy, access control, front-running/MEV, unbounded loops (denial of service), unchecked external calls, `delegatecall` to untrusted code, and upgrade storage collisions.
+- **Static analysis**: run [Slither](https://github.com/crytic/slither) in CI and triage every high and medium finding. See [Pre-launch verification workflow](/docs/build/security-best-practices#7-pre-launch-verification-workflow).
+- **Fuzzing and invariants**: encode invariants such as `"sum of balances = totalSupply"` in `forge test` or [Echidna](https://github.com/crytic/echidna). See [Pre-launch verification workflow](/docs/build/security-best-practices#7-pre-launch-verification-workflow).
+- **Audit**: get an independent third-party review for anything holding value, fix findings, and keep audit artifacts ready. See [Regulatory and audit readiness](/docs/enterprise/audit-readiness).
+- **Vulnerability defenses**: review [reentrancy & CEI](/docs/build/security-best-practices#2-reentrancy-and-checks-effects-interactions), [access control](/docs/build/security-best-practices#3-access-control-and-privilege-hygiene), [signatures & passkeys](/docs/build/security-best-practices#4-signatures-permits-and-passkeys), [token & vault arithmetic](/docs/build/security-best-practices#5-tokens-arithmetic-and-vaults), and [upgradeable proxy safety](/docs/build/security-best-practices#6-upgradeable-proxies-and-external-calls).
 
 ### MST-specific
 
-- **Gas cap**: every user-reachable path must stay below **16,777,216 gas**. Measure the worst case in tests. See [Osaka EVM changes](/docs/understand/osaka).
+- **Gas cap**: every user-reachable path must stay below **16,777,216 gas** ([Gas-cap DoS & MST rules](/docs/build/security-best-practices#1-mst-specific-security-rules) and [Working within the 16.7M gas cap](/docs/build/gas-cap-patterns)).
+- **Randomness & timestamps**: never use `block.prevrandao` (returns `2` on Parlia) and use `block.timestamp` instead of 12 s block assumptions ([MST-specific security rules](/docs/build/security-best-practices#1-mst-specific-security-rules)).
 - **EVM target**: compile with `evmVersion: "osaka"` (solc ≥ 0.8.29), or a lower target you have tested. See [Compiler settings](/docs/build/compiler-settings).
 - **Chain ID guard**: deployment scripts should refuse to broadcast unless `eth_chainId` returns `{{mainnet.chainIdHex}}`.
 - **Rehearsal**: run the full deployment against a [Mainnet fork](/docs/build/testing-and-forking), then on the testnet.
 
 ### Ownership and operations
 
-- Transfer admin, minter, pauser and upgrader roles to a **multisig**. See [Upgradeable contracts](/docs/build/upgradeable-contracts#multisig-ownership).
+- Transfer admin, minter, pauser and upgrader roles to a **multisig**. See [Access control](/docs/build/security-best-practices#3-access-control-and-privilege-hygiene) and [Upgradeable contracts](/docs/build/upgradeable-contracts#multisig-ownership).
 - Write and rehearse runbooks for pause, upgrade and key compromise.
 - Keep deployer keys in a hardware wallet or secrets manager. Never commit them.
 

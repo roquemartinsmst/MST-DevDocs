@@ -1,0 +1,12 @@
+{
+  "title": "Protocol",
+  "defaultOpen": false,
+  "pages": [
+    "consensus",
+    "blocks",
+    "transactions",
+    "gas",
+    "mstc",
+    "accounts"
+  ]
+}

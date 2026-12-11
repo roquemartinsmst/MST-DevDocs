@@ -1,0 +1,18 @@
+---
+title: Solidity playground
+description: Compile Solidity in your browser for MST's Osaka EVM, inspect ABI and bytecode, simulate execution on Coral Testnet without a wallet, or deploy with BridgeKey or MetaMask.
+type: reference
+icon: FileCode
+networks: [coral, mainnet, legacy]
+lastReviewed: "2026-12-10"
+full: true
+---
+
+Write Solidity or pick a preset from the MST guides, compile directly in your browser with official `solc` WebAssembly builds (`@openzeppelin/contracts` supported), and test methods right away.
+
+- **Simulate (No wallet)**: runs `eth_simulateV1` directly against Coral Testnet or Mainnet so you can deploy, call functions, inspect decoded events, and verify gas usage against the **16,777,216** Osaka cap without spending tokens.
+- **Deploy with Wallet**: optionally connects your injected **BridgeKey** or **MetaMask** wallet (`EIP-6963`) to deploy and interact on-chain. No private keys or seed phrases ever enter this page.
+
+<SolidityPlayground />
+
+For production projects, multi-file suites, and automated tests, see [create-mst-app](/docs/build/create-mst-app) or the [Foundry quickstart](/docs/start-here/quickstart-foundry).

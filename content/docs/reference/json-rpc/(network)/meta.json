@@ -1,0 +1,9 @@
+{
+  "title": "Network",
+  "defaultOpen": false,
+  "pages": [
+    "eth-chainid",
+    "eth-syncing",
+    "eth-accounts"
+  ]
+}

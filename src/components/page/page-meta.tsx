@@ -1,15 +1,14 @@
-import { BookOpen, Compass, FileCode2, GraduationCap, CalendarCheck2, Layers } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { getNetwork } from '@/lib/networks';
 
-const typeMeta = {
-  tutorial: { label: 'Tutorial', icon: GraduationCap, hint: 'Learning-oriented: follow along end to end.' },
-  'how-to': { label: 'How-to guide', icon: Compass, hint: 'Task-oriented: steps to reach a specific goal.' },
-  reference: { label: 'Reference', icon: FileCode2, hint: 'Information-oriented: exact, complete facts.' },
-  explanation: { label: 'Explanation', icon: BookOpen, hint: 'Understanding-oriented: concepts and why.' },
+const typeLabel = {
+  tutorial: 'Tutorial',
+  'how-to': 'Guide',
+  reference: 'Reference',
+  explanation: 'Concept',
 } as const;
 
-export type DocType = keyof typeof typeMeta;
+export type DocType = keyof typeof typeLabel;
 
 export function PageMeta({
   type,
@@ -22,37 +21,29 @@ export function PageMeta({
   lastReviewed: string;
   status: string;
 }) {
-  const t = typeMeta[type];
-  const Icon = t.icon;
   const reviewed = new Date(`${lastReviewed}T00:00:00Z`).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   });
+  const nets = networks
+    .map((id) => getNetwork(id)?.shortName ?? id)
+    .join(', ');
+
+  const parts = [typeLabel[type], nets && `Networks: ${nets}`, `Updated ${reviewed}`].filter(Boolean);
+
   return (
-    <div className="not-prose flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-fd-muted-foreground">
-      <span title={t.hint}>
-        <Badge tone="brand" icon={<Icon className="size-3" />}>
-          {t.label}
-        </Badge>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <Layers className="size-3.5" />
-        {networks
-          .map((id) => {
-            const n = getNetwork(id);
-            return n ? `${n.shortName}${n.kind === 'mainnet' || n.evmVersion === 'osaka' ? ' · Osaka' : ''}` : id;
-          })
-          .join('  /  ')}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <CalendarCheck2 className="size-3.5" />
-        Last reviewed {reviewed}
-      </span>
-      {status === 'needs-update' && <Badge tone="warn">Needs update</Badge>}
-      {status === 'deprecated' && <Badge tone="neutral">Deprecated</Badge>}
-      {status === 'draft' && <Badge tone="info">Draft</Badge>}
+    <div className="not-prose flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-fd-muted-foreground">
+      {parts.map((p, i) => (
+        <span key={i} className="inline-flex items-center gap-2">
+          {i > 0 && <span aria-hidden className="text-fd-border">|</span>}
+          {p}
+        </span>
+      ))}
+      {status === 'needs-update' && <Badge tone="warn" className="ml-1">Needs update</Badge>}
+      {status === 'deprecated' && <Badge tone="neutral" className="ml-1">Deprecated</Badge>}
+      {status === 'draft' && <Badge tone="info" className="ml-1">Draft</Badge>}
     </div>
   );
 }

@@ -22,6 +22,14 @@ lastReviewed: "2026-12-05"
 | `AccessControl` + `Pausable` | On | Restricts trigger submission to approved oracle addresses and lets a multisig pause new policies |
 | Underwriting & claims UI | Off | Displays policy terms, coverage window, oracle feed history and payout status |
 
+## Design decisions
+
+- **Solvency caps**: lock reserves per active policy so the pool can always pay worst-case claims across all open policies simultaneously.
+- **Oracle finality and quorum**: require signed multi-source attestations or a dispute window before releasing funds. Only treat policy purchases as active once their funding transaction sits in a **finalized** block.
+- **Time math**: convert policy durations to timestamps or MST's **28,800 blocks/day** (~3.0 s block time). Use timestamps for calendar dates, and check block timestamps rather than `block.prevrandao`.
+- **No PII on-chain**: store policy IDs and hashed underwriting records on-chain; keep policyholder identity and KYC documents off-chain.
+- **Oracle dependencies**: watch [Canonical contracts](/docs/understand/precompiles#canonical-contracts) for official price or data feeds, or operate a dedicated attestor multisig.
+
 ## Build it fast
 
 `create-mst-app` ships this as a template:
@@ -32,13 +40,9 @@ npx create-mst-app my-insurance --template insurance
 
 It includes premium quotes, oracle-restricted payouts and pool funding with OpenZeppelin `AccessControl`, `Pausable` and `ReentrancyGuard`. See [create-mst-app](/docs/build/create-mst-app).
 
-## Design decisions
+## Reference Solidity template
 
-- **Solvency caps**: lock reserves per active policy so the pool can always pay worst-case claims across all open policies simultaneously.
-- **Oracle finality and quorum**: require signed multi-source attestations or a dispute window before releasing funds. Only treat policy purchases as active once their funding transaction sits in a **finalized** block.
-- **Time math**: convert policy durations to timestamps or MST's **28,800 blocks/day** (~3.0 s block time). Use timestamps for calendar dates, and check block timestamps rather than `block.prevrandao`.
-- **No PII on-chain**: store policy IDs and hashed underwriting records on-chain; keep policyholder identity and KYC documents off-chain.
-- **Oracle dependencies**: watch [Canonical contracts](/docs/understand/precompiles#canonical-contracts) for official price or data feeds, or operate a dedicated attestor multisig.
+<BlueprintContract id="insurance" />
 
 ## Why MST for insurance
 

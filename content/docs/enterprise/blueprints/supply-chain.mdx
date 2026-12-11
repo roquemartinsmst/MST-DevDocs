@@ -4,7 +4,7 @@ description: Reference architecture for tracking custody, inspections and recall
 type: explanation
 icon: Truck
 networks: [mainnet]
-lastReviewed: "2026-11-27"
+lastReviewed: "2026-12-11"
 ---
 
 **Goal:** give every product a tamper-evident history (registration, custody transfers, inspections, certification, delivery and recalls) that anyone can verify by scanning a QR code.
@@ -13,13 +13,24 @@ lastReviewed: "2026-11-27"
 
 <BlueprintArchitecture id="supply-chain" />
 
-## Data model
+## Components
 
-| On-chain | Off-chain |
-| --- | --- |
-| Product ID, current custodian, status, checkpoint hashes, timestamps | Photos, certificates, sensor logs, PDFs (IPFS or object storage) |
+| Component | On / off chain | Responsibility |
+| --- | --- | --- |
+| `SupplyChain` | On | Tracks product ID, current custodian, recall status, checkpoint hashes, and timestamps |
+| `AccessControl` roles | On | Separates `MANUFACTURER`, `LOGISTICS`, `INSPECTOR`, and owner multisig permissions |
+| IPFS / object storage | Off | Stores photos, certificates, sensor logs, and PDFs referenced by on-chain `keccak256` hashes |
+| Indexer + `/track/[productId]` | Off | Reads custody and `Recalled` events to render public QR verification pages |
 
 Store **hashes** of documents on-chain and the files themselves off-chain. Anyone can recompute the hash to prove a document wasn't altered.
+
+## Design decisions
+
+- **Roles**: separate `MANUFACTURER`, `LOGISTICS` and `INSPECTOR` roles with `AccessControl`. Revoke roles when partners leave.
+- **Gas-free participants**: sponsor partners' transactions with a relayer (ERC-2771) so warehouse staff never handle MSTC. See [Gasless UX and passkeys](/docs/build/gasless-and-passkeys).
+- **Batching**: register pallets or lots, not individual items, when volume is high. Keep batches under the per-transaction gas cap.
+- **Cost**: at 1 gwei, a checkpoint costs a fraction of a cent.
+- **Recalls**: emit a `Recalled` event and show it prominently on the public tracking page.
 
 ## Build it fast
 
@@ -29,10 +40,16 @@ npx create-mst-app my-trace --template supplychain
 
 The template includes product registration, participant-gated custody transfer, inspection, certification and delivery checkpoints, owner-only recall, and a public `/track/[productId]` page with QR codes.
 
-## Design decisions
+## Reference Solidity template
 
-- **Roles**: separate `MANUFACTURER`, `LOGISTICS` and `INSPECTOR` roles with `AccessControl`. Revoke roles when partners leave.
-- **Gas-free participants**: sponsor partners' transactions with a relayer (ERC-2771) so warehouse staff never handle MSTC. See [Gas model](/docs/understand/gas#gasless-ux-meta-transactions).
-- **Batching**: register pallets or lots, not individual items, when volume is high. Keep batches under the per-transaction gas cap.
-- **Cost**: at 1 gwei, a checkpoint costs a fraction of a cent.
-- **Recalls**: emit a `Recalled` event and show it prominently on the public tracking page.
+<BlueprintContract id="supplychain" />
+
+## Why MST for supply chain
+
+| Need | MST |
+| --- | --- |
+| Micro-cost checkpoints | 1 gwei gas price keeps high-frequency handoffs and sensor hashes negligible in cost |
+| Fast tracking updates | ~3 s blocks with finality about 1 block behind head |
+| Gasless warehouse UX | Works with ERC-2771 forwarders so logistics staff never hold MSTC |
+
+Next: [Regulatory and audit readiness](/docs/enterprise/audit-readiness).

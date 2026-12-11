@@ -1,0 +1,12 @@
+{
+  "title": "Advanced",
+  "defaultOpen": false,
+  "pages": [
+    "gas-cap-patterns",
+    "gas-optimization",
+    "eip712-signatures",
+    "gasless-and-passkeys",
+    "upgradeable-contracts",
+    "security-best-practices"
+  ]
+}

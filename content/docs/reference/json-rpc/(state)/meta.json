@@ -1,0 +1,11 @@
+{
+  "title": "State",
+  "defaultOpen": false,
+  "pages": [
+    "eth-getbalance",
+    "eth-gettransactioncount",
+    "eth-getcode",
+    "eth-getstorageat",
+    "eth-getproof"
+  ]
+}

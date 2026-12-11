@@ -19,7 +19,7 @@ export function Feedback({ page }: { page: string }) {
   }
 
   return (
-    <div className="not-prose mt-12 rounded-xl border border-fd-border bg-fd-card p-4" data-print-hide>
+    <div className="not-prose mt-12 rounded-lg border border-fd-border bg-fd-card p-4" data-print-hide>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium">
           {vote ? 'Thanks, your feedback helps us improve these docs.' : 'Was this page helpful?'}
