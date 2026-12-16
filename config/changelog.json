@@ -9,7 +9,7 @@
       "title": "Coral Testnet (first ocean-species upgrade)",
       "status": "live",
       "changes": [
-        "First release under MST Blockchain's ocean-species naming convention for network upgrades.",
+        "First release under MST Chain's ocean-species naming convention for network upgrades.",
         "Activated Osaka-compatible EVM infrastructure on Coral Testnet (chain ID 54635, explorer at coral.mstscan.com)."
       ],
       "impact": "Coral Testnet (chain ID 54635) launched on October 25, 2026; its public RPC (https://coralrpc.mstblockchain.com, WebSocket wss://coralrpc.mstblockchain.com), explorer, and faucet were added to the developer portal on December 5, 2026. Point testnet tooling at Coral; Legacy Testnet remains available during migration."
@@ -29,7 +29,7 @@
         "MODEXP inputs capped at 1,024 bytes (EIP-7823)",
         "Prague BLS12-381 precompiles (EIP-2537), EIP-7702 smart account delegation (Type 4 transactions), and blob transaction support"
       ],
-      "impact": "Transactions requesting more than 16,777,216 gas are rejected. Compile with evmVersion \"osaka\" (solc ≥ 0.8.29) to use CLZ."
+      "impact": "Transactions requesting more than 16,777,216 gas are rejected. Compile with evmVersion \"osaka\" (solc ≥ 0.8.31) to use CLZ."
     }
   ]
 }

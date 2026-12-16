@@ -79,7 +79,22 @@
 }
 
 #nd-home-layout {
-  --fd-layout-width: 1200px;
+  --fd-layout-width: 100%;
+}
+@media (min-width: 640px) {
+  #nd-home-layout #nd-nav nav > div {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  #nd-home-layout #nd-nav nav > div {
+    padding-inline: 3rem;
+  }
+}
+@media (min-width: 1280px) {
+  #nd-home-layout #nd-nav nav > div {
+    padding-inline: 4rem;
+  }
 }
 
 /* Section tabs (Start Here, Understand MST, …): centered */
@@ -247,6 +262,30 @@ h1,
     linear-gradient(to right, color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--color-fd-foreground) 6%, transparent) 1px, transparent 1px);
   background-size: 44px 44px;
+}
+
+.bg-grid-fade {
+  mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, black 35%, transparent 100%);
+}
+
+/* Soft ambient gradients for the home page (adapt smoothly to light & dark themes) */
+.bg-hero-glow {
+  background-image:
+    radial-gradient(ellipse 75% 85% at 78% 45%, color-mix(in oklab, var(--color-fd-primary) 7%, transparent), transparent 72%),
+    radial-gradient(ellipse 55% 65% at 15% 60%, color-mix(in oklab, var(--color-mst-maroon) 4%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-fd-muted) 30%, transparent) 0%, transparent 100%);
+}
+
+.bg-surface-gradient {
+  background-image:
+    radial-gradient(ellipse 70% 80% at 15% 0%, color-mix(in oklab, var(--color-fd-primary) 5%, transparent), transparent 65%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-fd-muted) 65%, transparent) 0%, color-mix(in oklab, var(--color-fd-muted) 25%, transparent) 100%);
+}
+
+.bg-cta-gradient {
+  background-image:
+    radial-gradient(ellipse 60% 120% at 95% 50%, color-mix(in oklab, var(--color-fd-primary) 12%, transparent), transparent 70%),
+    linear-gradient(135deg, color-mix(in oklab, var(--color-fd-card) 96%, transparent) 0%, color-mix(in oklab, var(--color-fd-muted) 70%, transparent) 100%);
 }
 
 .live-dot {

@@ -28,13 +28,7 @@ You can inspect all of this, with Merkle proofs, using [`eth_getProof`](/docs/re
 
 ## From key to address
 
-```text
-private key   256-bit random number (64 hex chars), keep secret
-   │ secp256k1 elliptic-curve multiplication
-public key    64 bytes
-   │ keccak256, take the last 20 bytes
-address       0x + 40 hex chars, e.g. 0x5e97870f263700f46aa00d967821199b9bc5a120
-```
+<KeyToAddress />
 
 Display addresses with an [EIP-55](https://eips.ethereum.org/EIPS/eip-55) checksum. Mixed case catches typos.
 

@@ -52,7 +52,7 @@ Split them into batches. See [Osaka](/docs/understand/osaka#1-the-16777216-per-t
 | Dependency | Action on MST |
 | --- | --- |
 | Multicall3 at `0xcA11…CA11` | Not deployed. Deploy your own or remove the batching. |
-| Chainlink / oracle feeds | Use the oracle listed in [Canonical contracts](/docs/understand/precompiles#canonical-contracts), or a provider that supports MST |
+| Chainlink / oracle feeds | Use an oracle provider that supports MST, or run a signed off-chain attestor |
 | Safe multisig | Deploy and verify your own until a canonical one is listed |
 | Bridged tokens (USDC, WETH…) | Use MST-native or bridged addresses published by the token issuer |
 | The Graph subgraphs | Self-host an indexer ([Indexing](/docs/build/indexing)) |
@@ -85,7 +85,7 @@ Follow [Deploy to Mainnet](/docs/production/deploy-to-mainnet) and the [Pre-Main
 | MetaMask, BridgeKey, WalletConnect | ✓ |
 | EIP-1559 transactions | ✓ (base fee = 0) |
 | Legacy transactions | ✓ |
-| Cancun, Prague and Osaka features | ✓ on Mainnet and Coral Testnet. See the [EVM matrix](/docs/tools/evm-feature-matrix). |
+| Cancun, Prague and Osaka features | ✓ on Mainnet and Coral Testnet. See [Osaka EVM changes](/docs/understand/osaka) and [Precompiles](/docs/understand/precompiles). |
 | `debug_*` / `trace_*` RPC | ✗ on public endpoints |
 | Transactions > 16,777,216 gas | ✗ |
 

@@ -1,6 +1,6 @@
 ---
 title: Gas optimization
-description: Practical Solidity gas optimization techniques for MST Blockchain, including storage packing, Osaka CLZ and transient storage, calldata, custom errors, and Foundry gas profiling.
+description: Practical Solidity gas optimization techniques for MST Chain, including storage packing, Osaka CLZ and transient storage, calldata, custom errors, and Foundry gas profiling.
 type: how-to
 icon: Zap
 networks: [mainnet, coral]
@@ -17,10 +17,10 @@ Storage writes (`SSTORE`: 20,000 gas for a zero-to-nonzero slot, 2,900 gas to up
 
 ```solidity title="Unpacked (3 storage slots)"
 struct PositionBad {
-    uint128 amount;   // slot 0 (16 bytes)
-    address owner;    // slot 1 (20 bytes; can't fit with amount, wastes 16 B in slot 0!)
-    uint64 unlockedAt;// slot 2 (8 bytes)
-    bool claimed;     // slot 2 (1 byte, packed with unlockedAt)
+    uint64 unlockedAt; // slot 0 (8 bytes; the next field needs a full slot, so 24 bytes are wasted)
+    uint256 amount;    // slot 1 (32 bytes)
+    address owner;     // slot 2 (20 bytes)
+    bool claimed;      // slot 2 (1 byte, packed with owner)
 }
 ```
 
@@ -29,7 +29,7 @@ struct PositionGood {
     address owner;     // slot 0 (20 bytes)
     uint64 unlockedAt; // slot 0 (8 bytes)
     bool claimed;      // slot 0 (1 byte; 29/32 bytes used)
-    uint128 amount;    // slot 1 (or pack amount + unlockedAt in slot 1 if uint256 needed)
+    uint256 amount;    // slot 1 (32 bytes)
 }
 ```
 
@@ -56,7 +56,7 @@ contract Vault is ReentrancyGuardTransient {
 ```
 
 <Callout type="warn" title="Osaka / Cancun requirement">
-`TSTORE` (`ReentrancyGuardTransient`) works on Mainnet, Coral, and Legacy Testnet (Cancun+). **`CLZ`** requires `evmVersion: "osaka"` and is only available on Mainnet and Coral.
+`TSTORE` (`ReentrancyGuardTransient`) works on Mainnet, Coral, and Legacy Testnet (Cancun+). **`CLZ`** requires solc 0.8.31+ with `evmVersion: "osaka"` and is only available on Mainnet and Coral.
 </Callout>
 
 - **`CLZ` opcode (`0x1E`, EIP-7939)**: replaces binary-search loops for fixed-point math, AMM tick math, and bitmaps with a constant-gas instruction. Test it live in the [Solidity playground](/docs/tools/solidity-playground?example=osaka-clz).
@@ -91,6 +91,8 @@ function withdraw(uint256 amount) external {
     if (msg.sender != owner) revert Unauthorized();
     uint256 bal = balances[msg.sender];
     if (bal < amount) revert InsufficientBalance(bal, amount);
+    balances[msg.sender] = bal - amount;
+    // …then transfer `amount` to the caller
 }
 ```
 

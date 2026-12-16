@@ -32,7 +32,7 @@ lastReviewed: "2026-12-11"
 | `intrinsic gas too low` | `gas` is below the base cost (21,000 + calldata) | Use `eth_estimateGas` |
 | `typed transaction too short` | Malformed raw transaction | Re-sign with your library |
 | `invalid chain id for signer` | Signed for another chain | Use chain ID `{{mainnet.chainId}}` (Mainnet) |
-| `N neither within the range [1,M] nor the range [-3,-1]` | Bad `eth_getFinalizedBlock` threshold | Use 1…M (M = active validators) or -1/-2/-3 |
+| `N neither within the range [1,M] nor the range [-3,-1]` | Bad `eth_getFinalizedBlock` threshold | Use 1…M (M = active validator nodes) or -1/-2/-3 |
 | `notifications not supported` | `eth_subscribe` over HTTP | Use Mainnet (`{{mainnet.ws}}`) or Coral (`{{coral.ws}}`) WebSocket, or poll over HTTP |
 | `stack underflow` / `stack limit reached 1024` | Malformed bytecode or deep recursion | Fix the contract or call data |
 

@@ -15,7 +15,7 @@ export const solidityExamples: SolidityExample[] = [
     fileName: 'Counter.sol',
     version: '0.8.31',
     evmVersion: 'osaka',
-    description: 'Minimal stateful contract matching the Foundry and Hardhat quickstarts.',
+    description: 'Minimal stateful contract with a constructor argument, a setter, and events.',
     code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
 
@@ -273,6 +273,7 @@ contract SupplyChain is AccessControl {
     function transferCustody(uint256 id, address to) external onlyRole(LOGISTICS_ROLE) {
         Product storage p = products[id];
         require(p.exists && !p.recalled, "Unavailable");
+        require(to != address(0), "Zero custodian");
         address prev = p.custodian;
         p.custodian = to;
         emit CustodyTransferred(id, prev, to);
@@ -354,13 +355,14 @@ contract Certificate is ERC721, AccessControl {
     fileName: 'ParametricPool.sol',
     version: '0.8.31',
     evmVersion: 'osaka',
-    description: 'Reserve-backed parametric insurance pool with solvency caps and oracle trigger payouts.',
+    description: 'Reserve-backed parametric insurance pool with quoted premiums, solvency caps and oracle trigger payouts.',
     code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
     bytes32 public constant ORACLE_ROLE = keccak256("ORACLE_ROLE");
@@ -373,6 +375,8 @@ contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
         bool claimed;
     }
 
+    /// @notice Premium per year of cover, in basis points of the coverage amount (500 = 5%).
+    uint256 public immutable annualRateBps;
     uint256 public maxLiability;
     uint256 public nextPolicyId = 1;
     mapping(uint256 => Policy) public policies;
@@ -380,9 +384,13 @@ contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
     event PoolFunded(address indexed provider, uint256 amount);
     event PolicyIssued(uint256 indexed id, address indexed holder, uint256 payout, uint64 expiresAt);
     event TriggerSubmitted(uint256 indexed id);
+    event PolicyExpired(uint256 indexed id);
     event PayoutClaimed(uint256 indexed id, address indexed holder, uint256 amount);
+    event SurplusWithdrawn(address indexed to, uint256 amount);
 
-    constructor(address admin, address oracle) {
+    constructor(address admin, address oracle, uint256 rateBps) {
+        require(rateBps > 0, "Zero rate");
+        annualRateBps = rateBps;
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ORACLE_ROLE, oracle);
     }
@@ -392,8 +400,14 @@ contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
         emit PoolFunded(msg.sender, msg.value);
     }
 
+    /// @notice Premium for a policy, rounded up in favor of the pool.
+    function quotePremium(uint256 coverageAmount, uint64 durationSeconds) public view returns (uint256) {
+        return Math.mulDiv(coverageAmount, annualRateBps * durationSeconds, 10_000 * 365 days, Math.Rounding.Ceil);
+    }
+
     function buyPolicy(uint256 coverageAmount, uint64 durationSeconds) external payable whenNotPaused returns (uint256 id) {
-        require(msg.value > 0 && coverageAmount > 0, "Invalid quote");
+        require(coverageAmount > 0 && durationSeconds > 0, "Invalid quote");
+        require(msg.value == quotePremium(coverageAmount, durationSeconds), "Wrong premium");
         require(maxLiability + coverageAmount <= address(this).balance, "Pool solvency cap reached");
         maxLiability += coverageAmount;
         id = nextPolicyId++;
@@ -408,6 +422,15 @@ contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
         emit TriggerSubmitted(id);
     }
 
+    /// @notice Frees the reserves locked by a policy that expired without a trigger.
+    function expirePolicy(uint256 id) external {
+        Policy storage p = policies[id];
+        require(p.holder != address(0) && block.timestamp > p.expiresAt && !p.triggered, "Not expired");
+        maxLiability -= p.payout;
+        delete policies[id];
+        emit PolicyExpired(id);
+    }
+
     function claimPayout(uint256 id) external nonReentrant {
         Policy storage p = policies[id];
         require(p.triggered && !p.claimed, "Not claimable");
@@ -417,6 +440,17 @@ contract ParametricPool is AccessControl, Pausable, ReentrancyGuard {
         require(ok, "Payout failed");
         emit PayoutClaimed(id, p.holder, p.payout);
     }
+
+    /// @notice Withdraws only funds that are not backing open policies.
+    function withdrawSurplus(address payable to, uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) nonReentrant {
+        require(amount <= address(this).balance - maxLiability, "Exceeds surplus");
+        (bool ok, ) = to.call{value: amount}("");
+        require(ok, "Transfer failed");
+        emit SurplusWithdrawn(to, amount);
+    }
+
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) { _pause(); }
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) { _unpause(); }
 }
 `,
   },
@@ -470,6 +504,7 @@ contract LinearVesting is AccessControl {
 
     function vestedAmount(address beneficiary) public view returns (uint256) {
         Schedule memory sc = schedules[beneficiary];
+        if (sc.revoked) return sc.released; // vesting stops at revocation
         if (block.timestamp < sc.cliff) return 0;
         if (block.timestamp >= sc.start + sc.duration) return sc.total;
         return (uint256(sc.total) * (block.timestamp - sc.start)) / sc.duration;
@@ -506,7 +541,7 @@ contract LinearVesting is AccessControl {
     fileName: 'PasskeySponsorTarget.sol',
     version: '0.8.31',
     evmVersion: 'osaka',
-    description: 'Combines Osaka P256VERIFY (0x100) WebAuthn signature checks with ERC-2771 sponsored gas.',
+    description: 'Combines registered P-256 keys checked via Osaka P256VERIFY (0x100) with ERC-2771 sponsored gas.',
     code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
 
@@ -518,11 +553,23 @@ contract PasskeySponsorTarget is ERC2771Context {
         uint256(0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551) / 2;
 
     mapping(address => uint256) public nonces;
+    mapping(address => bytes32) public keyHashes; // keccak256(qx, qy) per account
 
+    event KeyRegistered(address indexed signer, bytes32 qx, bytes32 qy);
     event ActionAuthorized(address indexed signer, uint256 nonce, bytes32 actionHash);
 
     constructor(address trustedForwarder) ERC2771Context(trustedForwarder) {}
 
+    /// @notice Binds one P-256 key to the caller. Add guardian-based rotation before production.
+    function registerKey(bytes32 qx, bytes32 qy) external {
+        address signer = _msgSender();
+        require(keyHashes[signer] == bytes32(0), "Key already registered");
+        keyHashes[signer] = keccak256(abi.encode(qx, qy));
+        emit KeyRegistered(signer, qx, qy);
+    }
+
+    /// @dev Checks a raw P-256 signature over \`digest\`. Browser passkeys sign a WebAuthn envelope
+    /// (authenticatorData + clientDataJSON) instead, so rebuild and verify that envelope for them.
     function executeWithPasskey(
         bytes32 actionHash,
         bytes32 r,
@@ -531,6 +578,7 @@ contract PasskeySponsorTarget is ERC2771Context {
         bytes32 qy
     ) external {
         address signer = _msgSender();
+        require(keyHashes[signer] == keccak256(abi.encode(qx, qy)), "Unknown key");
         uint256 nonce = nonces[signer]++;
         bytes32 digest = sha256(abi.encode(block.chainid, address(this), signer, nonce, actionHash));
         require(uint256(s) <= HALF_ORDER, "Non-canonical s");
@@ -549,7 +597,7 @@ contract PasskeySponsorTarget is ERC2771Context {
     fileName: 'MilestoneEscrow.sol',
     version: '0.8.31',
     evmVersion: 'osaka',
-    description: 'Milestone-locked B2B/grant escrow with document-hash approvals and pull withdrawals.',
+    description: 'Milestone-locked B2B/grant escrow with document-hash approvals, pull withdrawals and admin refunds.',
     code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
 
@@ -573,6 +621,7 @@ contract MilestoneEscrow is AccessControl, Pausable, ReentrancyGuard {
     event Deposited(uint256 indexed projectId, address indexed sponsor, uint256 amount);
     event MilestoneApproved(uint256 indexed projectId, uint256 amount, bytes32 docHash);
     event Released(uint256 indexed projectId, address indexed recipient, uint256 amount);
+    event Refunded(uint256 indexed projectId, address indexed sponsor, uint256 amount);
 
     constructor(address admin, address approver) {
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
@@ -613,6 +662,20 @@ contract MilestoneEscrow is AccessControl, Pausable, ReentrancyGuard {
         require(ok, "Transfer failed");
         emit Released(projectId, p.recipient, amount);
     }
+
+    /// @notice Returns unapproved funds to the sponsor. Approved milestones stay claimable.
+    function refund(uint256 projectId) external onlyRole(DEFAULT_ADMIN_ROLE) nonReentrant {
+        Project storage p = projects[projectId];
+        uint256 amount = p.funded - p.approved;
+        require(amount > 0, "Nothing to refund");
+        p.funded = p.approved;
+        (bool ok, ) = payable(p.sponsor).call{value: amount}("");
+        require(ok, "Refund failed");
+        emit Refunded(projectId, p.sponsor, amount);
+    }
+
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) { _pause(); }
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) { _unpause(); }
 }
 `,
   },

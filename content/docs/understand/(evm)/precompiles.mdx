@@ -24,7 +24,7 @@ Precompiles are native contracts at fixed low addresses. They're cheaper than th
 | `0x0B`–`0x11` | BLS12-381 operations | Prague | ✓ | ✗ |
 | `0x100` | `P256VERIFY` (secp256r1) | Osaka | ✓ | ✗ |
 
-Support was verified by calling each precompile on the live networks. The fuller per-feature view, including opcodes, is the [EVM feature matrix](/docs/tools/evm-feature-matrix).
+Support was verified by calling each precompile on the live networks. For opcode differences and Osaka rules, see [The EVM and opcodes](/docs/understand/evm-and-opcodes) and [Osaka EVM changes](/docs/understand/osaka).
 
 ## Canonical contracts
 
@@ -32,10 +32,6 @@ Shared infrastructure contracts that apps can depend on.
 
 <CanonicalContracts />
 
-<Callout title="Need Multicall today?">
-No canonical Multicall3 has been published for MST yet, and nothing is deployed at the usual `0xcA11…CA11` address. Until one is listed above, deploy your own instance or batch reads with parallel JSON-RPC requests.
-</Callout>
-
 ## System contracts
 
-MST's consensus, staking and governance logic lives in **system contracts** at reserved addresses (`0x…1000`–`0x…1008`, `0x…2000`–`0x…2005` on Mainnet). Only the ones with verified source on MSTScan are listed in the table above. Treat the rest as protocol internals and don't integrate against them without guidance from the MST team.
+MST's consensus, staking and governance logic lives in **system contracts** at reserved addresses (`0x…1000`–`0x…1008`, `0x…2000`–`0x…2005` on Mainnet). Treat them as protocol internals and don't integrate against them without guidance from the MST team.

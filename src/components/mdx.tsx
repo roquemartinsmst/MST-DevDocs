@@ -8,8 +8,6 @@ import type { MDXComponents } from 'mdx/types';
 import { FaucetButton, NetworkCard, NetworkCards } from './network/network-cards';
 import {
   CanonicalContracts,
-  CompatibilityMatrix,
-  EvmFeatureMatrix,
   NetworkChangelog,
   NetworkValue,
   PendingNetworkNotice,
@@ -28,6 +26,7 @@ import { Pending } from './network/pending';
 import { DocCodeBlock } from './ui/doc-code-block';
 import { RoleRouter } from './page/role-router';
 import { TxLifecycle } from './page/tx-lifecycle';
+import { KeyToAddress } from './page/key-to-address';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -46,8 +45,6 @@ export function getMDXComponents(components?: MDXComponents) {
     NetworkCard,
     NetworkCards,
     CanonicalContracts,
-    CompatibilityMatrix,
-    EvmFeatureMatrix,
     NetworkChangelog,
     DeveloperUpdates,
     NetworkValue,
@@ -65,6 +62,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Pending,
     RoleRouter,
     TxLifecycle,
+    KeyToAddress,
     ...components,
   } satisfies MDXComponents;
 }

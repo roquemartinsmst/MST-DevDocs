@@ -42,7 +42,7 @@
       "links": [
         { "label": "Network settings", "href": "/docs/start-here/networks#network-coral" },
         { "label": "Get tMSTC", "href": "/docs/start-here/faucet" },
-        { "label": "EVM matrix", "href": "/docs/tools/evm-feature-matrix" }
+        { "label": "Osaka EVM changes", "href": "/docs/understand/osaka" }
       ]
     },
     {

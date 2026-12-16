@@ -1,4 +1,4 @@
-import { ExternalLink, Droplets, Terminal } from 'lucide-react';
+import { ExternalLink, Droplets } from 'lucide-react';
 import { chainIdHex, getNetwork, networks, type Network } from '@/lib/networks';
 import canonical from '../../../config/canonical-contracts.json';
 import { CopyButton } from '@/components/ui/copy-button';
@@ -28,8 +28,7 @@ function Value({ value, label, mono = true }: { value: string | null | undefined
 
 export function NetworkCard({ network: n }: { network: Network }) {
   const hex = chainIdHex(n);
-  const contracts = canonical.contracts.filter((c) => c.category !== 'System');
-  const primaryRpc = n.rpc.http[0]?.url;
+  const contracts = canonical.contracts.filter((c) => c.category !== 'System' && n.id in c.addresses);
   return (
     <section
       id={`network-${n.id}`}
@@ -142,22 +141,6 @@ export function NetworkCard({ network: n }: { network: Network }) {
             )}
           </Row>
         )}
-        <Row label="Verify from CLI">
-          {primaryRpc && n.chainId != null ? (
-            <div className="space-y-1">
-              <div className="flex items-center gap-1 rounded-md bg-fd-muted px-2 py-1">
-                <Terminal className="size-3.5 shrink-0 text-fd-muted-foreground" />
-                <code className="truncate font-mono text-[0.78rem]">cast chain-id --rpc-url {primaryRpc}</code>
-                <CopyButton value={`cast chain-id --rpc-url ${primaryRpc}`} label="command" />
-              </div>
-              <p className="text-xs text-fd-muted-foreground">
-                Expected output: <code className="font-mono">{n.chainId}</code>
-              </p>
-            </div>
-          ) : (
-            <Pending />
-          )}
-        </Row>
         <Row label="Canonical contracts">
           <ul className="space-y-1">
             {contracts.map((c) => {
@@ -172,9 +155,6 @@ export function NetworkCard({ network: n }: { network: Network }) {
           </ul>
         </Row>
       </dl>
-      <footer className="border-t border-fd-border px-5 py-2 text-[0.7rem] text-fd-muted-foreground">
-        {n.lastVerified ? `Values verified against the live RPC on ${n.lastVerified}.` : 'Awaiting publication.'}
-      </footer>
     </section>
   );
 }

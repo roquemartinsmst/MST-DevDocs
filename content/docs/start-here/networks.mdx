@@ -25,7 +25,7 @@ Every value on this page is generated from the portal's network registry so code
 | Chain ID (hex) | `{{mainnet.chainIdHex}}` | `{{coral.chainIdHex}}` | `{{legacy.chainIdHex}}` |
 | Currency | `{{mainnet.symbol}}` | `{{coral.symbol}}` | `{{legacy.symbol}}` |
 | HTTP RPC | `{{mainnet.rpc}}` | `{{coral.rpc}}` | `{{legacy.rpc}}` |
-| WebSocket RPC | `{{mainnet.ws}}` | `{{coral.ws}}` | — |
+| WebSocket RPC | `{{mainnet.ws}}` | `{{coral.ws}}` | `{{legacy.ws}}` |
 | Explorer | `{{mainnet.explorer}}` | `{{coral.explorer}}` | `{{legacy.explorer}}` |
 | Explorer API | `{{mainnet.explorerApi}}` | `{{coral.explorerApi}}` | `{{legacy.explorerApi}}` |
 | Faucet | — | `{{coral.faucet}}` | `{{legacy.faucet}}` |
@@ -39,7 +39,3 @@ Every value on this page is generated from the portal's network registry so code
 - **Never reuse Mainnet keys on a testnet.** Testnet tooling (faucets, shared CI, demo frontends) is a common place for keys to leak.
 - **Official vs third-party RPCs.** Cards label official MST endpoints. For production traffic, plan for a fallback provider. See [RPC reliability](/docs/production/rpc-reliability).
 - **Legacy Testnet differs from Mainnet.** It lacks `CLZ`, the P-256 precompile and the Prague BLS precompiles. It also has no fast finality and no per-transaction gas cap. Code that passes there can still fail on Mainnet. Coral removes that gap.
-
-## Comparing networks
-
-Mainnet, Coral Testnet, and Legacy Testnet are all live. The [compatibility matrix](/docs/tools/compatibility-matrix) compares them side by side.

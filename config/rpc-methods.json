@@ -5,7 +5,7 @@
     { "pattern": "trace_*", "reason": "Not exposed on public RPC." },
     { "pattern": "txpool_*", "reason": "Not exposed on public RPC." },
     { "pattern": "admin_* / miner_* / personal_*", "reason": "Node administration APIs are never public." },
-    { "pattern": "eth_subscribe", "reason": "Requires a WebSocket endpoint (available on Mainnet at wss://mariorpc.mstblockchain.com and Coral at wss://coralrpc.mstblockchain.com); HTTP returns \"notifications not supported\"." },
+    { "pattern": "eth_subscribe", "reason": "Requires a WebSocket endpoint (available on Mainnet at wss://mariorpc.mstblockchain.com, Coral at wss://coralrpc.mstblockchain.com, and Legacy at wss://testnetrpc.mstblockchain.com); HTTP returns \"notifications not supported\"." },
     { "pattern": "eth_hashrate, eth_protocolVersion", "reason": "Removed in modern Geth-based clients." }
   ],
   "methods": [

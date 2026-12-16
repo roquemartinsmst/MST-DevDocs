@@ -13,7 +13,7 @@ Set `evmVersion` to match the network you deploy to. Targeting a newer EVM than 
 
 | Network | `evmVersion` | Minimum solc | Notes |
 | --- | --- | --- | --- |
-| Mainnet | `{{mainnet.evmVersion}}` | `{{mainnet.solcMin}}` | Osaka support was added in solc 0.8.29 and became the default target in 0.8.31 |
+| Mainnet | `{{mainnet.evmVersion}}` | `{{mainnet.solcMin}}` | Osaka support was added in solc 0.8.29 and became the default target in 0.8.31. Using `clz` in assembly needs 0.8.31+ |
 | Coral Testnet | `{{coral.evmVersion}}` | `{{coral.solcMin}}` | Mirrors Mainnet |
 | Legacy Testnet | `{{legacy.evmVersion}}` | `{{legacy.solcMin}}` | No `CLZ`, no P-256 or BLS precompiles |
 

@@ -1,51 +1,215 @@
 ---
 title: Writing Solidity for MST
-description: Solidity essentials for MST, from contract structure, types and modifiers to MST-specific considerations and best practices.
+description: Solidity fundamentals for MST Chain, covering file and contract structure, data types, storage vs memory vs calldata, modifiers, events, inheritance, and MST-specific rules.
 type: how-to
 icon: FileCodeCorner
-lastReviewed: "2026-12-11"
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-12-15"
 ---
 
-<Callout title="Basics learning path">
-**You are here:** [1. Blockchain basics](/docs/build/blockchain-basics) → [2. Smart contract basics](/docs/build/smart-contract-basics) → **3. Writing Solidity for MST**
-</Callout>
+**Solidity** is the primary smart contract language on MST Chain. It is a statically typed, object-oriented language that compiles to **EVM bytecode**, so any Solidity 0.8.x contract and OpenZeppelin v5 library that runs on Ethereum works on MST.
 
-MST runs standard EVM bytecode, so **any Solidity that runs on Ethereum runs on MST**. This page covers the essentials and the few MST-specific points to keep in mind.
+Mainnet and Coral Testnet run the **Osaka** EVM (`evmVersion: "osaka"`), while Legacy Testnet runs **Cancun**. Self-contained contract examples below include a **Run in Playground** button so you can compile and simulate them directly in your browser.
 
-## Anatomy of a contract
+## File and contract structure
 
-```solidity title="HelloMST.sol"
+A `.sol` file follows a predictable top-to-bottom layout so contracts are easy to audit and read:
+
+1. **SPDX license identifier** (`// SPDX-License-Identifier: MIT`) — required by `solc`; tools and explorers use it for source verification.
+2. **Compiler pragma** (`pragma solidity ^0.8.31;`) — restricts which compiler versions can build the file. Use `^0.8.31` (or pin `0.8.31` without `^`) for Osaka support out of the box.
+3. **Imports** — prefer named imports (`import {ERC20} from "...";`) over importing a whole file into the global namespace.
+4. **Interfaces and libraries** — external contract signatures or stateless helpers used by your contract.
+5. **Contract body** — recommended section order inside `contract { ... }`:
+   - Type declarations (`struct`, `enum`, `using ... for ...`)
+   - State variables (`constant`, `immutable`, then storage slots)
+   - Events and custom errors
+   - Modifiers
+   - `constructor`, `receive`, and `fallback`
+   - Functions grouped by visibility: `external`, `public`, `internal`, then `private`
+
+```solidity title="MessageBoard.sol"
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.29;
+pragma solidity ^0.8.31;
 
-contract HelloMST {
-    string public message = "Hello, MST Blockchain!";       // state variable
-    event MessageChanged(address indexed by, string message); // event
+contract MessageBoard {
+    // 1. Type declarations
+    struct Post {
+        address author;
+        uint64 updatedAt;
+        string text;
+    }
 
-    function setMessage(string calldata newMessage) external { // state-changing function
-        message = newMessage;
-        emit MessageChanged(msg.sender, newMessage);
+    // 2. State variables (immutable + storage)
+    address public immutable OWNER;
+    uint256 public postCount;
+    mapping(address => Post) public posts;
+
+    // 3. Events and custom errors
+    event MessagePosted(address indexed author, uint256 indexed postId, string text);
+    error EmptyMessage();
+    error NotOwner();
+
+    // 4. Modifiers
+    modifier onlyOwner() {
+        if (msg.sender != OWNER) revert NotOwner();
+        _;
+    }
+
+    // 5. Constructor (runs once on deployment)
+    constructor() {
+        OWNER = msg.sender;
+    }
+
+    // 6. External / public functions
+    function post(string calldata text) external {
+        if (bytes(text).length == 0) revert EmptyMessage();
+
+        postCount += 1;
+        posts[msg.sender] = Post({
+            author: msg.sender,
+            updatedAt: uint64(block.timestamp),
+            text: text
+        });
+
+        emit MessagePosted(msg.sender, postCount, text);
+    }
+
+    function clearUserPost(address user) external onlyOwner {
+        delete posts[user];
     }
 }
 ```
 
-- **State variables** are stored permanently on-chain, and writing them costs gas.
-- **Functions** are `view` (read state), `pure` (no state), `payable` (accept MSTC), or neither (modify state).
-- **Events** are cheap logs that indexers and frontends subscribe to.
+## Types, constants, and immutables
 
-## Core types
+Solidity splits types into **value types** (copied on assignment) and **reference types** (pointed to via a data location).
 
-| Type | Notes |
-| --- | --- |
-| `uint256` / `int256` | Default integer width. Overflow reverts (checked arithmetic since 0.8). |
-| `bool`, `address`, `address payable` | `payable` can receive MSTC |
-| `bytes32`, `bytes`, `string` | Fixed vs dynamic |
-| `mapping(K => V)` | Hash map, not iterable |
-| `struct`, arrays, `enum` | Pack small fields together to save storage slots |
+### Value types
 
-## Handling MSTC
+| Type | Range / Size | Notes |
+| --- | --- | --- |
+| `uint256` / `int256` | 256-bit unsigned / signed | Default integer types (`uint` = `uint256`). Smaller widths (`uint8`, `uint64`, `uint128`) help pack structs. |
+| `bool` | `true` or `false` | Logical AND, OR, and NOT operators with short-circuiting. |
+| `address` / `address payable` | 20 bytes | `address payable` adds `.transfer()` and `.send()`; any `address` can receive MSTC via `.call{value: ...}("")`. |
+| `bytes1` … `bytes32` | Fixed 1–32 bytes | Cheaper than `string` or `bytes` for hashes, IDs, and short codes (`bytes32`). |
+| `enum` | Small integer under the hood | Named state machine values, e.g., `enum Status { Open, Closed, Settled }`. |
 
-MSTC is the native coin, so you handle it like ETH:
+### Reference types
+
+| Type | Behavior | Notes |
+| --- | --- | --- |
+| `string`, `bytes` | Dynamic UTF-8 text / raw byte arrays | `string` has no `.length` or indexing directly; cast to `bytes(s).length` when checking emptiness. |
+| `T[]`, `T[N]` | Dynamic or fixed-size arrays | Avoid looping over unbounded dynamic storage arrays so transactions never hit MST's 16,777,216 gas cap. |
+| `struct` | Grouped fields | Pack smaller fields (`uint64`, `bool`, `address`) consecutively to share 32-byte storage slots. |
+| `mapping(K => V)` | Key-value hash table | Every possible key defaults to all zeros. **Not iterable** and has no `.length`—track keys in an array or emit events for indexers if you need a list. |
+
+<Callout title="Key rules in Solidity 0.8+">
+- **No `null` or `undefined`:** Every uninitialized variable starts at its zero value (`0`, `false`, `address(0)`, `""`). `delete x` resets `x` back to zero.
+- **Checked arithmetic by default:** Integer overflow or underflow reverts automatically in `0.8.x`. Only wrap math in `unchecked { ... }` when you have mathematically proven overflow is impossible (such as `++i` in a bounded `for` loop).
+</Callout>
+
+### `constant` vs `immutable` vs storage
+
+```solidity
+uint256 public constant MAX_FEE_BPS = 500; // fixed at compile time (0 storage cost)
+address public immutable TREASURY;         // set once in constructor (0 storage reads)
+uint256 public totalDeposits;              // mutable on-chain storage slot
+```
+
+- **`constant`**: value must be known at compile time; inlined into bytecode.
+- **`immutable`**: assigned once inside the `constructor` (for example `msg.sender` or a token address); stored in bytecode and much cheaper to read than storage.
+- **Storage state variable**: persisted in contract storage across transactions; writing (`SSTORE`) is the most expensive common operation.
+
+## Data locations: `storage`, `memory`, and `calldata`
+
+Every reference type (`string`, `bytes`, `struct`, arrays) must declare where its bytes live:
+
+| Location | Lifetime | Mutable? | Gas profile | Typical use |
+| --- | --- | --- | --- | --- |
+| `storage` | Permanent on-chain | Yes | Highest (state writes) | Contract state variables and local pointers that mutate them |
+| `memory` | Current call only | Yes | Medium (scales quadratically when huge) | Temporary structs/arrays built inside a function or returned |
+| `calldata` | Current external call only | No | Lowest (no copy) | Parameters of `external` functions (`string calldata`, `uint256[] calldata`) |
+
+```solidity
+// Reads input directly from transaction calldata (no memory copy)
+function updateLabel(uint256 id, string calldata label) external {
+    Item storage item = items[id]; // storage pointer: edits state in place
+    item.label = label;
+}
+
+function previewLabel(uint256 id) external view returns (string memory) {
+    Item memory copy = items[id]; // memory copy: edits would NOT persist
+    return copy.label;
+}
+```
+
+## Functions, visibility, and globals
+
+See [Smart contract basics](/docs/build/smart-contract-basics#visibility-and-access-control) for the visibility matrix (`external`, `public`, `internal`, `private`). Every function also declares **state mutability**:
+
+- **`view`**: promises not to modify state (free to call via `eth_call`).
+- **`pure`**: neither reads nor modifies state (math and encoding helpers).
+- **`payable`**: allows the function to receive native `MSTC` (`msg.value > 0`). Non-payable functions revert automatically if `MSTC` is attached.
+- *(no keyword)*: can read and write state, and requires a gas-paying transaction to persist changes.
+
+### Built-in global variables
+
+| Global | Meaning | MST notes |
+| --- | --- | --- |
+| `msg.sender` | Address of the direct caller (EOA or contract) | Always use `msg.sender` for authorization, never `tx.origin`. |
+| `msg.value` | Native `MSTC` attached to the call, in `wei` (`1 MSTC = 1e18 wei`) | Only non-zero in `payable` functions (`receive`, `fallback`, or `payable` methods). |
+| `block.timestamp` | Current block's Unix timestamp (seconds) | Blocks arrive every ~3.0 s on MST. Use timestamps rather than block counts for calendar deadlines. |
+| `block.number` | Current block height | ~28,800 blocks/day at 3.0 s block time. |
+| `block.chainid` | Chain ID of the executing network | `{{mainnet.chainId}}` (Mainnet), `{{coral.chainId}}` (Coral), `{{legacy.chainId}}` (Legacy). Used automatically by EIP-712. |
+| `address(this)` | The contract's own deployed address | `address(this).balance` returns the contract's current `MSTC` balance. |
+
+<Callout type="warn" title="Do not use block.prevrandao or tx.origin">
+- **`block.prevrandao`** returns `2` on in-turn blocks under MST's Parlia PoSA consensus—it is **not** random. Use a commit-reveal scheme or an external VRF oracle for randomness.
+- **`tx.origin`** points to the original wallet that signed the transaction, making contracts vulnerable to phishing relays. Always check `msg.sender`.
+</Callout>
+
+## Modifiers, custom errors, and events
+
+### Modifiers
+
+Modifiers wrap functions with reusable preconditions or guards. The `_;` placeholder marks where the modified function's body executes:
+
+```solidity
+modifier nonZeroAddress(address account) {
+    if (account == address(0)) revert ZeroAddress();
+    _;
+}
+```
+
+### Custom errors vs `require`
+
+Custom errors (`error Name(params);` + `revert Name(...)`) encode only a 4-byte selector plus arguments, making deployment and failed transactions cheaper and easier to type in `viem` and `ethers` than long revert strings:
+
+```solidity
+error InsufficientBalance(uint256 available, uint256 required);
+
+function spend(uint256 amount) external {
+    uint256 bal = balances[msg.sender];
+    if (bal < amount) revert InsufficientBalance(bal, amount);
+    // Since Solidity 0.8.26 (with viaIR or 0.8.27 legacy), you can also write:
+    // require(bal >= amount, InsufficientBalance(bal, amount));
+}
+```
+
+### Events
+
+Events write structured logs into transaction receipts so frontends, indexers, and MSTScan can track state changes without reading storage. Up to **3 parameters** per event can be marked `indexed` so clients can filter logs efficiently:
+
+```solidity
+event Transfer(address indexed from, address indexed to, uint256 value);
+```
+
+## Handling native MSTC (`receive`, `fallback`, and `call`)
+
+`MSTC` is the native gas coin on MST Chain, handled identically to `ETH` in Solidity:
+
+- **`receive() external payable`**: executes when a transaction sends `MSTC` with **empty calldata** (a plain wallet transfer).
+- **`fallback() external payable`**: executes when the calldata does not match any function signature, or when `receive()` is omitted on a plain transfer.
 
 ```solidity title="MSTCVault.sol"
 // SPDX-License-Identifier: MIT
@@ -54,65 +218,92 @@ pragma solidity ^0.8.31;
 contract MSTCVault {
     mapping(address => uint256) public balances;
 
-    function deposit() external payable {
+    event Deposited(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    error ZeroAmount();
+    error InsufficientBalance(uint256 available, uint256 requested);
+    error TransferFailed();
+
+    receive() external payable {
+        deposit();
+    }
+
+    function deposit() public payable {
+        if (msg.value == 0) revert ZeroAmount();
         balances[msg.sender] += msg.value;
+        emit Deposited(msg.sender, msg.value);
     }
 
     function withdraw(uint256 amount) external {
-        require(balances[msg.sender] >= amount, "Not enough balance");
-        balances[msg.sender] -= amount;                        // effects first
-        (bool ok, ) = payable(msg.sender).call{value: amount}(""); // then interaction
-        require(ok, "Transfer failed");
+        uint256 available = balances[msg.sender];
+        if (available < amount) revert InsufficientBalance(available, amount);
+
+        balances[msg.sender] = available - amount;               // 1. Effects before interaction
+        (bool ok, ) = payable(msg.sender).call{value: amount}(""); // 2. Forward gas safely
+        if (!ok) revert TransferFailed();
+
+        emit Withdrawn(msg.sender, amount);
     }
 }
 ```
 
-<Callout title="Prefer call over transfer">
-`transfer` and `send` forward a fixed 2,300 gas and can break with smart-contract wallets. Use `call` together with checks-effects-interactions or `ReentrancyGuard`.
+<Callout title="Prefer call over transfer and follow Checks-Effects-Interactions">
+`.transfer()` and `.send()` forward a fixed **2,300 gas**, which breaks when sending `MSTC` to smart-contract wallets or multisigs. Update state **before** calling out (`Checks-Effects-Interactions`), use `.call{value: amount}("")`, and add OpenZeppelin's `ReentrancyGuard` on complex flows. See [Security best practices](/docs/build/security-best-practices).
 </Callout>
 
-## Tokens: MEP-20 = ERC-20
+## Interfaces, inheritance, and libraries
 
-In the MST ecosystem, fungible tokens are called **MEP-20**. They're the ERC-20 standard, so OpenZeppelin works unchanged:
+Real contracts rarely live in isolation. Solidity gives you three composition primitives:
+
+- **Interfaces (`interface`)**: describe the ABI of another deployed contract without copying its code (for example `IERC20` when interacting with an existing MEP-20 token).
+- **Inheritance (`is`, `virtual`, `override`)**: reuse audited base behavior from OpenZeppelin. A child overrides a parent function marked `virtual` using the `override` keyword.
+- **Libraries (`library`, `using ... for ...`)**: attach stateless helper functions to types (for example `using SafeERC20 for IERC20;`).
 
 ```solidity title="MyToken.sol"
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.31;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-contract MyToken is ERC20 {
-    constructor() ERC20("MyToken", "MTK") {
+contract MyToken is ERC20, Ownable {
+    constructor() ERC20("MyToken", "MTK") Ownable(msg.sender) {
         _mint(msg.sender, 1_000_000 * 10 ** decimals());
+    }
+
+    function mint(address to, uint256 amount) external onlyOwner {
+        _mint(to, amount);
     }
 }
 ```
 
-The same applies to NFTs (ERC-721, ERC-1155). For a guided example, see [Deploy an MEP-20 token](/docs/build/deploy-a-token).
+In the MST ecosystem, fungible tokens like `MyToken` are called **MEP-20** (standard ERC-20). For a full deployment and verification walkthrough, see [Deploy an MEP-20 token](/docs/build/deploy-a-token).
 
 ## MST-specific checklist
 
-- **Compiler**: pin a version and set `evmVersion` explicitly. See [Compiler settings](/docs/build/compiler-settings).
-- **Gas cap**: on Mainnet and Coral, keep every function well under **16,777,216 gas**. Avoid loops over unbounded arrays.
-- **Randomness**: `block.prevrandao` returns `2` on MST and isn't random. Use commit-reveal or an oracle.
-- **Timestamps**: blocks are about 3 s apart. Don't assume Ethereum's 12 s when converting time to block numbers.
-- **Chain ID**: include `block.chainid` in signed-message domains (EIP-712 does this automatically).
+- **Compiler target**: pin a compiler version (`0.8.31` recommended) and set `evmVersion` explicitly (`osaka` for Mainnet and Coral, `cancun` for Legacy). See [Compiler settings](/docs/build/compiler-settings).
+- **Per-tx gas cap**: on Mainnet and Coral, every transaction is capped at **16,777,216 gas**. Avoid unbounded loops and split bulk work across batches; see [Osaka gas-cap patterns](/docs/build/gas-cap-patterns).
+- **Block cadence**: expect ~3.0 s blocks (~28,800 blocks/day), not Ethereum's ~12 s.
+- **Randomness**: `block.prevrandao` returns `2` on in-turn blocks and is not random.
+- **Cross-chain replay protection**: include `block.chainid` in signed-message domains (OpenZeppelin `EIP712` handles this automatically).
 
 ## Best practices
 
-1. Use the latest stable 0.8.x and OpenZeppelin Contracts v5.
-2. Validate inputs with `require` or custom errors (custom errors are cheaper).
-3. Emit events for every state change your UI or indexers need.
-4. Minimize storage writes, and use `immutable` and `constant`.
-5. Test thoroughly (unit, fuzz, fork) and get an audit before Mainnet.
+1. Use Solidity `^0.8.31` (or the latest audited 0.8.x) with OpenZeppelin Contracts v5.
+2. Validate inputs and permissions early with custom errors and `onlyOwner` / `AccessControl`.
+3. Follow **Checks-Effects-Interactions** before every external `.call` or token transfer.
+4. Minimize `storage` writes, prefer `calldata` for read-only `external` parameters, and use `constant` / `immutable` for fixed values.
+5. Emit indexed events for every state transition your frontend or indexer consumes.
+6. Write unit, fuzz, and Mainnet-fork tests, then review [Security best practices](/docs/build/security-best-practices) before deploying to Mainnet.
 
-Further reading: [Solidity docs](https://docs.soliditylang.org) · [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts) · [Smart contract security best practices](https://consensys.github.io/smart-contract-best-practices/)
+Further reading: [Solidity docs](https://docs.soliditylang.org) · [Solidity Style Guide](https://docs.soliditylang.org/en/latest/style-guide.html) · [OpenZeppelin Contracts v5](https://docs.openzeppelin.com/contracts/5.x/)
 
 ## What's next
 
 <Cards>
-  <Card title="Gas optimization" href="/docs/build/gas-optimization" description="Storage packing, Osaka opcodes, custom errors, and profiling." />
+  <Card title="Try in Solidity Playground" href="/docs/tools/solidity-playground?example=mep20" description="Compile 0.8.31 Osaka contracts and simulate calls with eth_simulateV1 in your browser." />
+  <Card title="Compiler settings" href="/docs/build/compiler-settings" description="Configure solc and evmVersion for Mainnet, Coral, and Legacy." />
+  <Card title="Gas optimization" href="/docs/build/gas-optimization" description="Storage slot packing, Osaka CLZ opcodes, custom errors, and gas profiling." />
   <Card title="Security best practices" href="/docs/build/security-best-practices" description="Reentrancy, access control, signatures, and MST-specific safeguards." />
-  <Card title="Try in Solidity Playground" href="/docs/tools/solidity-playground?example=mep20" description="Compile and simulate an MEP-20 contract directly in your browser." />
-  <Card title="Compiler settings" href="/docs/build/compiler-settings" description="Configure solc and evmVersion for each MST network." />
 </Cards>

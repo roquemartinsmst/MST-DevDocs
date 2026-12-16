@@ -45,7 +45,7 @@
       "solidity": {
         "evmVersion": "osaka",
         "minVersion": "0.8.29",
-        "notes": "solc 0.8.29 added the osaka target; 0.8.31+ uses it by default."
+        "notes": null
       },
       "blockTimeSeconds": 3,
       "finality": "Fast finality: the `finalized` block tag trails `latest` by ~1 block (~3–6 s).",
@@ -100,7 +100,7 @@
       "solidity": {
         "evmVersion": "osaka",
         "minVersion": "0.8.29",
-        "notes": "solc 0.8.29 added the osaka target; 0.8.31+ uses it by default."
+        "notes": null
       },
       "blockTimeSeconds": 3,
       "finality": "Fast finality: the `finalized` block tag trails `latest` by ~1 block (~3–6 s).",
@@ -132,7 +132,14 @@
             "official": true
           }
         ],
-        "ws": []
+        "ws": [
+          {
+            "url": "wss://testnetrpc.mstblockchain.com",
+            "label": "Primary WebSocket",
+            "provider": "MST (official)",
+            "official": true
+          }
+        ]
       },
       "explorer": {
         "name": "MSTScan Testnet",

@@ -1,7 +1,7 @@
 {
   "title": "Tools & AI",
-  "description": "Utilities, matrices & AI hub",
+  "description": "Utilities & AI hub",
   "icon": "Sparkles",
   "root": true,
-  "pages": ["ai-tools", "buddy-ai", "---Utilities---", "solidity-playground", "rpc-playground", "compatibility-matrix", "evm-feature-matrix"]
+  "pages": ["ai-tools", "buddy-ai", "---Utilities---", "solidity-playground", "rpc-playground"]
 }

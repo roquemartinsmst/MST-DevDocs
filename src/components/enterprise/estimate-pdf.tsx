@@ -24,7 +24,7 @@ function Report({ volume, txLabel, rows, rates }: Props) {
   return (
     <Document title="MST Transaction Cost Estimate">
       <Page size="A4" style={s.page}>
-        <Text style={s.brand}>MST BLOCKCHAIN · DEVELOPER PORTAL</Text>
+        <Text style={s.brand}>MST CHAIN · DEVELOPER PORTAL</Text>
         <Text style={s.h1}>Transaction Cost &amp; Throughput Estimate</Text>
         <Text style={s.muted}>
           {volume.toLocaleString('en-US')} transactions/day · {txLabel} · generated {new Date().toUTCString()}

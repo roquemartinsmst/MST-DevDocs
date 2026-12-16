@@ -61,17 +61,17 @@ const s = StyleSheet.create({
 function PosaArchitectureDoc() {
   return h(
     Document,
-    { title: 'MST Blockchain — Parlia PoSA Consensus & Finality Architecture (v1.0)' },
+    { title: 'MST Chain — Parlia PoSA Consensus & Finality Architecture (v1.0)' },
     h(
       Page,
       { size: 'A4', style: s.page },
-      h(Text, { style: s.brand }, 'MST BLOCKCHAIN · ENTERPRISE AUDIT PACK'),
+      h(Text, { style: s.brand }, 'MST CHAIN · ENTERPRISE AUDIT PACK'),
       h(Text, { style: s.h1 }, 'Parlia PoSA Consensus & Finality Architecture'),
       h(Text, { style: s.meta }, 'Version 1.0 · Published 2026-12-10 · Networks: MST Mainnet (4646) & Coral Testnet (54635)'),
       h(
         Text,
         { style: s.p },
-        'MST Blockchain runs a Geth-derived EVM client secured by Parlia Proof of Staked Authority (PoSA). A bounded validator set seals blocks every 3.0 seconds on a predictable round-robin schedule while fast finality attestations prevent chain reorganizations after ~1 block.',
+        'MST Chain runs a Geth-derived EVM client secured by Parlia Proof of Staked Authority (PoSA). A bounded validator set seals blocks every 3.0 seconds on a predictable round-robin schedule while fast finality attestations prevent chain reorganizations after ~1 block.',
       ),
       h(Text, { style: s.h2 }, 'Consensus, Execution & Finality Flow'),
       h(
@@ -85,7 +85,7 @@ function PosaArchitectureDoc() {
           h(Text, { x: '14', y: '26', style: { fontSize: 8.5, fontFamily: 'Helvetica-Bold', fill: '#17110f' } }, '1. Validator Selection'),
           h(Text, { x: '14', y: '39', style: { fontSize: 7.5, fill: '#4d4440' } }, 'StakeCredit (0x...2003)'),
           h(Text, { x: '14', y: '50', style: { fontSize: 7.5, fill: '#4d4440' } }, 'MSTGovernor (0x...2004)'),
-          h(Text, { x: '14', y: '60', style: { fontSize: 7.5, fill: '#4d4440' } }, '14 Active Validators'),
+          h(Text, { x: '14', y: '60', style: { fontSize: 7.5, fill: '#4d4440' } }, '14 Active Validator Nodes'),
           // Arrow 1 -> 2
           h(Line, { x1: '151', y1: '38', x2: '175', y2: '38', stroke: '#6b625d', strokeWidth: '1.2' }),
           h(Polygon, { points: '175,34 182,38 175,42', fill: '#6b625d' }),
@@ -128,7 +128,7 @@ function PosaArchitectureDoc() {
         ...[
           ['Client Engine', 'Geth-derived execution client (Geth/v1.7.8 MST) with Osaka EVM ruleset'],
           ['Consensus Model', 'Parlia Proof of Staked Authority (PoSA) with stake-weighted validator election'],
-          ['Active Validator Set', '14 active validators (verified via eth_getFinalizedBlock valid range [1, 14])'],
+          ['Active Validator Set', '14 active validator nodes (verified via eth_getFinalizedBlock valid range [1, 14])'],
           ['Block Time & Cadence', '3.0 seconds per block (~28,800 blocks/day), round-robin validator turns'],
           ['Finality Guarantee', 'Fast finality: finalized tag trails latest by ~1 block (~3-6 s); irreversible without slashable equivocation'],
           ['Gas Model & Limits', 'Base fee = 0, default gas price = 1 gwei; 30,000,000 block limit; 16,777,216 (2^24) per-tx gas cap'],
@@ -150,7 +150,7 @@ function PosaArchitectureDoc() {
       h(
         Text,
         { style: s.foot },
-        'MST Blockchain Developer Portal · docs.mstblockchain.com · Architecture reference derived from live Mainnet RPC verification.',
+        'MST Chain Developer Portal · docs.mstblockchain.com · Architecture reference derived from live Mainnet RPC verification.',
       ),
     ),
   );
@@ -159,11 +159,11 @@ function PosaArchitectureDoc() {
 function DataPrivacyChecklistDoc() {
   return h(
     Document,
-    { title: 'MST Blockchain — Data-Privacy & Compliance Architecture Checklist (v1.0)' },
+    { title: 'MST Chain — Data-Privacy & Compliance Architecture Checklist (v1.0)' },
     h(
       Page,
       { size: 'A4', style: s.page },
-      h(Text, { style: s.brand }, 'MST BLOCKCHAIN · ENTERPRISE AUDIT PACK'),
+      h(Text, { style: s.brand }, 'MST CHAIN · ENTERPRISE AUDIT PACK'),
       h(Text, { style: s.h1 }, 'Data-Privacy & Compliance Architecture Checklist'),
       h(Text, { style: s.meta }, 'Version 1.0 · Published 2026-12-10 · Technical alignment reference (GDPR / DPDP / Enterprise Audits)'),
       h(
@@ -263,12 +263,12 @@ function DataPrivacyChecklistDoc() {
       h(
         Text,
         { style: s.note },
-        'Disclaimer: This checklist provides technical architecture guidance for building privacy-preserving systems on MST Blockchain and does not constitute formal legal advice. Review deployments with your organization’s Data Protection Officer and legal counsel.',
+        'Disclaimer: This checklist provides technical architecture guidance for building privacy-preserving systems on MST Chain and does not constitute formal legal advice. Review deployments with your organization’s Data Protection Officer and legal counsel.',
       ),
       h(
         Text,
         { style: s.foot },
-        'MST Blockchain Developer Portal · docs.mstblockchain.com · Enterprise Audit Readiness Pack v1.0',
+        'MST Chain Developer Portal · docs.mstblockchain.com · Enterprise Audit Readiness Pack v1.0',
       ),
     ),
   );

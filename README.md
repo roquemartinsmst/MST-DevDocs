@@ -1,6 +1,6 @@
 # MST Developer Docs (docs.mstblockchain.com)
 
-The developer portal for MST Blockchain. It's built with **Next.js (App Router) + Fumadocs**, following the SRS v2.0 developer-journey architecture.
+The developer portal for MST Chain. It's built with **Next.js (App Router) + Fumadocs**, following the SRS v2.0 developer-journey architecture.
 
 ## Run locally
 
@@ -17,10 +17,9 @@ npm start
 
 | Path | What it is |
 | --- | --- |
-| `config/networks.json` | **Single source of truth** for every network parameter. Edit here, and cards, code samples, the compatibility matrix and the skill pack update together. `null` renders as a visible "Pending" placeholder. |
-| `config/canonical-contracts.json` | Multicall, WMSTC, bridge, oracle and system contract addresses |
+| `config/networks.json` | **Single source of truth** for every network parameter. Edit here, and cards, code samples and the skill pack update together. `null` renders as a visible "Pending" placeholder. |
+| `config/canonical-contracts.json` | Multicall, WMSTC and system contract addresses |
 | `config/rpc-methods.json` | JSON-RPC reference data. One page per method is generated from it. |
-| `config/evm-features.json` | Opcode and precompile support per network (EVM feature matrix) |
 | `config/changelog.json` | Network changelog entries. Dated live entries auto-flag older pages as "Needs update". |
 | `config/estimator-rates.json` | Cost estimator inputs. **Demo prices**, to be replaced with a live feed. |
 | `config/wallets.json` | Wallets for the Add-to-Wallet button (EIP-6963 matching) |
@@ -56,7 +55,7 @@ fields: id name shortName chainId chainIdHex rpc ws explorer explorerApi faucet 
 
 Unknown networks or fields fail the build. Unpublished values render as `<CORAL_CHAIN_ID>`-style placeholders.
 
-Useful MDX components: `<NetworkCards />`, `<AddToWalletButton network="mainnet" />`, `<PendingNetworkNotice />`, `<CompatibilityMatrix />`, `<EvmFeatureMatrix />`, `<CanonicalContracts />`, `<NetworkChangelog />`, `<RpcPlayground />`, `<CostEstimator />`, `<MainnetChecklist />`, plus the Fumadocs built-ins (`Tabs`, `Steps`, `Callout`, `Cards`, `Files`, `Accordion`).
+Useful MDX components: `<NetworkCards />`, `<AddToWalletButton network="mainnet" />`, `<PendingNetworkNotice />`, `<CanonicalContracts />`, `<NetworkChangelog />`, `<RpcPlayground />`, `<CostEstimator />`, `<MainnetChecklist />`, plus the Fumadocs built-ins (`Tabs`, `Steps`, `Callout`, `Cards`, `Files`, `Accordion`).
 
 ## Configuration
 

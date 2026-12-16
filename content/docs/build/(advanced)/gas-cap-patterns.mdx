@@ -36,12 +36,16 @@ function withdraw() external {
 
 ## 2. Bounded cursor batching
 
-When an admin or keeper *must* process a list on-chain, require a `maxItems` bound and return the next cursor:
+When an admin or keeper *must* process a list on-chain, take a bounded `count` and keep the cursor in storage. A caller-supplied start index would let the same items be settled twice:
 
 ```solidity
-function processBatch(uint256 start, uint256 count) external returns (uint256 next) {
-    uint256 end = start + count;
-    if (end > queue.length) end = queue.length;
+uint256 public cursor; // next unprocessed index
+
+function processBatch(uint256 count) external returns (uint256 next) {
+    uint256 start = cursor;
+    uint256 remaining = queue.length - start;
+    uint256 end = start + (count < remaining ? count : remaining);
+    cursor = end; // effects first
     for (uint256 i = start; i < end; ) {
         _settle(queue[i]);
         unchecked { ++i; }
@@ -58,7 +62,12 @@ Instead of minting or airdropping to 10,000 addresses in loops, publish a single
 
 ```solidity
 import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
+using SafeERC20 for IERC20; // inside your contract
+
+IERC20 public token;
 bytes32 public merkleRoot;
 mapping(address => bool) public claimed;
 
@@ -67,7 +76,7 @@ function claim(uint256 amount, bytes32[] calldata proof) external {
     bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(msg.sender, amount))));
     require(MerkleProof.verify(proof, merkleRoot, leaf), "Invalid proof");
     claimed[msg.sender] = true;
-    token.transfer(msg.sender, amount);
+    token.safeTransfer(msg.sender, amount);
 }
 ```
 

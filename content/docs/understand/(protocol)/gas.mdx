@@ -33,10 +33,6 @@ Both transaction formats are accepted:
 - **Legacy (type 0)**: set `gasPrice` (for example `1 gwei`).
 - **EIP-1559 (type 2)**: set `maxFeePerGas` and `maxPriorityFeePerGas` (for example both `1 gwei`). With `baseFee = 0` you pay the priority fee.
 
-<Callout title="Correction to earlier MST docs">
-Earlier docs described the fee model in two contradictory ways: "legacy gasPrice only" and "EIP-1559 with base-fee burn". The live chain does neither exactly. Headers include `baseFeePerGas`, but it's `0`, so no base fee is burned and validators receive the full fee. These values were read directly from Mainnet.
-</Callout>
-
 ## Estimating gas
 
 Always estimate against the target network:

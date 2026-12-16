@@ -1,12 +1,12 @@
 ---
 title: Architecture and the life of a transaction
-description: How MST Blockchain is put together, following one transaction from your wallet to fast finality.
+description: How MST Chain is put together, following one transaction from your wallet to fast finality.
 type: explanation
 icon: Workflow
 lastReviewed: "2026-12-11"
 ---
 
-MST Blockchain is a public, **EVM-compatible Layer 1** built by Masterstroke Technosoft. It runs a Geth-derived execution client, uses **Parlia Proof of Staked Authority (PoSA)** consensus, and executes contracts with the **Osaka** EVM rule set on Mainnet.
+MST Chain is a public, **EVM-compatible Layer 1** built by Masterstroke Technosoft. It runs a Geth-derived execution client, uses **Parlia Proof of Staked Authority (PoSA)** consensus, and executes contracts with the **Osaka** EVM rule set on Mainnet.
 
 ## The building blocks
 
@@ -55,10 +55,6 @@ Validators attest to new blocks. Once enough attestations arrive, the block is *
 cast block finalized --field number --rpc-url {{mainnet.rpc}}
 cast block latest    --field number --rpc-url {{mainnet.rpc}}
 ```
-
-<Callout title="How many confirmations should I wait for?">
-On Mainnet, use the `finalized` tag (or `eth_getFinalizedBlock`) instead of counting confirmations. On Legacy Testnet the `finalized` tag isn't served, so wait a few blocks.
-</Callout>
 
 ## Where to go next
 

@@ -22,8 +22,6 @@ Legacy Testnet supports Cancun features only. Code that relies on anything on th
 | MODEXP inputs capped at 1,024 bytes | [7823](https://eips.ethereum.org/EIPS/eip-7823) | Oversized `modexp` calls fail |
 | `P256VERIFY` precompile at `0x100` | [7951](https://eips.ethereum.org/EIPS/eip-7951) | Native secp256r1 (passkey / WebAuthn) signature checks |
 
-The full per-network table is in the [EVM feature matrix](/docs/tools/evm-feature-matrix).
-
 ## 1. The 16,777,216 per-transaction gas cap
 
 No single transaction may request more than **2²⁴ = 16,777,216 gas**, even though a Mainnet block holds 30M. The rule makes block validation more predictable.
@@ -47,13 +45,13 @@ Wallets or libraries may also reject a manually set `gas` above the cap before b
 `CLZ` pops a 256-bit word and pushes the number of leading zero bits (`256` for zero). It replaces loops and binary searches in log2, fixed-point math and bitmap code.
 
 ```solidity
-// Requires evmVersion "osaka" (solc ≥ 0.8.29)
+// Requires evmVersion "osaka" (solc ≥ 0.8.31)
 function clz(uint256 x) pure returns (uint256 n) {
     assembly { n := clz(x) }
 }
 ```
 
-Compile with `evmVersion: "osaka"`. Bytecode that uses `CLZ` reverts with `invalid opcode` on Legacy Testnet.
+Compile with solc 0.8.31 or newer and `evmVersion: "osaka"`. Solc 0.8.29 and 0.8.30 accept the `osaka` target but don't know `clz`. Bytecode that uses `CLZ` reverts with `invalid opcode` on Legacy Testnet.
 
 ## 3. MODEXP input cap
 

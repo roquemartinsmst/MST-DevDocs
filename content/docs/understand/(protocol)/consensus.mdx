@@ -15,14 +15,10 @@ MST uses **Parlia**, a **Proof of Staked Authority (PoSA)** consensus engine. Po
 
 | Property | Mainnet today |
 | --- | --- |
-| Active validators | **14** (accepted range of `eth_getFinalizedBlock`) |
+| Active validator nodes | **14** (accepted range of `eth_getFinalizedBlock`) |
 | Block time | 3.0 s |
 | Block producer | In-turn validator, round-robin across the active set |
 | Selection | Stake-weighted from the candidate pool, plus on-chain governance |
-
-<Callout type="info" title="Where the numbers come from">
-The validator count is read from the chain itself: `eth_getFinalizedBlock` rejects thresholds above the active set size with `neither within the range [1,14]`. Block time is measured from block timestamps (1,000 blocks in 3,000 seconds).
-</Callout>
 
 ### Block production
 
