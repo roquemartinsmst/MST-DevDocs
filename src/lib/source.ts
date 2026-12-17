@@ -19,7 +19,7 @@ const docs = defineDocs({
       networks: z.array(z.enum(['mainnet', 'coral', 'legacy'])).default(['mainnet', 'coral']),
       lastReviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       status: z
-        .enum(['draft', 'in-review', 'published', 'needs-update', 'deprecated'])
+        .enum(['draft', 'in-review', 'published', 'needs-update', 'deprecated', 'in-design', 'coming-soon'])
         .default('published'),
     }),
     postprocess: {

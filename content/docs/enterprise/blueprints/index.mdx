@@ -1,0 +1,33 @@
+---
+title: Solution blueprints
+description: Eight production-ready reference architectures for MST Chain with Solidity templates, data models, and trade-offs.
+type: reference
+icon: Layers
+lastReviewed: "2026-12-17"
+---
+
+Each blueprint pairs a component diagram and architectural trade-offs with a Solidity reference contract (and a `create-mst-app` template where available). Pick the pattern closest to your workload:
+
+| Blueprint | Primary standard / pattern | Starter template | Best for |
+| --- | --- | --- | --- |
+| [Real-estate tokenization](/docs/enterprise/blueprints/real-estate-tokenization) | Permissioned ERC-20 (`RWAShareToken`), NAV pricing | `--template rwa` | Fractional property shares, RWA funds, compliant redemptions |
+| [Supply chain custody](/docs/enterprise/blueprints/supply-chain) | Participant-gated custody checkpoints + recall | `--template supplychain` | Provenance tracking, inspections, QR verification |
+| [Digital certificates](/docs/enterprise/blueprints/digital-certificates) | Soulbound ERC-721 (non-transferable credentials) | `--template certificate` | Academic diplomas, compliance licenses, attestations |
+| [Parametric insurance](/docs/enterprise/blueprints/parametric-insurance) | Pool-backed reserves + oracle trigger payouts | `--template insurance` | Automated weather, uptime, or SLA claims settlement |
+| [Token vesting and loyalty](/docs/enterprise/blueprints/token-vesting-and-loyalty) | Linear cliff vesting + Synthetix-style staking | `--template defi` | Team/investor schedules, reward staking, loyalty points |
+| [Passkey custody and gasless UX](/docs/enterprise/blueprints/passkey-custody-and-gasless) | Osaka `P256VERIFY` (`0x100`) + ERC-2771 forwarder | Reference contract | Seedless Face ID / Touch ID signing and sponsored gas |
+| [Milestone escrow](/docs/enterprise/blueprints/milestone-escrow) | Pull-over-push tranche escrow + dispute refunds | Reference contract | B2B procurement, construction milestones, grant payouts |
+| [Carbon credits](/docs/enterprise/blueprints/carbon-credits) | Batch `ERC-1155` issuance + permanent `retire()` burn | Reference contract | Verified carbon registries and auditable ESG retirement |
+
+## Explore all blueprints
+
+<Cards>
+  <Card title="Real-estate tokenization" href="/docs/enterprise/blueprints/real-estate-tokenization" description="Permissioned RWA shares with whitelist checks, NAV updates, and redemption queues." />
+  <Card title="Supply chain custody" href="/docs/enterprise/blueprints/supply-chain" description="Role-gated custody handoffs, inspection checkpoints, and public QR verification." />
+  <Card title="Digital certificates" href="/docs/enterprise/blueprints/digital-certificates" description="Non-transferable soulbound credentials with batch issuance and revocation." />
+  <Card title="Parametric insurance" href="/docs/enterprise/blueprints/parametric-insurance" description="Pool-funded policies with upfront solvency caps and automated trigger payouts." />
+  <Card title="Token vesting and loyalty" href="/docs/enterprise/blueprints/token-vesting-and-loyalty" description="Cliff-and-linear vesting schedules paired with non-inflationary staking rewards." />
+  <Card title="Passkey custody and gasless UX" href="/docs/enterprise/blueprints/passkey-custody-and-gasless" description="Hardware secp256r1 passkey accounts verified natively via Osaka precompile 0x100." />
+  <Card title="Milestone escrow" href="/docs/enterprise/blueprints/milestone-escrow" description="Multi-tranche B2B and grant disbursements with pull accounting and dispute refunds." />
+  <Card title="Carbon credits" href="/docs/enterprise/blueprints/carbon-credits" description="ERC-1155 vintage batch issuance with permanent retirement proofs to prevent double-counting." />
+</Cards>

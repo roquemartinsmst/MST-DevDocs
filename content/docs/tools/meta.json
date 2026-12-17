@@ -3,5 +3,5 @@
   "description": "Utilities & AI hub",
   "icon": "Sparkles",
   "root": true,
-  "pages": ["ai-tools", "buddy-ai", "---Utilities---", "solidity-playground", "rpc-playground"]
+  "pages": ["ai-tools", "---Utilities---", "solidity-playground", "rpc-playground"]
 }

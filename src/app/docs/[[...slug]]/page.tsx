@@ -36,7 +36,6 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <PageMeta
           type={page.data.type}
           networks={page.data.networks}
-          lastReviewed={page.data.lastReviewed}
           status={effectiveStatus(page.data.status, page.data.networks, page.data.lastReviewed)}
         />
         <div className="flex items-center gap-2">

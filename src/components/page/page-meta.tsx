@@ -13,25 +13,17 @@ export type DocType = keyof typeof typeLabel;
 export function PageMeta({
   type,
   networks,
-  lastReviewed,
   status,
 }: {
   type: DocType;
   networks: string[];
-  lastReviewed: string;
   status: string;
 }) {
-  const reviewed = new Date(`${lastReviewed}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
   const nets = networks
     .map((id) => getNetwork(id)?.shortName ?? id)
     .join(', ');
 
-  const parts = [typeLabel[type], nets && `Networks: ${nets}`, `Updated ${reviewed}`].filter(Boolean);
+  const parts = [typeLabel[type], nets && `Networks: ${nets}`].filter(Boolean);
 
   return (
     <div className="not-prose flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-fd-muted-foreground">
@@ -44,6 +36,8 @@ export function PageMeta({
       {status === 'needs-update' && <Badge tone="warn" className="ml-1">Needs update</Badge>}
       {status === 'deprecated' && <Badge tone="neutral" className="ml-1">Deprecated</Badge>}
       {status === 'draft' && <Badge tone="info" className="ml-1">Draft</Badge>}
+      {status === 'in-design' && <Badge tone="info" className="ml-1">In design</Badge>}
+      {status === 'coming-soon' && <Badge tone="info" className="ml-1">Coming soon</Badge>}
     </div>
   );
 }

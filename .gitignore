@@ -28,6 +28,9 @@ next-env.d.ts
 examples/out
 examples/cache
 
+# Internal source material
+/Saral, FortunX, Wasmify, Quantum ppts/
+
 # Word documents and lock files
 *.docx
 ~$*

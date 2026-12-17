@@ -1,7 +1,7 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'MST Developer Docs';
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://docs.mstchain.com';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 

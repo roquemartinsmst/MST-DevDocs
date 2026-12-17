@@ -40,7 +40,7 @@ description: One sentence.
 type: how-to            # tutorial | how-to | reference | explanation
 networks: [mainnet, coral]
 lastReviewed: "2026-11-27"
-status: published       # draft | in-review | published | needs-update | deprecated
+status: published       # draft | in-review | published | needs-update | deprecated | in-design | coming-soon
 ---
 ```
 

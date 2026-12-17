@@ -1,0 +1,10 @@
+{
+  "title": "MST Protocols",
+  "defaultOpen": false,
+  "pages": [
+    "fortunx",
+    "wasmify",
+    "saral",
+    "quantum-readiness"
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "title": "Blueprints",
   "pages": [
+    "index",
     "real-estate-tokenization",
     "supply-chain",
     "digital-certificates",

@@ -101,10 +101,10 @@ export const roles = [
   {
     title: 'Evaluate for enterprise',
     desc: 'Solution blueprints, Ethereum migration and audit readiness for architects and CTOs.',
-    href: '/docs/enterprise/blueprints/real-estate-tokenization',
+    href: '/docs/enterprise/blueprints',
     Icon: EnterpriseArchitectureIcon,
     links: [
-      ['Blueprints', '/docs/enterprise/blueprints/real-estate-tokenization'],
+      ['Blueprints', '/docs/enterprise/blueprints'],
       ['Migrate from Ethereum', '/docs/enterprise/migrate-from-ethereum'],
       ['Audit readiness', '/docs/enterprise/audit-readiness'],
     ],
@@ -112,12 +112,12 @@ export const roles = [
   {
     title: 'Go to production',
     desc: 'Pre-Mainnet checklist, deployment, RPC reliability and monitoring.',
-    href: '/docs/production/rpc-reliability',
+    href: '/docs/production/mainnet-checklist',
     Icon: ProductionLaunchIcon,
     links: [
+      ['Pre-Mainnet checklist', '/docs/production/mainnet-checklist'],
       ['RPC reliability', '/docs/production/rpc-reliability'],
       ['Monitoring', '/docs/production/monitoring'],
-      ['Pre-Mainnet checklist', '/docs/production/mainnet-checklist'],
     ],
   },
   {

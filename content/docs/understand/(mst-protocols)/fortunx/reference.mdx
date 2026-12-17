@@ -1,0 +1,165 @@
+---
+title: FortunX contract reference
+description: Functions, events, errors and data types of the FortunX randomness coordinator, with a script for checking the oracle's signature yourself.
+type: reference
+icon: FileCode
+networks: [mainnet, legacy]
+lastReviewed: "2026-12-17"
+---
+
+This reference documents the FortunX coordinator contract interfaces, events, and errors. For concepts and design rules, start with the [overview](/docs/understand/fortunx). To build something, follow the [integration guide](/docs/understand/fortunx/integrate).
+
+## Interfaces
+
+```solidity title="IVRFCoordinator.sol"
+interface IVRFCoordinator {
+    function requestRandomness(
+        bytes32 seed,
+        uint32 numWords,
+        address callbackContract
+    ) external returns (uint256 requestId);
+}
+```
+
+```solidity title="IVRFConsumer.sol"
+interface IVRFConsumer {
+    function rawFulfillRandomness(
+        uint256 requestId,
+        uint256[] calldata randomWords
+    ) external;
+}
+```
+
+## Request function
+
+### `requestRandomness`
+
+Creates a request, emits `RandomnessRequested` and returns the request ID. It isn't payable, so you pay only gas.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seed` | `bytes32` | A value unique to this request. It's included in the signed message. Reuse isn't rejected. |
+| `numWords` | `uint32` | How many random `uint256` values you want |
+| `callbackContract` | `address` | The deployed contract that receives the answer, usually `address(this)` |
+
+The coordinator doesn't check that the oracle returned `numWords` values. Check `randomWords.length` in your callback.
+
+## Callback
+
+### `rawFulfillRandomness`
+
+Your contract must implement this function. The coordinator calls it with the request ID and the random values.
+
+- **Only accept calls from the coordinator:** `require(msg.sender == coordinator)`. FortunX's `VRFConsumerBase` contract does this for you, then calls the internal `fulfillRandomness` function that you override.
+- **Check the request ID.** Anyone can create a request that names your contract as the receiver.
+
+### When a callback fails
+
+If your callback reverts, the coordinator keeps the answer, marks the request as fulfilled and emits `RandomnessFulfilled` with `callbackSuccess` set to `false`. It doesn't call your contract again.
+
+The numbers stay available from `getRequest`, so you can add a function to your contract that reads them and finishes the job.
+
+## Read functions
+
+| Function | Returns |
+| --- | --- |
+| `getRequest(uint256 requestId)` | The full [request](#request-data), including the random values. Every field is zero for an unknown ID. |
+| `requests(uint256 requestId)` | The same fields without `randomWords` |
+| `fulfilledRequests(uint256 requestId)` | `true` once the request has been answered |
+| `isExpired(uint256 requestId)` | `true` if the request is unanswered after one hour. Also `true` for an ID that doesn't exist. |
+| `getConsumerRequests(address consumer)` | Every request ID that names this contract as the receiver |
+| `requestCounter()` | The latest request ID. IDs start at 1. |
+| `REQUEST_TIMEOUT()` | `3600` (seconds) |
+| `oracle()` | The address allowed to submit answers |
+| `oracleSigner()` | The address whose signature is accepted |
+| `owner()` | The address that can change the oracle and the signer |
+
+### Request data
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `requestId` | `uint256` | Request ID |
+| `requester` | `address` | The account or contract that made the request |
+| `callbackContract` | `address` | The contract that receives the answer |
+| `seed` | `bytes32` | The seed from the request |
+| `numWords` | `uint32` | How many values were requested |
+| `randomWords` | `uint256[]` | The random values. Empty until answered. |
+| `proofHash` | `bytes32` | Hash of the oracle's signature data |
+| `createdAt` | `uint256` | Block timestamp of the request |
+| `fulfilledAt` | `uint256` | Block timestamp of the answer, or `0` |
+| `status` | `uint8` | `0` pending, `1` fulfilled. Expired requests stay at `0`, so also check `isExpired`. |
+
+## Events
+
+| Event | Emitted when |
+| --- | --- |
+| `RandomnessRequested(uint256 indexed requestId, address indexed requester, address indexed callbackContract, bytes32 seed)` | A request is created |
+| `RandomnessFulfilled(uint256 indexed requestId, uint256[] randomWords, bool callbackSuccess)` | A request is answered |
+| `ProofSubmitted(uint256 indexed requestId, bytes32 proofHash)` | The oracle's signature is accepted |
+| `OracleUpdated(address indexed oldOracle, address indexed newOracle)` | The owner changes the oracle address |
+
+## Errors
+
+| Message | Cause |
+| --- | --- |
+| `Only coordinator` | Something other than the coordinator called a contract based on `VRFConsumerBase` |
+| `Request expired` | The oracle answered after more than one hour |
+| `Already fulfilled` | The request already has an answer |
+| `Request not found` | The request ID doesn't exist |
+| `Invalid proof` | The signature doesn't match the signer, request ID, seed or values |
+| `Only oracle` / `Only owner` | A restricted function was called from another address |
+
+`Only coordinator` comes from the receiving contract. The rest apply to the oracle and the owner, so your contract won't hit them when it makes a request.
+
+## Check a signature yourself
+
+The oracle signs this message, using the standard Ethereum signed-message prefix:
+
+```text
+keccak256(requestId ‖ seed ‖ keccak256(abi.encode(randomWords)))
+```
+
+The signature itself is in the input data of the oracle's `fulfillRandomness` transaction. This script recovers the signer and compares it with the coordinator's current one:
+
+```ts title="verify-answer.ts"
+import {
+  createPublicClient, decodeFunctionData, encodeAbiParameters, encodePacked,
+  http, keccak256, parseAbi, recoverMessageAddress, type Address, type Hash,
+} from 'viem';
+
+const abi = parseAbi([
+  'struct VRFProof { bytes signature; }',
+  'function fulfillRandomness(uint256 requestId, uint256[] randomWords, VRFProof proof)',
+  'function requests(uint256) view returns (uint256 requestId, address requester, address callbackContract, bytes32 seed, uint32 numWords, bytes32 proofHash, uint256 createdAt, uint256 fulfilledAt, uint8 status)',
+  'function oracleSigner() view returns (address)',
+]);
+
+const client = createPublicClient({ transport: http('{{legacy.rpc}}') });
+
+export async function verifyAnswer(coordinator: Address, fulfillTx: Hash) {
+  const tx = await client.getTransaction({ hash: fulfillTx });
+  const { args } = decodeFunctionData({ abi, data: tx.input });
+  const [requestId, randomWords, proof] = args as [bigint, bigint[], { signature: `0x${string}` }];
+
+  const request = await client.readContract({
+    address: coordinator, abi, functionName: 'requests', args: [requestId],
+  });
+  const seed = request[3];
+
+  const wordsHash = keccak256(encodeAbiParameters([{ type: 'uint256[]' }], [randomWords]));
+  const message = keccak256(
+    encodePacked(['uint256', 'bytes32', 'bytes32'], [requestId, seed, wordsHash]),
+  );
+
+  const signer = await recoverMessageAddress({
+    message: { raw: message },
+    signature: proof.signature,
+  });
+  const expected = await client.readContract({
+    address: coordinator, abi, functionName: 'oracleSigner',
+  });
+  return signer === expected;
+}
+```
+
+A `true` result means the authorized oracle signed those numbers for that request. Older answers can return `false` if the signing key has changed since.

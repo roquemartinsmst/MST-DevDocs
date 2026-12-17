@@ -1,0 +1,56 @@
+---
+title: How Wasmify works
+description: The planned path of a Wasmify transaction, from C++ source to WebAssembly, local execution, proof generation and on-chain verification.
+type: explanation
+icon: Workflow
+networks: []
+lastReviewed: "2026-12-17"
+status: in-design
+---
+
+This page follows one transaction through the planned Wasmify design. For the reasons behind it, start with the [overview](/docs/understand/wasmify).
+
+## Life of a Wasmify transaction
+
+<WasmifyFlow />
+
+### 1. Write the contract in C++
+
+The developer writes the contract logic in standard C++.
+
+### 2. Compile to WebAssembly
+
+A compiler turns the C++ into a `.wasm` file. WebAssembly is a compact, portable instruction format and an open W3C standard. Toolchains such as Emscripten and WASI SDK already compile C++ to it.
+
+### 3. Execute locally
+
+When someone triggers a transaction, the logic runs on one machine: the user's device, an app server or a dedicated node. WebAssembly runtimes can compile to native machine code, so this is typically much faster than interpreting EVM bytecode.
+
+### 4. Generate a proof
+
+The same machine produces a cryptographic proof that says: *this program, given these inputs, produced these outputs*. Changing the program, an input or an output makes the proof invalid.
+
+### 5. Submit to MST
+
+The transaction carries the proof and the resulting **state change**, meaning the on-chain values to update. The heavy computation stays off-chain.
+
+### 6. Verify and finalize
+
+Validators check the proof. If it's valid, the state change is applied and the block goes through normal [Parlia consensus and finality](/docs/understand/consensus). If it isn't, the transaction is rejected.
+
+## Why WebAssembly
+
+| Property | Why it matters here |
+| --- | --- |
+| **Predictable** | The same program and inputs must give the same output on any machine, or the proof means nothing |
+| **Fast** | It runs at near-native speed |
+| **Portable** | One `.wasm` file runs on phones, browsers and servers |
+| **Widely supported** | Mature compilers, runtimes and debuggers already exist |
+
+WebAssembly is predictable only within limits. Clocks, random numbers, threads and some floating-point results can differ between machines, so a contract environment has to restrict or standardize them.
+
+## Is proving computation realistic?
+
+Yes, the general approach is already in use. ZK rollups verify proofs of off-chain execution, and projects such as RISC Zero and SP1 prove general-purpose programs. Those two target the RISC-V instruction set rather than WebAssembly, so they support the concept but aren't a ready-made answer for Wasmify.
+
+The main trade-off is cost. Checking a proof is cheap, but **creating one usually takes far more computing power than running the program**. Wasmify makes the most sense when the repeated work it saves outweighs the cost of proving.

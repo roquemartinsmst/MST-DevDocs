@@ -4,6 +4,7 @@
   "pages": [
     "compiler-settings",
     "testing-and-forking",
-    "verify-contracts"
+    "verify-contracts",
+    "security-best-practices"
   ]
 }

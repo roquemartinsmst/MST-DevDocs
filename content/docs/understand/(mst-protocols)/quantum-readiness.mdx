@@ -1,0 +1,33 @@
+---
+title: Quantum readiness
+description: Why MST Chain is planning long-term quantum resistance and how the transition aims to protect accounts and assets without disruption.
+type: explanation
+icon: Atom
+networks: []
+lastReviewed: "2026-12-17"
+status: coming-soon
+---
+
+MST Chain is planning a transition path to **quantum-resistant security** so accounts, validators, and long-lived smart contracts remain protected as quantum computing matures, with **no hard forks, no manual wallet migrations, and no network downtime**.
+
+## Why long-term quantum readiness matters
+
+Like Ethereum and Bitcoin, MST Chain secures accounts today with standard public-key signatures (including passkeys via [`P256VERIFY`](/docs/understand/osaka#4-p256verify-native-secp256r1)). A sufficiently powerful quantum computer could eventually threaten those cryptographic assumptions.
+
+Even though no publicly known machine can break them today, DeFi protocols, tokenized real-world assets, and institutional vaults deployed now are often meant to hold value for 20 to 30 years. Planning early ensures MST Chain can adopt quantum-safe standards smoothly rather than rushing into disruptive changes later.
+
+## Key goals of the planned upgrade
+
+- **Zero hard forks:** Designed as a backward-compatible transition so the network stays unified without splitting communities or fragmenting liquidity.
+- **Keep your existing address:** Users remain on their existing `0x…` addresses instead of moving assets to a separate post-quantum address format.
+- **Zero manual migration:** Wallets and [SARAL](/docs/understand/saral) accounts handle upgrades automatically in the background, avoiding risky manual token transfers.
+- **Safeguards for dormant accounts:** The transition plan accounts for inactive wallets so everyday users are not locked out of their assets if they miss an upgrade window.
+
+## How it compares
+
+| | Traditional migration | MST planned approach |
+| --- | --- | --- |
+| **Upgrade path** | Hard fork or new address prefix | Smooth, backward-compatible transition |
+| **User action required** | Manual transfers to new addresses | Keep existing `0x…` addresses with background upgrades |
+| **Network continuity** | Risk of chain splits or downtime | Unbroken chain history and uptime |
+| **Inactive accounts** | Risk of stranded funds | Safeguards planned for dormant wallets |

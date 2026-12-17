@@ -1,0 +1,10 @@
+{
+  "title": "Tokens & NFTs",
+  "defaultOpen": false,
+  "pages": [
+    "deploy-a-token",
+    "deploy-an-nft",
+    "tokens-and-transfers",
+    "erc4626-vaults"
+  ]
+}

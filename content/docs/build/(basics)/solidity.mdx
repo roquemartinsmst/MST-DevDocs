@@ -164,7 +164,7 @@ See [Smart contract basics](/docs/build/smart-contract-basics#visibility-and-acc
 | `address(this)` | The contract's own deployed address | `address(this).balance` returns the contract's current `MSTC` balance. |
 
 <Callout type="warn" title="Do not use block.prevrandao or tx.origin">
-- **`block.prevrandao`** returns `2` on in-turn blocks under MST's Parlia PoSA consensus; it is **not** random. Use a commit-reveal scheme or an external VRF oracle for randomness.
+- **`block.prevrandao`** returns `2` on in-turn blocks under MST's Parlia PoSA consensus; it is **not** random. Use a commit-reveal scheme or an external VRF oracle for randomness. See also [FortunX](/docs/understand/fortunx), MST's signed randomness oracle.
 - **`tx.origin`** points to the original wallet that signed the transaction, making contracts vulnerable to phishing relays. Always check `msg.sender`.
 </Callout>
 

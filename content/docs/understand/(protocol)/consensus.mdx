@@ -3,13 +3,18 @@ title: Parlia PoSA consensus and finality
 description: How MST's validator set produces blocks every 3 seconds, how staking and slashing keep it honest, and what fast finality means for your app.
 type: explanation
 icon: ShieldCheck
-lastReviewed: "2026-12-16"
+lastReviewed: "2026-12-17"
 ---
 
-MST uses **Parlia**, a **Proof of Staked Authority (PoSA)** consensus engine. PoSA combines two ideas:
+MST uses **Parlia**, a **Proof of Staked Authority (PoSA)** consensus engine.
 
-- **Proof of Authority**: a bounded set of known validators takes turns producing blocks. This gives low latency and predictable block times.
-- **Delegated Proof of Stake**: MSTC holders stake, and validators are selected by stake and governance. Misbehavior costs staked MSTC.
+## What consensus solves
+
+Because MST Chain runs across independent nodes with no central database, every node must agree on the exact order of transactions so no one can spend the same `MSTC` twice. Consensus is the rulebook that keeps every node synchronized on one canonical history.
+
+- **Why PoSA instead of Proof of Work:** Bitcoin-style Proof of Work spends energy solving mining puzzles. PoSA instead selects a rotating set of **staked validator nodes**, giving MST predictable 3.0 s blocks, low fees, and low energy use.
+- **How staking and slashing keep validators honest:** Validators lock up real `MSTC` as collateral ("stake"). Honest block sealing earns rewards; cheating (such as signing two competing blocks at the same height) burns part of that stake ("slashing"), which is what backs fast finality.
+- **Two ideas combined:** **Proof of Authority** gives fast, predictable round-robin block turns, while **Delegated Proof of Stake** ties validator selection and accountability to staked `MSTC` and governance.
 
 ## The validator set
 
@@ -30,7 +35,7 @@ The active set is recalculated periodically from staking and governance state he
 
 ### On-chain DAO governance
 
-While active validator nodes handle day-to-day block production and finality, long-term protocol direction is governed through the **MST Chain DAO**. Participants holding or staking `MSTC` gain governance power to submit and vote on proposals (ranging from protocol upgrades and validator-set parameters to ChainBuilders ecosystem grant funding), executed transparently through on-chain governance contracts.
+While active validator nodes handle day-to-day block production and finality, long-term protocol direction is governed through the **MST Chain DAO (Decentralized Autonomous Organization)**. Participants holding or staking `MSTC` gain voting power proportional to their stake to submit and vote on proposals (ranging from protocol upgrades and validator-set parameters to ChainBuilders ecosystem grant funding), recorded and executed transparently through on-chain governance contracts.
 
 ## Staking and slashing
 

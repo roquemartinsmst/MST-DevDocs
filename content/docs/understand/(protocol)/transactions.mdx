@@ -3,10 +3,16 @@ title: Transactions
 description: Transaction types MST accepts, every field you set, how signing and replay protection work, and the full lifecycle from signature to finality.
 type: explanation
 icon: ArrowRightLeft
-lastReviewed: "2026-12-16"
+lastReviewed: "2026-12-17"
 ---
 
-A **transaction** is a message signed by an externally-owned account (EOA) that changes state. It can transfer MSTC, deploy a contract, or call one. Transactions are atomic: they either fully succeed or revert, though gas is still charged when they revert.
+A **transaction** is a message signed by an externally-owned account (EOA) that changes state. It can transfer MSTC, deploy a contract, or call one.
+
+If you are new to Web3, two basics explain how transactions behave:
+
+- **Reads are not transactions:** Checking balances or calling `view` / `pure` contract functions happens locally on an RPC node (`eth_call`) with no signature and zero gas cost. Only state changes create transactions.
+- **All-or-nothing (atomic) execution:** A transaction either succeeds completely or reverts back to its starting state (though gas executed before the revert is still paid).
+- **What `data` (`0xa9059cbb…`) actually is:** When calling a smart contract, your wallet packs the function name and arguments (such as `transfer(Bob, 50)`) into compact ABI-encoded hex bytes in the `data` field so the EVM knows which function to run.
 
 ## Types you can send
 

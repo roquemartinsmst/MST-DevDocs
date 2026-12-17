@@ -2,6 +2,20 @@
   "$comment": "Developer updates feed, newest first. Covers SDKs, CLI tooling, portal guides, and major developer milestones.",
   "entries": [
     {
+      "id": "mst-protocols-overview",
+      "date": "2026-12-17",
+      "category": "docs",
+      "tag": "Docs · MST Protocols",
+      "title": "Previews of Wasmify, SARAL and quantum readiness",
+      "summary": "Read how three upcoming MST protocols are meant to work: Wasmify for off-chain execution with on-chain proofs, SARAL for wallets without seed phrases, and a plan for post-quantum signatures. None of them is live yet.",
+      "action": null,
+      "links": [
+        { "label": "Wasmify", "href": "/docs/understand/wasmify" },
+        { "label": "SARAL", "href": "/docs/understand/saral" },
+        { "label": "Quantum readiness", "href": "/docs/understand/quantum-readiness" }
+      ]
+    },
+    {
       "id": "solidity-playground-and-hardening",
       "date": "2026-12-11",
       "category": "docs",

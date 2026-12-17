@@ -16,7 +16,7 @@ lastReviewed: "2026-12-16"
 | Hot-wallet / relayer balances | Relayers and keepers stop when they run out of gas | Below N days of runway |
 | TVL / large transfers | Possible exploit | Outflow above threshold |
 | RPC health (latency, errors, block lag) | Your app is only as live as its RPC | Head older than ~15 s (5 blocks) or finality lag > 4 blocks |
-| Network upgrades | Rule changes such as gas cap or opcodes | New entry in the [Network changelog](/docs/start-here/changelog) |
+| Network upgrades | Rule changes such as gas cap or opcodes | Protocol or client upgrade announcements |
 
 ## A minimal event watcher
 
@@ -94,6 +94,6 @@ Alert if the head is more than about 15 s behind wall-clock time, or if `latest 
 
 ## Stay ahead of upgrades
 
-- Watch the [Network changelog](/docs/start-here/changelog) and re-run your test suite against Coral when a new upgrade is announced.
+- Re-run your test suite against Coral whenever a network upgrade or new client build is announced.
 - `web3_clientVersion` tells you which client build an endpoint runs. A change usually means an upgrade has rolled out.
 - When an alert fires, follow the steps in [Incident and emergency response](/docs/production/incident-response).

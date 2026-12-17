@@ -3,7 +3,7 @@
   "language": "en",
   "ignorePaths": ["node_modules", ".next", ".source"],
   "words": [
-    "MSTC", "tMSTC", "MSTScan", "mstscan", "mstblockchain", "BridgeKey", "bridgekey", "Parlia", "PoSA", "Osaka", "Fusaka",
+    "MSTC", "tMSTC", "MSTScan", "mstscan", "mstblockchain", "mstchain", "BridgeKey", "bridgekey", "Parlia", "PoSA", "Osaka", "Fusaka",
     "Masterstroke", "Technosoft", "Blockscout", "Diátaxis", "Hardhat", "viem", "wagmi", "ethers", "Solhint", "Slither",
     "Echidna", "UUPS", "multisig", "multisigs", "secp256r1", "secp256k1", "keccak", "MODEXP", "modexp", "CLZ", "PUSH0",
     "MCOPY", "TSTORE", "TLOAD", "BLOBBASEFEE", "PREVRANDAO", "prevrandao", "calldata", "gwei", "unpause", "Pausable",
@@ -14,6 +14,7 @@
     "IERC", "SSTORE", "SLOAD", "Reentrancy", "frontends", "gatekeeping", "permissionlessly", "IPFS",
     "Permissioned", "chainid", "Multicall", "multicall", "Chainlink", "staticcall", "halvings",
     "tokenomics", "Tokenomics", "slashable", "ChainBuilders", "SatvaShuffle", "Klesthesia",
-    "Kwei", "Mwei", "KiloMSTC", "MegaMSTC"
+    "Kwei", "Mwei", "KiloMSTC", "MegaMSTC", "Aderyn", "Halmos", "lcov", "crytic",
+    "Wasmify", "FortunX", "allowlisted", "ECVRF", "matchmaking", "SARAL", "Emscripten", "WASI", "Dilithium", "ECDSA", "zkVM"
   ]
 }

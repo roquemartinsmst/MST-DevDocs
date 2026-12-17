@@ -1,7 +1,6 @@
 {
   "$comment": "Canonical contract addresses per network. null = not yet published.",
   "contracts": [
-    { "key": "multicall3", "name": "Multicall3", "category": "Utility", "addresses": { "mainnet": null, "coral": null, "legacy": null } },
     { "key": "wmstc", "name": "Wrapped MSTC (WMSTC)", "category": "Token", "verified": true, "addresses": { "mainnet": "0x30e4ba6867a9232E8f65fDE161297F9486424Ba5" } }
   ]
 }

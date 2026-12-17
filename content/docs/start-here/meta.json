@@ -3,5 +3,5 @@
   "description": "Zero to deployed on testnet",
   "icon": "Rocket",
   "root": true,
-  "pages": ["index", "---Connect---", "networks", "add-to-wallet", "faucet", "---Quickstarts---", "quickstart-hardhat", "quickstart-foundry", "quickstart-remix", "---Updates---", "updates", "changelog"]
+  "pages": ["index", "---Connect---", "networks", "add-to-wallet", "faucet", "---Quickstarts---", "quickstart-hardhat", "quickstart-foundry", "quickstart-remix"]
 }

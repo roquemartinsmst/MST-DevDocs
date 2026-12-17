@@ -3,14 +3,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bot,
-  CirclePlay,
-  Code2,
   Droplets,
   ExternalLink,
+  FileText,
+  Sparkles,
   Terminal,
 } from 'lucide-react';
 import { getNetwork } from '@/lib/networks';
-import updates from '../../../config/updates.json';
 import { CopyButton } from '@/components/ui/copy-button';
 import { AddToWalletButton } from '@/components/wallet/add-to-wallet-button';
 import { LiveBlock } from '@/components/network/live-block';
@@ -43,12 +42,6 @@ function Hero() {
               className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-4.5 py-2.5 text-sm font-medium text-fd-primary-foreground transition-colors hover:bg-fd-primary/90"
             >
               Get started <ArrowRight className="size-4" />
-            </Link>
-            <Link
-              href="/docs/start-here/updates"
-              className="inline-flex items-center gap-2 rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:border-fd-primary/40 hover:bg-fd-card"
-            >
-              Developer updates
             </Link>
             <Link
               href="/docs/start-here/networks"
@@ -170,13 +163,6 @@ function NetworkTile({ id }: { id: string }) {
             </dd>
           </div>
         )}
-
-        <div className="flex items-center justify-between gap-4 py-2.5">
-          <dt className="shrink-0 text-fd-muted-foreground">EVM and gas cap</dt>
-          <dd className="font-mono text-[0.82rem]">
-            {n.solidity.evmVersion}, {n.txGasCap ? `${n.txGasCap.toLocaleString('en-US')} gas` : 'none'}
-          </dd>
-        </div>
       </dl>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -257,24 +243,24 @@ const starterTracks = [
   { label: 'ERC-4626 vaults', detail: 'Yield and RWA shares safely', href: '/docs/build/erc4626-vaults' },
 ];
 
-const toolkit = [
+const aiAndMcpTools = [
   {
-    title: 'Solidity Playground',
-    desc: 'Compile 0.8.31 Osaka contracts in your browser, inspect ABI and bytecode, and simulate via eth_simulateV1.',
-    href: '/docs/tools/solidity-playground',
-    icon: Code2,
-  },
-  {
-    title: 'RPC Playground',
-    desc: 'Run live JSON-RPC calls against Mainnet, Coral, and Legacy endpoints from your browser.',
-    href: '/docs/tools/rpc-playground',
-    icon: CirclePlay,
-  },
-  {
-    title: 'AI and MCP Tools',
-    desc: 'Connect Cursor, Claude Code, VS Code, or Windsurf via MCP, /llms.txt, and mst.cursorrules.',
-    href: '/docs/tools/ai-tools',
+    title: 'MST Docs MCP Server',
+    desc: 'Connect Claude, Cursor, VS Code, or Windsurf to mcp.mstblockchain.com for live docs search and retrieval.',
+    href: '/docs/tools/ai-tools#mst-docs-mcp-server',
     icon: Bot,
+  },
+  {
+    title: 'llms.txt & Markdown',
+    desc: 'Fetch /llms.txt, /llms-full.txt, or append .md to any docs page so agents read verified network parameters.',
+    href: '/docs/tools/ai-tools',
+    icon: FileText,
+  },
+  {
+    title: 'Agent Skill Pack',
+    desc: 'Add mst.cursorrules or AGENTS.md rules to your repo so AI tools respect Osaka limits and chain IDs.',
+    href: '/docs/tools/ai-tools#agent-skill-pack',
+    icon: Sparkles,
   },
 ];
 
@@ -303,26 +289,25 @@ export default function HomePage() {
           <NetworkTile id="mainnet" />
           <NetworkTile id="coral" />
         </div>
-
-        <p className="mt-4 text-sm text-fd-muted-foreground">
-          Looking for Legacy Testnet (Chain ID{' '}
-          <code className="font-mono text-xs text-fd-foreground">{getNetwork('legacy')?.chainId}</code>)?{' '}
-          <Link href="/docs/start-here/networks#network-legacy" className="font-medium text-fd-primary hover:underline">
-            View Legacy parameters
-          </Link>
-          .
-        </p>
       </Section>
 
-      {/* Developer Toolkit band */}
+      {/* AI & MCP band */}
       <div className="border-y border-fd-border bg-surface-gradient">
         <Section
-          eyebrow="Developer toolkit"
-          title="Interactive utilities built into the docs"
-          desc="Compile contracts, test RPC calls, and inspect fork capabilities directly in your browser."
+          eyebrow="AI and MCP"
+          title="Connect your AI coding tools"
+          desc="Give Claude, Cursor, VS Code, or Windsurf verified MST Chain parameters, Osaka rules, and live docs context."
+          action={
+            <Link
+              href="/docs/tools/ai-tools"
+              className="inline-flex items-center gap-1 text-sm font-medium text-fd-primary hover:underline"
+            >
+              AI &amp; MCP setup guide <ArrowRight className="size-3.5" />
+            </Link>
+          }
         >
           <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-            {toolkit.map((tool) => {
+            {aiAndMcpTools.map((tool) => {
               const Icon = tool.icon;
               return (
                 <Link
@@ -345,104 +330,70 @@ export default function HomePage() {
         </Section>
       </div>
 
-      {/* Quickstarts and starter tracks */}
+      {/* Role Router */}
       <Section
-        eyebrow="Quickstarts"
-        title="Deployed and verified in under 15 minutes"
-        desc="Choose your toolchain, deploy to Coral Testnet, and verify source code automatically on MSTScan."
-        action={
-          <Link
-            href="/docs/build/create-mst-app"
-            className="inline-flex items-center gap-1 text-sm font-medium text-fd-primary hover:underline"
-          >
-            Scaffold full-stack dApp <ArrowRight className="size-3.5" />
-          </Link>
-        }
+        eyebrow="Browse by goal"
+        title="What are you building?"
+        desc="Jump straight to the track matching your team's next milestone."
       >
-        <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-          {quickstarts.map((q) => (
-            <Link
-              key={q.title}
-              href={q.href}
-              className="group flex flex-col rounded-lg border border-fd-border bg-fd-card p-5 transition-colors hover:border-fd-primary/40"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-semibold group-hover:text-fd-primary">{q.title}</h3>
-                <ArrowUpRight className="size-4 text-fd-muted-foreground transition-colors group-hover:text-fd-primary" />
-              </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-fd-muted-foreground">{q.desc}</p>
-              <code className="mt-5 rounded-md border border-fd-border bg-fd-muted/45 px-3 py-2 font-mono text-xs text-fd-foreground">
-                $ {q.cmd}
-              </code>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {starterTracks.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              className="group flex items-center justify-between rounded-lg border border-fd-border bg-fd-card px-4 py-3 transition-colors hover:border-fd-primary/40"
-            >
-              <div>
-                <p className="text-sm font-semibold group-hover:text-fd-primary">{t.label}</p>
-                <p className="text-xs text-fd-muted-foreground">{t.detail}</p>
-              </div>
-              <ArrowRight className="size-3.5 shrink-0 text-fd-muted-foreground transition-colors group-hover:text-fd-primary" />
-            </Link>
-          ))}
-        </div>
+        <RoleRouter columns={3} />
       </Section>
 
-      {/* Role Router band */}
+      {/* Quickstarts and starter tracks band */}
       <div className="border-y border-fd-border bg-surface-gradient">
         <Section
-          eyebrow="Browse by goal"
-          title="What are you building?"
-          desc="Jump straight to the track matching your team's next milestone."
+          eyebrow="Quickstarts"
+          title="Deployed and verified in under 15 minutes"
+          desc="Choose your toolchain, deploy to Coral Testnet, and verify source code automatically on MSTScan."
+          action={
+            <Link
+              href="/docs/build/create-mst-app"
+              className="inline-flex items-center gap-1 text-sm font-medium text-fd-primary hover:underline"
+            >
+              Scaffold full-stack dApp <ArrowRight className="size-3.5" />
+            </Link>
+          }
         >
-          <RoleRouter columns={3} />
+          <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+            {quickstarts.map((q) => (
+              <Link
+                key={q.title}
+                href={q.href}
+                className="group flex flex-col rounded-lg border border-fd-border bg-fd-card p-5 transition-colors hover:border-fd-primary/40"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-semibold group-hover:text-fd-primary">{q.title}</h3>
+                  <ArrowUpRight className="size-4 text-fd-muted-foreground transition-colors group-hover:text-fd-primary" />
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-fd-muted-foreground">{q.desc}</p>
+                <code className="mt-5 rounded-md border border-fd-border bg-fd-muted/45 px-3 py-2 font-mono text-xs text-fd-foreground">
+                  $ {q.cmd}
+                </code>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {starterTracks.map((t) => (
+              <Link
+                key={t.href}
+                href={t.href}
+                className="group flex items-center justify-between rounded-lg border border-fd-border bg-fd-card px-4 py-3 transition-colors hover:border-fd-primary/40"
+              >
+                <div>
+                  <p className="text-sm font-semibold group-hover:text-fd-primary">{t.label}</p>
+                  <p className="text-xs text-fd-muted-foreground">{t.detail}</p>
+                </div>
+                <ArrowRight className="size-3.5 shrink-0 text-fd-muted-foreground transition-colors group-hover:text-fd-primary" />
+              </Link>
+            ))}
+          </div>
         </Section>
       </div>
 
-      {/* Latest updates and Production CTA */}
-      <Section
-        eyebrow="What's new"
-        title="Latest developer updates"
-        action={
-          <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
-            <Link href="/docs/start-here/updates" className="inline-flex items-center gap-1 text-fd-primary hover:underline">
-              All developer updates <ArrowRight className="size-3.5" />
-            </Link>
-            <Link
-              href="/docs/start-here/changelog"
-              className="inline-flex items-center gap-1 text-fd-muted-foreground hover:text-fd-foreground"
-            >
-              Network changelog <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        }
-      >
-        <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-          {updates.entries.slice(0, 3).map((u) => (
-            <Link
-              key={u.id}
-              href={`/docs/start-here/updates#${u.id}`}
-              className="group flex flex-col rounded-lg border border-fd-border bg-fd-card p-5 transition-colors hover:border-fd-primary/40"
-            >
-              <div className="flex items-center justify-between gap-2 text-xs text-fd-muted-foreground">
-                <span className="font-medium text-fd-primary">{u.tag.replace(/\s*·\s*/g, ' / ')}</span>
-                <time className="font-mono">{u.date}</time>
-              </div>
-              <h3 className="mt-2.5 text-base font-semibold leading-snug group-hover:text-fd-primary">{u.title}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-fd-muted-foreground">{u.summary}</p>
-            </Link>
-          ))}
-        </div>
-
-        {/* Ready to ship / Enterprise showcase */}
-        <div className="mt-10 rounded-xl border border-fd-border bg-cta-gradient p-6 sm:p-8">
+      {/* Ready to ship / Enterprise showcase */}
+      <section className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-10 sm:px-8 lg:px-12 lg:py-12 xl:px-16">
+        <div className="rounded-xl border border-fd-border bg-cta-gradient p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <p className="text-sm font-medium text-fd-primary">Production and Enterprise</p>
@@ -462,7 +413,7 @@ export default function HomePage() {
                 Pre-Mainnet checklist <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/docs/enterprise/blueprints/real-estate-tokenization"
+                href="/docs/enterprise/blueprints"
                 className="inline-flex items-center gap-2 rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:border-fd-primary/40 hover:bg-fd-card"
               >
                 Enterprise blueprints
@@ -476,7 +427,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </Section>
+      </section>
 
       <footer className="border-t border-fd-border bg-fd-muted/25">
         <div className="mx-auto grid w-full max-w-(--fd-layout-width) gap-8 px-4 py-10 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12 lg:px-12 xl:px-16">
@@ -512,8 +463,6 @@ export default function HomePage() {
               [
                 ['MSTScan', mainnet.explorer!.url],
                 ['White paper', '/docs/understand/whitepaper'],
-                ['Developer updates', '/docs/start-here/updates'],
-                ['Network changelog', '/docs/start-here/changelog'],
                 ['llms.txt', '/llms.txt'],
                 ['GitHub', external.githubOrg],
                 ['Telegram', external.telegram],

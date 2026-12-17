@@ -1,0 +1,280 @@
+---
+title: Advanced security testing
+description: Stateful Foundry invariants, adversarial exploit simulations, Slither/Aderyn static analysis, differential and symbolic checks, and security CI gates for MST contracts.
+type: how-to
+icon: ShieldAlert
+networks: [mainnet, coral]
+lastReviewed: "2026-12-17"
+---
+
+Unit tests prove that expected inputs behave correctly. Before deploying value-bearing contracts to MST Mainnet, test how your system behaves under **adversarial sequences, malicious callees, replay attempts, and extreme numeric inputs**.
+
+For local nodes, basic stateless fuzzing, and Mainnet forking setup, see [Testing and Mainnet forking](/docs/build/testing-and-forking).
+
+## 1. Stateful invariant testing (Foundry)
+
+Stateless fuzzing (`testFuzz_*`) tests a single function call in isolation. **Stateful invariant testing** (`invariant_*`) runs long, randomized sequences of deposits, withdrawals, transfers, and time jumps across multiple actors, checking protocol-wide invariants after every step.
+
+Use a **Handler contract** to bound random inputs into valid ranges and track **ghost variables** (independent accounting totals):
+
+```solidity title="test/handlers/VaultHandler.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
+
+import {Test} from "forge-std/Test.sol";
+import {StdInvariant} from "forge-std/StdInvariant.sol";
+
+interface IVault {
+    function deposit() external payable;
+    function withdraw(uint256 amount) external;
+    function balances(address user) external view returns (uint256);
+}
+
+contract VaultHandler is Test {
+    IVault public immutable vault;
+    address[] public actors;
+    uint256 public ghostTotalDeposited;
+    uint256 public ghostTotalWithdrawn;
+
+    constructor(IVault _vault, address[] memory _actors) {
+        vault = _vault;
+        actors = _actors;
+    }
+
+    function deposit(uint256 actorSeed, uint256 amount) external {
+        address actor = actors[actorSeed % actors.length];
+        amount = bound(amount, 1, 100 ether);
+        vm.deal(actor, amount);
+
+        vm.prank(actor);
+        vault.deposit{value: amount}();
+        ghostTotalDeposited += amount;
+    }
+
+    function withdraw(uint256 actorSeed, uint256 amount) external {
+        address actor = actors[actorSeed % actors.length];
+        uint256 bal = vault.balances(actor);
+        if (bal == 0) return;
+
+        amount = bound(amount, 1, bal);
+        uint256 gasBefore = gasleft();
+
+        vm.prank(actor);
+        vault.withdraw(amount);
+
+        // Guard every withdrawal path against MST's Osaka 16.7M tx gas cap
+        require(gasBefore - gasleft() < 16_777_216, "Exceeded Osaka gas cap");
+        ghostTotalWithdrawn += amount;
+    }
+}
+```
+
+Wire the handler in your invariant suite and verify solvency after every call sequence:
+
+```solidity title="test/VaultInvariant.t.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
+
+import {Test} from "forge-std/Test.sol";
+import {StdInvariant} from "forge-std/StdInvariant.sol";
+import {VaultHandler, IVault} from "./handlers/VaultHandler.sol";
+
+contract VaultInvariantTest is StdInvariant, Test {
+    IVault vault;
+    VaultHandler handler;
+    address[] actors;
+
+    function setUp() public {
+        // Deploy target vault and initialize actors array
+        actors.push(makeAddr("alice"));
+        actors.push(makeAddr("bob"));
+        actors.push(makeAddr("carol"));
+
+        handler = new VaultHandler(vault, actors);
+        targetContract(address(handler));
+    }
+
+    function invariant_SolvencyHolds() public view {
+        uint256 netGhost = handler.ghostTotalDeposited() - handler.ghostTotalWithdrawn();
+        assertEq(address(vault).balance, netGhost, "Vault balance diverged from deposits");
+    }
+
+    function invariant_SumOfActorBalances() public view {
+        uint256 sum;
+        for (uint256 i = 0; i < actors.length; i++) {
+            sum += vault.balances(actors[i]);
+        }
+        assertEq(sum, address(vault).balance, "Sum of user balances != contract balance");
+    }
+}
+```
+
+Configure invariant depth in `foundry.toml` so CI runs meaningful multi-step sequences:
+
+```toml title="foundry.toml"
+[invariant]
+runs = 256
+depth = 50
+fail_on_revert = false
+```
+
+## 2. Adversarial exploit simulations
+
+Write explicit attack tests for high-impact vulnerability classes so regressions fail CI immediately.
+
+### Reentrancy exploit test
+
+Simulate a malicious receiver contract that tries to re-enter `withdraw()` inside its `receive()` hook:
+
+```solidity title="test/attacks/ReentrancyAttack.t.sol"
+contract ReentrantAttacker {
+    IVault public immutable target;
+    uint256 public calls;
+
+    constructor(IVault _target) { target = _target; }
+
+    function attack() external payable {
+        target.deposit{value: msg.value}();
+        target.withdraw(msg.value);
+    }
+
+    receive() external payable {
+        if (calls < 2 && address(target).balance >= 1 ether) {
+            calls += 1;
+            target.withdraw(1 ether);
+        }
+    }
+}
+
+function test_BlocksReentrancyDrain() public {
+    vm.deal(alice, 5 ether);
+    vm.prank(alice);
+    vault.deposit{value: 5 ether}();
+
+    ReentrantAttacker attacker = new ReentrantAttacker(vault);
+    vm.deal(address(attacker), 1 ether);
+
+    vm.expectRevert();
+    attacker.attack{value: 1 ether}();
+    assertEq(address(vault).balance, 5 ether);
+}
+```
+
+### ERC-4626 inflation (first-depositor) attack test
+
+For share-based vaults, simulate an attacker depositing `1 wei`, transferring underlying tokens directly to the vault to inflate share price, and confirming the victim still receives fair shares rather than `0`:
+
+```solidity title="test/attacks/VaultInflation.t.sol"
+function test_ResistsFirstDepositorInflation() public {
+    // 1. Attacker deposits 1 wei and donates 1,000 tokens directly
+    vm.startPrank(attacker);
+    asset.approve(address(vault), 1);
+    vault.deposit(1, attacker);
+    asset.transfer(address(vault), 1_000e18);
+    vm.stopPrank();
+
+    // 2. Victim deposits 500 tokens and must receive non-zero proportional shares
+    vm.startPrank(victim);
+    asset.approve(address(vault), 500e18);
+    uint256 shares = vault.deposit(500e18, victim);
+    vm.stopPrank();
+
+    assertGt(shares, 0, "Victim diluted to zero shares");
+    assertGe(vault.previewRedeem(shares), 499e18, "Excessive rounding loss");
+}
+```
+
+### Cross-chain signature replay and proxy takeover tests
+
+- **Cross-chain replay:** Sign an [EIP-712](/docs/build/eip712-signatures) digest with `chainId = {{coral.chainId}}` (Coral Testnet), set `vm.chainId({{mainnet.chainId}})` (Mainnet), and assert verification reverts.
+- **Expired deadlines & malleability:** Pass `block.timestamp > deadline` and flipped-`s` ECDSA signatures (`n - s`, `v ^ 1`) to verify OpenZeppelin `ECDSA` rejects both.
+- **Unprotected proxy implementation:** Call `initialize(...)` directly on the deployed implementation contract (not the proxy) and assert it reverts due to `_disableInitializers()`. See [Upgradeable contracts](/docs/build/upgradeable-contracts).
+
+## 3. Static analysis (`Slither` and `Aderyn`)
+
+Run static analyzers locally and on pull requests to catch issues before dynamic testing:
+
+```bash title="Run Slither and Aderyn"
+# Slither (ignore third-party dependencies to reduce noise)
+slither . --filter-paths "node_modules|lib|test" --fail-high
+
+# Aderyn (Rust-based Solidity AST analyzer)
+aderyn .
+```
+
+Pay extra attention to detectors that affect MST deployments:
+
+| Detector / Pattern | Why it matters on MST |
+| --- | --- |
+| `tx-origin` | Breaks safely with smart accounts and relays; always use `msg.sender`. |
+| `weak-prng` (`block.prevrandao` / `blockhash`) | `block.prevrandao` returns `2` on in-turn Parlia blocks and is not random. |
+| `costly-loop` / unbounded array iteration | Can lock functions permanently above MST's `16,777,216` per-tx gas cap. |
+| `unchecked-lowlevel` / `arbitrary-send-eth` | `.call{value: ...}("")` return booleans must always be checked. |
+| `delegatecall-loop` / missing storage gaps | Breaks UUPS / upgradeable proxy layouts during upgrades. |
+
+Triage legitimate false positives explicitly in `slither.config.json` with a comment explaining why, rather than ignoring all warnings globally.
+
+## 4. Differential, coverage-guided, and symbolic checks
+
+Step up to specialized verification when building DeFi math libraries, AMMs, bridges, or custom Osaka assembly:
+
+- **Differential testing (Foundry):** Compare an optimized implementation (such as an Osaka `CLZ` bit-math helper or fixed-point routine) against a simple reference Solidity function over edge values (`0`, `1`, `2**128`, `type(uint256).max`) to prove identical results.
+- **Coverage-guided fuzzing (`Echidna` / `Medusa`):** Guided fuzzers mutate inputs toward unexplored branches when pure random invariant calls stall on narrow `require` preconditions:
+  ```bash
+  echidna . --contract VaultEchidna --test-mode assertion
+  ```
+- **Symbolic execution (`Halmos`):** Write `check_*` Foundry-compatible tests that mathematically verify properties across **all** possible 256-bit inputs rather than random samples:
+  ```bash
+  halmos --contract VaultSymbolicTest
+  ```
+
+## 5. Branch coverage and mutation testing
+
+Line coverage tells you which lines executed, not whether assertions actually verify behavior. A test that calls `withdraw()` without asserting balances or revert conditions can still show 100% line coverage.
+
+```bash title="Generate branch and line coverage report"
+forge coverage --report lcov
+```
+
+To audit your test suite quality, run **mutation testing** (for example with `gambit` or `vertigo`) on critical contracts: the tool introduces small faults (flipping `>=` to `>`, deleting a `require` or `nonReentrant` modifier) and verifies that at least one test fails for every mutant. Any surviving mutant marks a missing test assertion.
+
+## 6. Security CI pipeline gate
+
+Automate formatting, invariant suites, and static analysis on every pull request before running your [Pre-Mainnet launch checklist](/docs/production/mainnet-checklist):
+
+```yaml title=".github/workflows/security.yml"
+name: Security Checks
+on: [pull_request]
+
+jobs:
+  foundry-and-slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Check formatting and build (Osaka target)
+        run: |
+          forge fmt --check
+          forge build
+
+      - name: Run unit, fuzz, and invariant tests
+        run: forge test --gas-report
+
+      - name: Run Slither static analysis
+        uses: crytic/slither-action@v0.4.0
+        with:
+          target: .
+          slither-args: '--filter-paths "node_modules|lib|test" --fail-high'
+```
+
+## What's next
+
+<Cards>
+  <Card title="Security best practices" href="/docs/build/security-best-practices" description="Defensive Solidity patterns and MST-specific execution rules." />
+  <Card title="Pre-Mainnet launch checklist" href="/docs/production/mainnet-checklist" description="Track security, custody, and operational sign-off before Mainnet." />
+  <Card title="Audit readiness" href="/docs/enterprise/audit-readiness" description="Prepare architecture and compliance documentation for external auditors." />
+</Cards>

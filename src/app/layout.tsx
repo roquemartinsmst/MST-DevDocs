@@ -4,7 +4,6 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { appName, siteUrl } from '@/lib/shared';
-import { FloatingBuddyButton } from '@/components/header/header-actions';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -52,7 +51,6 @@ export default function Layout({ children }: LayoutProps<'/'>) {
         )}
         <RootProvider theme={{ defaultTheme: 'light', enableSystem: false }}>
           {children}
-          <FloatingBuddyButton />
         </RootProvider>
       </body>
     </html>

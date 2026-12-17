@@ -16,6 +16,8 @@ Quick reference for terms used across MST Chain guides. Each row links to the pa
 | **EOA** | Externally-owned account controlled by a private key or wallet extension (MetaMask, BridgeKey). Only EOAs can initiate transactions. | [Accounts](/docs/understand/accounts) |
 | **Contract account** | An address controlled by immutable deployed Solidity bytecode rather than a private key. | [Accounts](/docs/understand/accounts) |
 | **Seed phrase / private key** | Your secret 12/24-word recovery phrase (or 64-hex-char key) that signs transactions. Never share or paste it into any site. | [Accounts](/docs/understand/accounts) |
+| **SARAL** | Upcoming MST protocol for self-custody wallets with a familiar login and no seed phrase. | [SARAL](/docs/understand/saral) |
+| **Post-quantum signature** | A signature designed to stay secure against large quantum computers. Planned for MST, not live. | [Quantum readiness](/docs/understand/quantum-readiness) |
 | **Nonce** | Sequential counter (`0, 1, 2…`) on every transaction sent by an EOA to prevent replay attacks. | [Transactions](/docs/understand/transactions) |
 
 ## Networks, blocks, and explorers
@@ -35,6 +37,8 @@ Quick reference for terms used across MST Chain guides. Each row links to the pa
 | --- | --- | --- |
 | **EVM** | Ethereum Virtual Machine, the deterministic runtime that executes smart contract bytecode identically on every MST node. | [The EVM & opcodes](/docs/understand/evm-and-opcodes) |
 | **Osaka** | The EVM rule set running on Mainnet and Coral, adding the `16,777,216` gas-per-tx cap, `CLZ`, `P256VERIFY` passkeys, and EIP-7702. | [Osaka changes](/docs/understand/osaka) |
+| **FortunX** | MST oracle that sends signed random numbers to smart contracts. | [FortunX](/docs/understand/fortunx) |
+| **Wasmify** | MST protocol in design that would run contract logic off-chain as WebAssembly and verify a proof on-chain. | [Wasmify](/docs/understand/wasmify) |
 | **Bytecode** | Compiled machine instructions stored on-chain when a contract is deployed. | [Smart contract basics](/docs/build/smart-contract-basics) |
 | **ABI** | JSON interface describing a contract's functions, arguments, events, and custom errors so apps and explorers can talk to it. | [Smart contract basics](/docs/build/smart-contract-basics) |
 | **Gas (`gasLimit` / `gasUsed`)** | Unit measuring EVM work. `gasLimit` is your max budget; you only pay `gasUsed × gasPrice` (unused gas is refunded on success). | [Gas model](/docs/understand/gas) |

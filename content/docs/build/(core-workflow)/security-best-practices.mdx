@@ -14,7 +14,7 @@ Smart contracts on MST Mainnet are public and immutable from the moment they are
 Generic Ethereum checklists overlook four traits specific to MST Mainnet and Coral Testnet:
 
 1. **Gas-cap denial of service (`16,777,216` limit)**: even though a block fits 30M gas, any single transaction exceeding **16,777,216 gas** reverts on Osaka networks. Loops over growing arrays (payout lists, reward claims, participant registries) that work in tests or on Legacy Testnet (`55M` block limit) will permanently lock once state grows. Always use **pull payouts** and **bounded batching**. See [Working within the 16.7M gas cap](/docs/build/gas-cap-patterns).
-2. **`block.prevrandao` is NOT random**: under Parlia PoSA, `block.prevrandao` (`DIFFICULTY`) returns `2` on in-turn blocks, and `blockhash` can be biased or predicted. Never use them for lotteries, mint traits, or winner selection. Use a **commit-reveal** scheme or an **external VRF oracle**.
+2. **`block.prevrandao` is NOT random**: under Parlia PoSA, `block.prevrandao` (`DIFFICULTY`) returns `2` on in-turn blocks, and `blockhash` can be biased or predicted. Never use them for lotteries, mint traits, or winner selection. Use a **commit-reveal** scheme or an **external VRF oracle**. [FortunX](/docs/understand/fortunx) is MST's signed randomness oracle; read its trust model first.
 3. **3.0-second block cadence (`28,800` blocks/day)**: don't hard-code Ethereum's ~12 s block timing (`7,200` blocks/day) for timelocks, vesting cliffs, or auction windows. Prefer **`block.timestamp`** for calendar durations.
 4. **Settle off-chain actions only on `finalized`**: exchanges, bridges, and fiat settlement pipelines must wait for the **`finalized`** block tag (~1 block / ~3–6 s behind head on Mainnet) before crediting deposits or releasing assets.
 
@@ -86,6 +86,7 @@ When verifying off-chain authorizations on-chain:
 ## What's next
 
 <Cards>
+  <Card title="Advanced security testing" href="/docs/build/security-testing" description="Stateful invariants, exploit simulations, Slither/Aderyn, and CI gates." />
   <Card title="Pre-Mainnet launch checklist" href="/docs/production/mainnet-checklist" description="Interactive launch readiness checklist before deploying to Mainnet." />
   <Card title="Gas optimization" href="/docs/build/gas-optimization" description="Storage packing, transient storage, calldata, and Foundry gas profiling." />
   <Card title="Monitoring and alerting" href="/docs/production/monitoring" description="Watch critical contract events and reverted transactions live." />

@@ -3,10 +3,12 @@ title: Architecture and the life of a transaction
 description: How MST Chain is put together, following one transaction from your wallet to fast finality.
 type: explanation
 icon: Workflow
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-17"
 ---
 
 MST Chain is a public, **EVM-compatible Layer 1** built by Masterstroke Technosoft. It runs a Geth-derived execution client, uses **Parlia Proof of Staked Authority (PoSA)** consensus, and executes contracts with the **Osaka** EVM rule set on Mainnet.
+
+In plain terms, **Layer 1** means MST is an independent base blockchain (not built on top of another chain), and **EVM-compatible** means it executes the same smart-contract instruction set as Ethereum. Existing Solidity contracts, wallets, and developer tools work without rewriting your stack.
 
 ## The building blocks
 
@@ -45,7 +47,7 @@ A bounded **active validator set** takes turns producing blocks. Mainnet current
 
 ### 5. Execution
 
-Every full node re-executes the block's transactions in the EVM and checks that it computes the same `stateRoot`, `receiptsRoot` and `logsBloom` as the header. Execution follows the Osaka rules on Mainnet. See [Osaka EVM changes](/docs/understand/osaka).
+Every full node re-executes the block's transactions in the EVM and checks that it computes the same `stateRoot`, `receiptsRoot` and `logsBloom` as the header. Execution follows the Osaka rules on Mainnet. See [Osaka EVM changes](/docs/understand/osaka). [Wasmify](/docs/understand/wasmify), a protocol in design, would let validators check a proof instead for some workloads.
 
 ### 6. Finality
 

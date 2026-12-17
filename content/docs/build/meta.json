@@ -6,6 +6,7 @@
   "pages": [
     "create-mst-app",
     "(basics)",
+    "(tokens)",
     "(core-workflow)",
     "(applications)",
     "(advanced)",

@@ -5,10 +5,6 @@
     "blockchain-basics",
     "smart-contract-basics",
     "solidity",
-    "deploy-a-token",
-    "deploy-an-nft",
-    "tokens-and-transfers",
-    "erc4626-vaults",
     "glossary"
   ]
 }

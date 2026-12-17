@@ -1,0 +1,182 @@
+---
+title: Use FortunX in your contract
+description: Build a prize draw that requests a random number from FortunX, receives it in a callback and handles late answers and failed callbacks.
+type: how-to
+icon: Plug
+networks: [legacy]
+lastReviewed: "2026-12-17"
+---
+
+In this guide you'll deploy a small prize draw on Legacy Testnet. People enter, the owner starts the draw, and FortunX sends back the random number that picks the winner.
+
+**You need:** a wallet with Legacy Testnet (chain ID `{{legacy.chainId}}`) [added](/docs/start-here/add-to-wallet) and some [test tokens](/docs/start-here/faucet). New to FortunX? Read the [overview](/docs/understand/fortunx) first.
+
+<Steps>
+<Step>
+
+### Create the contract
+
+Open [Remix](https://remix.ethereum.org) and create `PrizeDraw.sol`:
+
+```solidity title="PrizeDraw.sol"
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+interface IVRFCoordinator {
+    struct Request {
+        uint256 requestId;
+        address requester;
+        address callbackContract;
+        bytes32 seed;
+        uint32 numWords;
+        uint256[] randomWords;
+        bytes32 proofHash;
+        uint256 createdAt;
+        uint256 fulfilledAt;
+        uint8 status; // 0 = pending, 1 = fulfilled
+    }
+
+    function requestRandomness(bytes32 seed, uint32 numWords, address callbackContract)
+        external
+        returns (uint256 requestId);
+    function getRequest(uint256 requestId) external view returns (Request memory);
+    function isExpired(uint256 requestId) external view returns (bool);
+}
+
+abstract contract VRFConsumerBase {
+    address public vrfCoordinator;
+
+    constructor(address coordinator) {
+        vrfCoordinator = coordinator;
+    }
+
+    function rawFulfillRandomness(uint256 requestId, uint256[] calldata randomWords) external {
+        require(msg.sender == vrfCoordinator, "Only coordinator");
+        fulfillRandomness(requestId, randomWords);
+    }
+
+    function fulfillRandomness(uint256 requestId, uint256[] calldata randomWords) internal virtual;
+}
+
+contract PrizeDraw is VRFConsumerBase {
+    address public immutable owner;
+    address[] public entries;
+    mapping(address => bool) public entered;
+
+    uint256 public requestId; // 0 until the draw starts
+    uint256 public attempts;
+    address public winner;
+
+    event DrawStarted(uint256 indexed requestId);
+    event WinnerPicked(address indexed winner);
+
+    constructor(address coordinator) VRFConsumerBase(coordinator) {
+        owner = msg.sender;
+    }
+
+    function enter() external {
+        require(requestId == 0, "Entries closed");
+        require(!entered[msg.sender], "Already entered");
+        entered[msg.sender] = true;
+        entries.push(msg.sender);
+    }
+
+    /// Starts the draw, or asks again if the last request expired.
+    function startDraw() external {
+        require(msg.sender == owner, "Only owner");
+        require(entries.length > 0, "No entries");
+        require(winner == address(0), "Already drawn");
+
+        IVRFCoordinator coordinator = IVRFCoordinator(vrfCoordinator);
+        require(requestId == 0 || coordinator.isExpired(requestId), "Draw in progress");
+
+        bytes32 seed = keccak256(abi.encode(address(this), ++attempts));
+        requestId = coordinator.requestRandomness(seed, 1, address(this));
+        emit DrawStarted(requestId);
+    }
+
+    function fulfillRandomness(uint256 id, uint256[] calldata randomWords) internal override {
+        require(id == requestId, "Unknown request");
+        require(randomWords.length == 1, "Wrong length");
+        _pickWinner(randomWords[0]);
+    }
+
+    /// Finishes the draw from the stored answer if the callback failed.
+    function finishDraw() external {
+        require(requestId != 0, "Not started");
+        IVRFCoordinator.Request memory r = IVRFCoordinator(vrfCoordinator).getRequest(requestId);
+        require(r.status == 1 && r.randomWords.length == 1, "No answer yet");
+        _pickWinner(r.randomWords[0]);
+    }
+
+    function _pickWinner(uint256 word) private {
+        require(winner == address(0), "Already drawn");
+        winner = entries[word % entries.length];
+        emit WinnerPicked(winner);
+    }
+}
+```
+
+</Step>
+<Step>
+
+### Compile
+
+In **Solidity Compiler**, choose version `0.8.28` or later. Under **Advanced Configurations**, set **EVM version** to `{{legacy.evmVersion}}`, then compile.
+
+</Step>
+<Step>
+
+### Deploy
+
+In **Deploy & Run Transactions**, connect your wallet and check that it shows chain ID `{{legacy.chainId}}`. Select the **PrizeDraw** contract and pass the `VRFCoordinator` address (`<VRF_COORDINATOR_ADDRESS>`) to the constructor.
+
+</Step>
+<Step>
+
+### Run a draw
+
+1. Call `enter` from one or more accounts.
+2. Call `startDraw` from the account that deployed the contract. Entries are now closed.
+3. Read `winner`. It stays at the zero address until the answer arrives in a later transaction.
+
+To follow along, open your contract on [the explorer]({{legacy.explorer}}) and look for the `WinnerPicked` event.
+
+</Step>
+</Steps>
+
+## If the winner doesn't appear
+
+Read `requestId` from your contract, then call `getRequest` on the coordinator with that ID:
+
+| What you see | What to do |
+| --- | --- |
+| `status` is `0` and less than an hour has passed | Wait. The request is still open. |
+| `status` is `0` and `isExpired` returns `true` | Call `startDraw` again to make a new request |
+| `status` is `1` but `winner` is still empty | The callback failed. Call `finishDraw` to use the stored answer. |
+
+## Why the contract is written this way
+
+- **Entries close before the request**, so nobody can join once a number is on its way.
+- **The request ID is checked**, because anyone can create a request that names your contract as the receiver.
+- **The owner can't ask again while a valid request is open**, so they can't keep redrawing until they like the result.
+- **The callback does very little**, which makes it less likely to fail.
+- **Each attempt gets a new seed**, built from the contract address and a counter.
+
+## Customize this pattern
+
+Adjust `PrizeDraw` for different randomness needs without changing the request/callback structure:
+
+| Use case | What to change |
+| --- | --- |
+| **Multiple random numbers** | Increase `numWords` in `requestRandomness(seed, numWords, address(this))` and update the `randomWords.length == 1` checks in `fulfillRandomness` and `finishDraw`. |
+| **Bounded range (dice, traits, tiers)** | Map each `uint256` word with modulo: `word % n` gives `0` to `n - 1`, and `(word % 6) + 1` gives `1` to `6`. |
+| **Multiple unique winners** | Request multiple `randomWords` and swap-and-pop each selected address out of `entries` before picking the next winner so nobody wins twice. |
+| **Concurrent draws** | Replace the single `requestId` state variable with a `mapping(uint256 => Draw)` keyed by the ID returned from `requestRandomness`. |
+
+## What's next
+
+<Cards>
+  <Card title="FortunX contract reference" href="/docs/understand/fortunx/reference" description="Every function, event and error, plus a signature check." />
+  <Card title="Testing and forking" href="/docs/build/testing-and-forking" description="Test callbacks against live network state." />
+</Cards>

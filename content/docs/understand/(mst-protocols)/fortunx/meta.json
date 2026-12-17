@@ -1,0 +1,9 @@
+{
+  "title": "FortunX",
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "integrate",
+    "reference"
+  ]
+}

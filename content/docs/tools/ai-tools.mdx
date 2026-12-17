@@ -1,58 +1,131 @@
 ---
 title: AI-ready docs and coding agents
-description: Give Claude, Cursor, VS Code, Windsurf or any LLM accurate MST context through /llms.txt, Markdown pages, the docs MCP server and Agent Skill Packs.
+description: Connect Claude, Cursor, VS Code, Windsurf, or any LLM to live MST Chain docs via MCP, Agent Skill Packs, /llms.txt, and Markdown endpoints.
 type: how-to
 icon: Bot
-lastReviewed: "2026-12-16"
+lastReviewed: "2026-12-17"
 ---
 
-AI coding assistants write better MST code when they read these docs instead of guessing. Pick the integration your tool supports.
+AI coding assistants write accurate MST Chain code when they read verified documentation and network parameters instead of guessing from generic Ethereum defaults. Choose the setup that matches your workflow.
 
-<ConnectAIToolsPanel />
+## Which integration to use
 
-## /llms.txt and /llms-full.txt
-
-| URL | Contains |
-| --- | --- |
-| [`/llms.txt`](/llms.txt) | Index of every page with title and description, the [llms.txt](https://llmstxt.org) convention |
-| [`/llms-full.txt`](/llms-full.txt) | Every page concatenated as Markdown, ready to paste into a model's context |
-
-Both are regenerated on every build, so network values match the live registry.
-
-## Markdown for any page
-
-Append `.md` to any docs URL to get clean Markdown:
-
-```bash
-curl -s https://docs.mstblockchain.com/docs/start-here/networks.md
-```
-
-Every page header also has **Copy Markdown** and **Open in…** actions that send the page to Claude or ChatGPT as context. Agents that send `Accept: text/markdown` receive Markdown automatically.
+| Option | Best for | Setup |
+| --- | --- | --- |
+| [**MST docs MCP server**](#mst-docs-mcp-server) | Live documentation search and retrieval inside coding agents | Add `https://mcp.mstblockchain.com/sse` to your client |
+| [**Agent Skill Pack**](#agent-skill-pack) | Persistent MST Chain rules loaded into every chat and edit | Drop `mst.cursorrules` or `mst-agent-rules.md` into your repo |
+| [**`llms.txt` and Markdown**](#llmstxt-and-markdown-endpoints) | Pasting full docs into prompts or feeding custom pipelines | Fetch `/llms.txt`, `/llms-full.txt`, or `<url>.md` |
 
 ## MST docs MCP server
 
-The [Model Context Protocol](https://modelcontextprotocol.io) server at `https://mcp.mstblockchain.com/sse` gives assistants search and retrieval over the MST documentation. It uses **OAuth**. MCP clients that support remote servers open a browser window to authorize on first use, so you don't paste any credentials into config files.
+The [Model Context Protocol](https://modelcontextprotocol.io) server at `https://mcp.mstblockchain.com/sse` lets AI assistants search and read MST Chain documentation directly on demand using three tools: `list_documents`, `read_document`, and `search_documents`.
 
-Configuration snippets for Claude Code, Cursor, VS Code and Windsurf are in the panel above.
+<Tabs items={['Claude Code', 'Cursor', 'VS Code', 'Windsurf', 'Claude.ai']} groupId="ai-mcp-client" persist>
+<Tab value="Claude Code">
 
-### Connecting in Claude.ai (browser)
+Run this command in your terminal to register the remote MCP server:
+
+```bash
+claude mcp add --transport sse mst-docs https://mcp.mstblockchain.com/sse
+```
+
+</Tab>
+<Tab value="Cursor">
+
+Add the server to `.cursor/mcp.json` in your project (or global Cursor settings):
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "mst-docs": {
+      "url": "https://mcp.mstblockchain.com/sse"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="VS Code">
+
+Add the server to `.vscode/mcp.json` in your workspace:
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "mst-docs": {
+      "type": "sse",
+      "url": "https://mcp.mstblockchain.com/sse"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Windsurf">
+
+Add the server to `~/.codeium/windsurf/mcp_config.json`:
+
+```json title="~/.codeium/windsurf/mcp_config.json"
+{
+  "mcpServers": {
+    "mst-docs": {
+      "serverUrl": "https://mcp.mstblockchain.com/sse"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Claude.ai">
 
 1. Open Claude.ai and go to **Settings → Connectors** (or **MCP Apps**).
 2. Click **Add MCP Server** (or **Connect New MCP**).
 3. Enter `https://mcp.mstblockchain.com/sse` as the server URL and name it `mst-mcp`.
-4. Complete the browser OAuth prompt to authorize and activate the documentation tools (`list_documents`, `read_document`, `search_documents`). Never paste static credentials into shared config files.
+4. Complete the browser prompt on first use to authorize and enable `list_documents`, `read_document`, and `search_documents`. Never paste static credentials into shared config files.
+
+</Tab>
+</Tabs>
 
 ## Agent Skill Pack
 
-[Download `mst.cursorrules`](/skill-packs/mst.cursorrules) and place it in your repo root (Cursor reads `.cursorrules`), or paste it into your agent's rules or system prompt. It's generated from the network registry and tells the assistant:
+Drop a generated MST Chain rules file into your repository so your assistant enforces chain-specific constraints automatically without needing a prompt reminder every session:
 
-- chain IDs, RPCs, explorers and `evmVersion` per network,
-- the 16,777,216 per-transaction gas cap and other Osaka rules,
-- MST-specific pitfalls (randomness, missing Multicall3, Blockscout verification),
-- the non-custodial rule: never generate code that asks users for private keys.
+<Cards>
+  <Card
+    title="Download mst.cursorrules"
+    href="/skill-packs/mst.cursorrules"
+    description="Place in your repo root as .cursorrules for Cursor, Windsurf, or IDE rule files."
+  />
+  <Card
+    title="Download mst-agent-rules.md"
+    href="/skill-packs/mst-agent-rules.md"
+    description="AGENTS.md-compatible rules file for Claude Code, Codex, and general coding agents."
+  />
+</Cards>
 
-The same content is also available as [`AGENTS.md`-style rules](/skill-packs/mst-agent-rules.md).
+Both files are generated directly from the portal's network registry and include:
+
+- Official chain IDs, RPC URLs, explorers, and `evmVersion` targets per network.
+- Osaka rules, including the **16,777,216** per-transaction gas cap.
+- MST-specific pitfalls (`block.prevrandao`, missing canonical Multicall3, Blockscout contract verification).
+- Non-custodial safety rules so generated code never requests or handles user private keys improperly.
+
+## `llms.txt` and Markdown endpoints
+
+Every docs page is also served in plain Markdown so models and scripts can read clean text without HTML chrome:
+
+| Endpoint | Contents |
+| --- | --- |
+| [`/llms.txt`](/llms.txt) | Index of every page with title and description following the [llms.txt](https://llmstxt.org) convention |
+| [`/llms-full.txt`](/llms-full.txt) | Full documentation corpus concatenated as Markdown for pasting directly into a model context |
+| `https://docs.mstchain.com/docs/<page>.md` | Clean Markdown for any individual page |
+
+```bash title="Fetch any page as Markdown"
+curl -s https://docs.mstchain.com/docs/start-here/networks.md
+```
+
+Every documentation page also includes **Copy Markdown** and **Open in…** buttons in the header to send the current page straight to Claude or ChatGPT. Clients sending `Accept: text/markdown` receive Markdown automatically.
 
 ## AI crawlers
 
-The portal's `robots.txt` allows known AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others), so public models learn current MST facts.
+The portal's [`robots.txt`](/robots.txt) explicitly allows major AI indexing crawlers (`GPTBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, and others) across the docs and `/llms.txt` endpoints so public models stay aligned with current MST Chain parameters.

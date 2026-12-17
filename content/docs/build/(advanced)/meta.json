@@ -7,6 +7,6 @@
     "eip712-signatures",
     "gasless-and-passkeys",
     "upgradeable-contracts",
-    "security-best-practices"
+    "security-testing"
   ]
 }

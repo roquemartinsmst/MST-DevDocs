@@ -1,0 +1,55 @@
+---
+title: FortunX overview
+description: FortunX provides signed oracle randomness for smart contracts on MST Chain with asynchronous callbacks, one-hour timeout protection, and on-chain verification.
+type: explanation
+icon: Dices
+networks: [mainnet, legacy]
+lastReviewed: "2026-12-17"
+---
+
+**FortunX** provides **signed oracle randomness** for smart contracts on MST Chain. Every node on a blockchain must compute the same deterministic result, so contracts cannot generate unpredictable random numbers natively. Values that look random are unsafe on MST Chain too: `block.prevrandao` returns `2` on in-turn blocks, and block hashes or timestamps can be predicted or influenced.
+
+FortunX brings random numbers in from an off-chain oracle, verifies the oracle's cryptographic signature on-chain, and delivers the verified result to your contract in a callback while recording the request, values, and signature hash on-chain.
+
+## Key properties
+
+- **Verifiable on-chain:** Every request, answer, and signature hash is logged on-chain so anyone can verify the oracle's signature independently.
+- **Asynchronous callback delivery:** Results arrive in a follow-up transaction through `rawFulfillRandomness`.
+- **One-hour timeout protection:** Unanswered requests expire after 1 hour (`3600` seconds), preventing contracts from getting stuck indefinitely.
+
+## What you can use it for
+
+- **Games and tabletop apps:** Loot drops, dice rolls, card shuffles, and fair matchmaking.
+- **NFTs:** Trait assignment at mint or reveal and edition rarity.
+- **Draws and lotteries:** Selecting winners from an entry list with public on-chain auditability.
+- **DeFi and tournaments:** Fair queue ordering, reward distribution, and bracket seeding.
+- **Governance and audits:** Choosing committees, reviewers, or statistical samples at random.
+
+## How a request works
+
+<FortunXFlow />
+
+1. **Your contract asks:** It calls `requestRandomness` with a unique seed, how many `uint256` numbers it needs, and the callback contract address.
+2. **The coordinator records the request:** It assigns a sequential request ID and emits `RandomnessRequested`.
+3. **The oracle generates the numbers:** The off-chain oracle watches the event and picks the requested values.
+4. **The oracle signs the answer:** It signs the request ID, seed, and hashed output words.
+5. **The coordinator checks the signature:** Wrong signatures, already-fulfilled requests, and requests older than 1 hour are rejected.
+6. **Your contract receives the numbers:** The coordinator delivers the array through `rawFulfillRandomness`.
+
+Because delivery happens in a **later transaction** (usually within a few blocks), your contract should hold a waiting state between requesting and receiving randomness.
+
+## Design rules
+
+- **Close entries before you ask:** Nobody should be able to join, leave, or modify entries while a request is pending.
+- **Match every answer to a request ID:** Verify the callback ID was created by your contract and ignore anything else.
+- **Use a fresh seed every time:** The coordinator does not reject repeated seeds. Hash your contract address with an incrementing counter rather than `block.prevrandao`.
+- **Keep the callback minimal:** If your callback reverts, the coordinator still marks the request as fulfilled (`callbackSuccess = false`) and won't retry. Add a fallback read via `getRequest` (see [When a callback fails](/docs/understand/fortunx/reference#when-a-callback-fails)).
+- **Handle missed answers:** Requests expire after 1 hour, so allow retries after `isExpired` returns `true`.
+
+## What's next
+
+<Cards>
+  <Card title="Use FortunX in your contract" href="/docs/understand/fortunx/integrate" description="Build a prize draw that requests and receives a random number." />
+  <Card title="FortunX contract reference" href="/docs/understand/fortunx/reference" description="Functions, events, errors and how to check a signature yourself." />
+  <Card title="Security best practices" href="/docs/build/security-best-practices" description="MST-specific rules, including why block values aren't random." />
+</Cards>

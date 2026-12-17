@@ -5,12 +5,12 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const contentDir = path.join(root, 'content/docs');
 
-async function walk(dir) {
+async function walk(dir, exts = ['.mdx']) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...(await walk(p)));
-    else if (e.name.endsWith('.mdx')) out.push(p);
+    if (e.isDirectory()) out.push(...(await walk(p, exts)));
+    else if (exts.some((ext) => e.name.endsWith(ext))) out.push(p);
   }
   return out;
 }
@@ -26,7 +26,7 @@ const pages = new Set(
 pages.add('/docs');
 
 // links that live in TSX components too
-const extraSources = await walk(path.join(root, 'src')).catch(() => []);
+const extraSources = await walk(path.join(root, 'src'), ['.ts', '.tsx']).catch(() => []);
 let broken = 0;
 for (const f of [...files, ...extraSources]) {
   const text = await readFile(f, 'utf8');

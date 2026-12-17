@@ -3,10 +3,10 @@ title: Accounts and keys
 description: Externally-owned accounts vs contract accounts, how addresses are derived from keys, and how wallets relate to accounts.
 type: explanation
 icon: KeyRound
-lastReviewed: "2026-12-16"
+lastReviewed: "2026-12-17"
 ---
 
-MST uses Ethereum's account model. Every address is an **account** with a balance and a nonce. There are two kinds.
+MST uses Ethereum's account model. Every address is an **account** with a balance and a nonce. Unlike Web2 accounts, there is no registration form, email, or server approval: generating a random key pair offline creates a valid address immediately, and that same address works on Mainnet and every testnet. There are two kinds of accounts.
 
 | | Externally-owned account (EOA) | Contract account |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ MST uses Ethereum's account model. Every address is an **account** with a balanc
 | `codeHash` | Hash of empty code | Hash of the bytecode |
 | `storageRoot` | Empty | Root of the contract's storage trie |
 
-You can inspect all of this, with Merkle proofs, using [`eth_getProof`](/docs/reference/json-rpc/eth-getproof).
+You can inspect all of this, with Merkle proofs, using [`eth_getProof`](/docs/reference/json-rpc/eth-getproof). Note that `nonce` tracks outgoing transactions on an EOA, whereas on a contract account it tracks how many child contracts that contract has deployed.
 
 ## From key to address
 
@@ -50,6 +50,6 @@ A wallet is software or hardware that **stores keys and signs**. It doesn't hold
 
 - **Recovery (seed) phrase:** Most wallets generate a 12- or 24-word phrase that acts as a human-readable master backup. From that single phrase, the wallet deterministically derives your private keys and addresses.
 - **What signing does:** When you confirm a transaction or message, your wallet uses your private key to produce a cryptographic signature. Anyone on the network can verify that signature against your public address, proving you authorized the action **without ever exposing your private key**.
-- **No "Forgot Password":** Because MST Chain is non-custodial, neither MST Chain nor any wallet provider stores your key or seed phrase. If you lose both, nobody can reset your password or recover the account.
+- **No "Forgot Password":** Because MST Chain is non-custodial, neither MST Chain nor any wallet provider stores your key or seed phrase. If you lose both, nobody can reset your password or recover the account. [SARAL](/docs/understand/saral), an upcoming MST protocol, aims to remove the seed phrase.
 
 Validators use a separate **consensus key** for signing blocks. It's different from any account key.

@@ -105,17 +105,6 @@ export function NetworkCard({ network: n }: { network: Network }) {
           <span className="text-fd-muted-foreground"> · solc ≥ {n.solidity.minVersion}</span>
           {n.solidity.notes && <p className="mt-1 text-xs text-fd-muted-foreground">{n.solidity.notes}</p>}
         </Row>
-        <Row label="Block time · gas">
-          <span>{n.blockTimeSeconds ? `${n.blockTimeSeconds.toFixed(1)} s` : '—'}</span>
-          <span className="text-fd-muted-foreground">
-            {' '}
-            · block gas limit {n.blockGasLimit ? n.blockGasLimit.toLocaleString('en-US') : 'pending'}
-            {n.txGasCap ? ` · per-tx cap ${n.txGasCap.toLocaleString('en-US')}` : ''}
-          </span>
-        </Row>
-        <Row label="Finality">
-          {n.finality ? <span className="text-sm">{n.finality.replaceAll('`', '')}</span> : <Pending />}
-        </Row>
         {n.kind === 'testnet' && (
           <Row label="Test tokens">
             {n.faucet ? (
@@ -140,19 +129,21 @@ export function NetworkCard({ network: n }: { network: Network }) {
             )}
           </Row>
         )}
-        <Row label="Canonical contracts">
-          <ul className="space-y-1">
-            {contracts.map((c) => {
-              const addr = (c.addresses as Record<string, string | null>)[n.id];
-              return (
-                <li key={c.key} className="flex flex-wrap items-center gap-2">
-                  <span className="w-40 text-xs text-fd-muted-foreground">{c.name}</span>
-                  {addr ? <Value value={addr} label={`${c.name} address`} /> : <Pending />}
-                </li>
-              );
-            })}
-          </ul>
-        </Row>
+        {contracts.length > 0 && (
+          <Row label="Canonical contracts">
+            <ul className="space-y-1">
+              {contracts.map((c) => {
+                const addr = (c.addresses as Record<string, string | null>)[n.id];
+                return (
+                  <li key={c.key} className="flex flex-wrap items-center gap-2">
+                    <span className="w-40 text-xs text-fd-muted-foreground">{c.name}</span>
+                    {addr ? <Value value={addr} label={`${c.name} address`} /> : <Pending />}
+                  </li>
+                );
+              })}
+            </ul>
+          </Row>
+        )}
       </dl>
     </section>
   );

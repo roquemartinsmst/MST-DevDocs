@@ -27,6 +27,8 @@ import { DocCodeBlock } from './ui/doc-code-block';
 import { RoleRouter } from './page/role-router';
 import { TxLifecycle } from './page/tx-lifecycle';
 import { KeyToAddress } from './page/key-to-address';
+import { WasmifyFlow } from './page/wasmify-flow';
+import { FortunXFlow } from './page/fortunx-flow';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -63,6 +65,8 @@ export function getMDXComponents(components?: MDXComponents) {
     RoleRouter,
     TxLifecycle,
     KeyToAddress,
+    WasmifyFlow,
+    FortunXFlow,
     ...components,
   } satisfies MDXComponents;
 }

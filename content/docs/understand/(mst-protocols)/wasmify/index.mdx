@@ -1,0 +1,58 @@
+---
+title: Wasmify overview
+description: Wasmify is a proposed MST Chain execution model that runs contract logic once off-chain as WebAssembly and lets validators verify a proof instead of repeating the work.
+type: explanation
+icon: Cpu
+networks: []
+lastReviewed: "2026-12-17"
+status: in-design
+---
+
+Wasmify is a proposed execution model for MST Chain designed to make complex smart contracts faster and more scalable without trading away trust. Instead of every validator re-running the same calculation, heavy contract logic runs **once off-chain** as WebAssembly at near-native speed, and validators check a compact cryptographic proof that the execution was honest.
+
+## The problem it addresses
+
+On MST Chain today, every full node re-executes every transaction in a block sequentially to verify that it reaches the same state. That shared re-execution guarantees trust, but creates four practical limits:
+
+| Today | Effect |
+| --- | --- |
+| Every node repeats the same work | Adding more nodes adds security, not computing capacity |
+| Transactions run sequentially | One heavy contract uses block capacity other apps could share |
+| The EVM interprets bytecode | Compute-heavy logic costs far more than native execution |
+| Per-transaction cap of 16,777,216 gas | Large computations must be [split into batches](/docs/build/gas-cap-patterns) or moved off-chain |
+
+## The idea in one example
+
+Suppose a contract needs to score 50,000 loan records. Today that work must be split across many transactions, and every node repeats all of it.
+
+With Wasmify, one machine (such as a user's device or an app server) scores the records locally, then submits the state update together with a cryptographic proof that the agreed program produced that result from the agreed inputs. Validators verify the proof and update state without scoring a single record themselves.
+
+## Compared with the EVM today
+
+| | MST EVM today | With Wasmify (design goal) |
+| --- | --- | --- |
+| Where the logic runs | On every full node | Locally on one machine (user device or app server) |
+| What validators do | Re-execute the contract | Verify a cryptographic proof |
+| Execution speed | Interpreted EVM bytecode | Near-native machine speed locally |
+| Contract language | Solidity | C++ compiled to WebAssembly |
+| Parallelism | Sequential per block | Proofs generated in parallel off-chain |
+| Why the result is trusted | Nodes independently get the same result | Proof mathematically verifies execution |
+
+## Built alongside the EVM
+
+Wasmify is **additive to the MST EVM**, not a replacement. Existing Solidity contracts, wallets, RPC tooling, and EVM workflows continue operating unchanged, while teams gain an option to offload heavy computation to WebAssembly where needed.
+
+## What it's meant to enable
+
+- **Enterprise and compute-heavy workloads:** Run complex supply-chain checks, financial settlements, risk models, and simulations that are impractical or hit the 16.7M gas cap today.
+- **Build in standard C++:** Open MST Chain development to teams using existing C++ codebases, libraries, and toolchains without requiring a new programming language.
+- **Higher throughput and less congestion:** Offload heavy execution so multiple machines generate proofs in parallel, freeing validators to verify compact proofs instead of re-running compute.
+
+Wasmify does not change block production cadence: on-chain state updates still settle in ~3-second blocks and wait for [Parlia finality](/docs/understand/consensus#fast-finality).
+
+## What's next
+
+<Cards>
+  <Card title="How Wasmify works" href="/docs/understand/wasmify/how-it-works" description="Follow a transaction step by step from C++ source to WebAssembly compilation, local execution, proving, and on-chain verification." />
+  <Card title="Working within the gas cap" href="/docs/build/gas-cap-patterns" description="Patterns for heavy computation that you can use on MST today." />
+</Cards>
