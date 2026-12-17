@@ -8,7 +8,7 @@ lastReviewed: "2026-12-17"
 
 A **transaction** is a message signed by an externally-owned account (EOA) that changes state. It can transfer MSTC, deploy a contract, or call one.
 
-If you are new to Web3, two basics explain how transactions behave:
+If you are new to Web3, three basics explain how transactions behave:
 
 - **Reads are not transactions:** Checking balances or calling `view` / `pure` contract functions happens locally on an RPC node (`eth_call`) with no signature and zero gas cost. Only state changes create transactions.
 - **All-or-nothing (atomic) execution:** A transaction either succeeds completely or reverts back to its starting state (though gas executed before the revert is still paid).
