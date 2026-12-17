@@ -32,7 +32,7 @@ const sections: { title: string; items: { id: string; text: string; href: string
     items: [
       { id: 'multisig', text: 'Admin / treasury roles transferred to a multisig (no single EOA owner)', href: '/docs/build/security-best-practices#3-access-control-and-privilege-hygiene' },
       { id: 'upgrade', text: 'If upgradeable: proxy admin secured, storage layout validated, upgrade runbook written', href: '/docs/build/security-best-practices#6-upgradeable-proxies-and-external-calls' },
-      { id: 'pause', text: 'Emergency pause tested and the responders know how to trigger it', href: '/docs/production/monitoring' },
+      { id: 'pause', text: 'Emergency pause tested and the responders know how to trigger it', href: '/docs/production/incident-response' },
       { id: 'secrets', text: 'Deployer keys live in a hardware wallet or secrets manager, never in the repo', href: '/docs/build/security-best-practices#3-access-control-and-privilege-hygiene' },
     ],
   },

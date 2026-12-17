@@ -1,10 +1,10 @@
 ---
 title: Deploy to Mainnet
-description: Production deployment to MST Mainnet with Hardhat or Foundry scripts, including chain-ID guards, secret handling, verification and post-deploy steps.
+description: Production deployment to MST Mainnet with Hardhat or Foundry scripts, including chain-ID guards, dry-run checks, secret handling, verification and post-deploy smoke tests.
 type: how-to
 icon: Rocket
 networks: [mainnet]
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 <Callout type="warn" title="Before you start">
@@ -16,9 +16,15 @@ Finish the [Pre-Mainnet checklist](/docs/production/mainnet-checklist). Deployme
 <Tabs items={['Hardhat', 'Foundry']} groupId="tool" persist>
 <Tab value="Hardhat">
 
+Store your Mainnet key in Hardhat's encrypted keystore (`npx hardhat vars set DEPLOYER_KEY`) instead of leaving raw keys in `.env`:
+
 ```js title="hardhat.config.js"
 require('@nomicfoundation/hardhat-toolbox');
-require('dotenv').config();
+const { vars } = require('hardhat/config');
+
+const deployerKey = vars.has('DEPLOYER_KEY')
+  ? vars.get('DEPLOYER_KEY')
+  : process.env.DEPLOYER_KEY;
 
 module.exports = {
   solidity: {
@@ -29,7 +35,7 @@ module.exports = {
     mstMainnet: {
       url: process.env.MST_RPC_URL ?? '{{mainnet.rpc}}',
       chainId: {{mainnet.chainId}},
-      accounts: process.env.DEPLOYER_KEY ? [process.env.DEPLOYER_KEY] : [],
+      accounts: deployerKey ? [deployerKey] : [],
     },
   },
   etherscan: {
@@ -87,6 +93,18 @@ async function main() {
 main().catch((e) => { console.error(e); process.exitCode = 1; });
 ```
 
+## Dry-run and gas budget
+
+Before broadcasting real transactions, simulate the full deployment against Mainnet state to confirm every step stays well below the **16,777,216** Osaka per-transaction gas cap and size your deployer `MSTC` balance (at `1 gwei`, `1,000,000 gas = 0.001 MSTC`):
+
+```bash title="Simulate Foundry deployment without --broadcast"
+forge script script/Deploy.s.sol --rpc-url mst_mainnet
+```
+
+```bash title="Check deployer MSTC balance"
+cast balance <DEPLOYER_ADDRESS> --ether --rpc-url {{mainnet.rpc}}
+```
+
 ## Deploy
 
 <Tabs items={['Hardhat', 'Foundry']} groupId="tool" persist>
@@ -114,10 +132,13 @@ Foundry writes a full record to `broadcast/Deploy.s.sol/{{mainnet.chainId}}/run-
 ## After deployment
 
 1. **Verify** every contract, and link proxies to their implementations on MSTScan.
-2. **Hand over ownership** to the multisig, then confirm on-chain that the deployer no longer has privileged roles.
+2. **Hand over ownership** to the multisig, then confirm on-chain at the `finalized` block tag that the deployer no longer holds admin privileges:
+   ```bash title="Confirm multisig ownership at finalized block"
+   cast call <CONTRACT> "owner()(address)" --block finalized --rpc-url {{mainnet.rpc}}
+   ```
 3. **Record** addresses, ABIs, the commit hash and the deployment block in your address book.
 4. **Tag** the release commit (`git tag v1.0.0-mainnet`).
-5. **Turn on monitoring**. See [Monitoring and alerting](/docs/production/monitoring).
+5. **Turn on monitoring & incident playbooks**. See [Monitoring and alerting](/docs/production/monitoring) and [Incident response](/docs/production/incident-response).
 6. **Test emergency controls**, for example pause/unpause from the multisig.
 
 <Callout title="Using create-mst-app?">

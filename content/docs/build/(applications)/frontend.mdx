@@ -4,10 +4,19 @@ description: Connect a React or Next.js app to MST using wagmi, viem, RainbowKit
 type: how-to
 icon: MonitorSmartphone
 networks: [coral, mainnet]
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 MST is a standard EVM chain. Define Mainnet and Coral Testnet once with `defineChain`, and every wallet library (**wagmi**, **RainbowKit**, **WalletConnect**, **ethers v6**) connects to **BridgeKey**, **MetaMask**, and mobile wallets out of the box.
+
+## How a dApp talks to MST
+
+If you are coming from traditional Web2 frontends, four steps govern how React interacts with the blockchain:
+
+1. **Reads need no wallet:** Calling `view` contract functions or reading balances runs over your configured HTTP RPC (`publicClient` / `useReadContract`) with zero user prompts or gas fees.
+2. **Writes ask the wallet to sign:** Changing on-chain state (`useWriteContract`) sends a transaction request to the user's connected BridgeKey or MetaMask extension so they review and sign it locally.
+3. **Wait for the receipt:** Submitting a transaction returns a hash immediately while it sits in `pending`. Use `useWaitForTransactionReceipt` before showing success or refreshing balances.
+4. **Never store keys in React:** Browser code only requests signatures from the user's wallet. Never embed private keys in `NEXT_PUBLIC_*` environment variables.
 
 ## 1. Define the chains
 

@@ -3,7 +3,7 @@ title: Blockchain basics (Web2 to Web3)
 description: A primer for developers new to blockchains, covering what changes moving from Web2 to Web3, the trade-offs, and where MST fits.
 type: explanation
 icon: GraduationCap
-lastReviewed: "2026-12-08"
+lastReviewed: "2026-12-16"
 ---
 
 If you build web apps today, most of what you know still applies. What changes is **where state lives and who can change it**.
@@ -45,6 +45,18 @@ Think of these as a spectrum, not absolutes. Real systems mix both.
 | High fees | 1 gwei gas price. A transfer costs 0.000021 MSTC. |
 | Developer friction | Full EVM compatibility: Solidity, Hardhat, Foundry, ethers, viem, MetaMask |
 | Scalability | Bounded validator set and 30M-gas blocks |
+
+## How the pieces fit together
+
+If you are new to Web3, it helps to separate the tools you interact with from the chain itself:
+
+| Component | What it actually does |
+| --- | --- |
+| **Validator & full nodes** | Independent servers running the Geth-derived client that verify transactions, store state, and seal blocks. |
+| **RPC endpoints** | The HTTP/WebSocket API door (`mariorpc`, `coralrpc`) your dApp or CLI calls to read state and broadcast signed transactions. |
+| **Wallets** | Software or hardware that stores your keys and signs transactions locally; balances live on-chain, not inside your browser extension. |
+| **Explorers (MSTScan)** | Read-only search engines that index public blocks, transactions, and verified contract source code. |
+| **Mainnet vs. Testnet** | Completely separate ledgers. Test tokens (`tMSTC`) and contracts deployed on Coral Testnet never appear on Mainnet or carry real value. |
 
 ## Hybrid apps
 

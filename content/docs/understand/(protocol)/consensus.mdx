@@ -3,7 +3,7 @@ title: Parlia PoSA consensus and finality
 description: How MST's validator set produces blocks every 3 seconds, how staking and slashing keep it honest, and what fast finality means for your app.
 type: explanation
 icon: ShieldCheck
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 MST uses **Parlia**, a **Proof of Staked Authority (PoSA)** consensus engine. PoSA combines two ideas:
@@ -27,6 +27,10 @@ At each height one validator is **in turn**. It orders transactions from its poo
 ### Epochs and set rotation
 
 The active set is recalculated periodically from staking and governance state held in system contracts. On Mainnet these include verified `StakeCredit` (`0x…2003`), `MSTGovernor` (`0x…2004`) and `GovToken` (`0x…2005`). See [Precompiles and system contracts](/docs/understand/precompiles).
+
+### On-chain DAO governance
+
+While active validator nodes handle day-to-day block production and finality, long-term protocol direction is governed through the **MST Chain DAO**. Participants holding or staking `MSTC` gain governance power to submit and vote on proposals (ranging from protocol upgrades and validator-set parameters to ChainBuilders ecosystem grant funding), executed transparently through on-chain governance contracts.
 
 ## Staking and slashing
 

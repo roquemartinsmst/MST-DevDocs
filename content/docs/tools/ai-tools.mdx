@@ -3,7 +3,7 @@ title: AI-ready docs and coding agents
 description: Give Claude, Cursor, VS Code, Windsurf or any LLM accurate MST context through /llms.txt, Markdown pages, the docs MCP server and Agent Skill Packs.
 type: how-to
 icon: Bot
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 AI coding assistants write better MST code when they read these docs instead of guessing. Pick the integration your tool supports.
@@ -34,6 +34,13 @@ Every page header also has **Copy Markdown** and **Open in…** actions that sen
 The [Model Context Protocol](https://modelcontextprotocol.io) server at `https://mcp.mstblockchain.com/sse` gives assistants search and retrieval over the MST documentation. It uses **OAuth**. MCP clients that support remote servers open a browser window to authorize on first use, so you don't paste any credentials into config files.
 
 Configuration snippets for Claude Code, Cursor, VS Code and Windsurf are in the panel above.
+
+### Connecting in Claude.ai (browser)
+
+1. Open Claude.ai and go to **Settings → Connectors** (or **MCP Apps**).
+2. Click **Add MCP Server** (or **Connect New MCP**).
+3. Enter `https://mcp.mstblockchain.com/sse` as the server URL and name it `mst-mcp`.
+4. Complete the browser OAuth prompt to authorize and activate the documentation tools (`list_documents`, `read_document`, `search_documents`). Never paste static credentials into shared config files.
 
 ## Agent Skill Pack
 

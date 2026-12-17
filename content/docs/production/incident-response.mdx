@@ -1,0 +1,60 @@
+---
+title: Incident and emergency response
+description: How to pause contracts, rotate compromised signer or relayer keys, clear stuck transactions, and recover quickly during a Mainnet incident.
+type: how-to
+icon: Siren
+networks: [mainnet]
+lastReviewed: "2026-12-16"
+---
+
+Even well-audited deployments need rehearsed recovery procedures before Mainnet launch. Keep these four actions documented in your release runbook and verify permissions on Coral Testnet before going live.
+
+## 1. Pause affected contracts (`Pausable`)
+
+If an exploit or accounting bug is detected, trigger `pause()` from your admin multisig immediately to freeze state-changing deposits, mints, or withdrawals while keeping emergency view calls working:
+
+```bash title="Verify pause state at finalized head (cast)"
+cast call <CONTRACT> "paused()(bool)" --block finalized --rpc-url {{mainnet.rpc}}
+```
+
+- Check on MSTScan (`{{mainnet.explorer}}`) that the `Paused(address account)` event appears in a `finalized` block.
+- Never restrict emergency withdrawals that users rely on unless an active drain requires full containment; document which functions carry `whenNotPaused`.
+
+## 2. Rotate a compromised key
+
+Never reuse a compromised deployer, admin, or relayer key. Rotate permissions on-chain first, then replace off-chain secrets:
+
+1. **Grant the replacement address** (`AccessControl`): from your admin multisig, call `grantRole(ROLE, newAddress)` first so there is zero gap in service.
+2. **Revoke the compromised address**: call `revokeRole(ROLE, compromisedAddress)` and confirm `hasRole(ROLE, compromisedAddress)` returns `false` at the `finalized` tag.
+3. **For `Ownable2Step` contracts**: initiate `transferOwnership(newMultisig)` from the current owner and execute `acceptOwnership()` from the new multisig.
+4. **Rotate off-chain relayer/KMS keys**: revoke the leaked key in your secrets manager, deploy a freshly funded relayer key with capped balance, and confirm via [Monitoring and alerting](/docs/production/monitoring) that `RoleGranted` / `RoleRevoked` alerts fire cleanly.
+
+## 3. Clear a stuck Mainnet transaction
+
+If a deployment or admin transaction stalls in `pending` (usually due to a nonce gap or underpriced gas):
+
+```bash title="Compare confirmed vs pending nonces"
+cast nonce <SENDER_ADDRESS> --rpc-url {{mainnet.rpc}}
+cast nonce <SENDER_ADDRESS> --block pending --rpc-url {{mainnet.rpc}}
+```
+
+To replace or cancel the blocking nonce, send a new transaction with the **exact same `nonce`** and a higher fee (for example `2 gwei` instead of `1 gwei`):
+
+```bash title="Cancel blocking nonce with a 0 MSTC self-transfer"
+cast send <SENDER_ADDRESS> --value 0 \
+  --nonce <STUCK_NONCE> --gas-price 2gwei \
+  --rpc-url {{mainnet.rpc}} --account mst-deployer
+```
+
+## 4. Fail over RPC and preserve evidence
+
+- **Switch traffic away from a degraded endpoint:** Ensure your app uses a `fallback(...)` transport with a dedicated RPC primary and official MST RPC secondary ([RPC reliability](/docs/production/rpc-reliability)).
+- **Protect users while investigating:** Put your frontend banner or relayer API into read-only maintenance mode if contract state is paused, rather than letting wallets submit transactions that will revert and waste gas.
+- **Record post-mortem evidence:** Save the offending transaction hash, block number, `eth_getTransactionReceipt`, and contract state before calling `unpause()`. Never call `unpause()` until a fix or parameter update is verified on a [Mainnet fork](/docs/build/testing-and-forking).
+
+## Related guides
+
+<Cards>
+  <Card title="Monitoring and alerting" href="/docs/production/monitoring" description="Detect Paused, RoleGranted, Upgraded events, finality lag, and low relayer balances." />
+  <Card title="Pre-Mainnet launch checklist" href="/docs/production/mainnet-checklist" description="Track security, custody, and operational readiness before deploying." />
+</Cards>

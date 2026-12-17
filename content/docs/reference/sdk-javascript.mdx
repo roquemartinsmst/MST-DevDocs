@@ -4,7 +4,7 @@ description: Reference for @mstblockchain/mst-sdk, a lightweight client, provide
 type: reference
 icon: FileCode
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 | | |
@@ -14,9 +14,22 @@ lastReviewed: "2026-12-11"
 | Dependency | `ethers` ^6.16 |
 | License | ISC |
 
+<Tabs items={['npm', 'pnpm']} groupId="pkg" persist>
+<Tab value="npm">
+
 ```bash
 npm install @mstblockchain/mst-sdk ethers
 ```
+
+</Tab>
+<Tab value="pnpm">
+
+```bash
+pnpm add @mstblockchain/mst-sdk ethers
+```
+
+</Tab>
+</Tabs>
 
 <Callout type="info" title="Package name">
 The package README shows `npm install blockchain-sdk` and `require('blockchain-sdk')`. The package is published on npm as **`@mstblockchain/mst-sdk`**, so install and import it by that name.
@@ -28,14 +41,34 @@ The SDK's `Client` takes a private key for signing. Use it in **backend services
 
 ## Quick start
 
-```js
-const { Client } = require('@mstblockchain/mst-sdk');
+Pass `{{coral.rpc}}` (Coral Testnet) or `{{mainnet.rpc}}` (Mainnet) as the RPC URL:
 
-const client = new Client('{{mainnet.rpc}}', process.env.PRIVATE_KEY);
+<Tabs items={['ESM / TypeScript', 'CommonJS']} groupId="js-module" persist>
+<Tab value="ESM / TypeScript">
+
+```ts
+import { Client } from '@mstblockchain/mst-sdk';
+
+const client = new Client('{{coral.rpc}}', process.env.PRIVATE_KEY);
 
 const balance = await client.provider.getBalance('0x…'); // wei
 const block = await client.provider.getBlockNumber();
 ```
+
+</Tab>
+<Tab value="CommonJS">
+
+```js
+const { Client } = require('@mstblockchain/mst-sdk');
+
+const client = new Client('{{coral.rpc}}', process.env.PRIVATE_KEY);
+
+const balance = await client.provider.getBalance('0x…'); // wei
+const block = await client.provider.getBlockNumber();
+```
+
+</Tab>
+</Tabs>
 
 ### Send MSTC
 
@@ -48,12 +81,77 @@ const txHash = await client.signer.sendNative(to, amount);
 const receipt = await client.provider.waitForTransaction(txHash);
 ```
 
-### Deploy a contract
+### Send an MEP-20 token
 
 ```js
-const txHash = await client.signer.deploy(abi, bytecode, ['constructor arg']);
+const tokenAddress = '0x…';
+const to = '0x…';
+const amount = '100000000000000000000'; // 100 tokens (assuming 18 decimals)
+
+const gas = await client.signer.estimateGas('sendToken', [tokenAddress, to, amount]);
+const txHash = await client.signer.sendToken(tokenAddress, to, amount);
+const receipt = await client.provider.waitForTransaction(txHash);
+```
+
+### Deploy a contract
+
+Load `abi` and `bytecode` from your compiled Hardhat or Foundry artifact JSON:
+
+```js
+import fs from 'node:fs';
+
+const artifact = JSON.parse(
+  fs.readFileSync('artifacts/contracts/MyContract.sol/MyContract.json', 'utf8'),
+);
+
+const txHash = await client.signer.deploy(
+  artifact.abi,
+  artifact.bytecode,
+  ['constructor arg'],
+);
 const receipt = await client.provider.waitForTransaction(txHash);
 console.log('Deployed at', receipt.contractAddress);
+```
+
+### Read or call an existing contract
+
+`Client` wraps native transfers, MEP-20 transfers, and contract deployment. To call view functions or custom write methods on an already deployed contract, use `ethers` v6 directly:
+
+```js
+import { Contract, JsonRpcProvider, formatUnits } from 'ethers';
+
+const provider = new JsonRpcProvider('{{coral.rpc}}', {{coral.chainId}});
+const token = new Contract(
+  '0xYourTokenAddress',
+  ['function decimals() view returns (uint8)', 'function balanceOf(address) view returns (uint256)'],
+  provider,
+);
+
+const [decimals, raw] = await Promise.all([token.decimals(), token.balanceOf('0x…')]);
+console.log('Balance:', formatUnits(raw, decimals));
+```
+
+### Error handling
+
+Wrap RPC and signing calls in `try / catch` to separate transport problems from wallet or on-chain validation failures (such as hitting MST's `16,777,216` gas cap):
+
+```js
+import { ProviderError, TransactionError, WalletError } from '@mstblockchain/mst-sdk';
+
+try {
+  const txHash = await client.signer.sendNative(to, amount);
+  await client.provider.waitForTransaction(txHash);
+} catch (err) {
+  if (err instanceof WalletError) {
+    console.error('Check PRIVATE_KEY format or signer setup:', err.message);
+  } else if (err instanceof TransactionError) {
+    console.error('Transaction rejected or reverted:', err.message);
+  } else if (err instanceof ProviderError) {
+    console.error('RPC connection or node error:', err.message);
+  } else {
+    throw err;
+  }
+}
 ```
 
 ## API
@@ -106,6 +204,6 @@ See also the [Error code reference](/docs/reference/error-codes).
 | Use the MST SDK | Use viem / ethers directly |
 | --- | --- |
 | Quick backend scripts, bots, payouts | Browser dApps with user wallets |
-| Teams that want a minimal, MST-focused API | Full control: typed ABIs, multicall, events, fallbacks |
+| Teams that want a minimal, MST-focused API | Full control: typed ABIs, batching, events, custom contract calls, fallbacks |
 
 Links: [npm](https://www.npmjs.com/package/@mstblockchain/mst-sdk)

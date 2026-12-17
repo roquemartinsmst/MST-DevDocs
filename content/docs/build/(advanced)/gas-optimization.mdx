@@ -33,7 +33,7 @@ struct PositionGood {
 }
 ```
 
-Other high-leverage storage habits:
+Other practical storage habits:
 
 - Mark values that never change after deployment **`constant`** or **`immutable`** so they live in bytecode (`~3` gas) instead of storage (`2,100` cold `SLOAD`).
 - Delete stale storage mappings (`delete balances[user]`) when balances clear to zero to keep state clean and earn gas refunds.

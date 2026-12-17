@@ -3,10 +3,16 @@ title: Blocks
 description: What an MST block contains, how often blocks are produced, how much they can hold, and which header fields differ from Ethereum.
 type: explanation
 icon: Box
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 A block is an ordered batch of transactions plus a header that commits to the resulting state. Each header includes the hash of its parent, which links the chain together.
+
+## Why blocks exist
+
+- **Shared global ordering:** Grouping transactions into blocks every 3.0 s lets every node agree on exact execution order (for example, deciding which of two competing transactions succeeded first).
+- **Tamper-evident history:** Because each header embeds `parentHash` (the hash of the preceding block), modifying any historical transaction changes that block's hash and breaks every block after it.
+- **What `pending`, `latest`, and `finalized` mean:** A newly broadcast transaction sits in `pending` (the mempool), enters `latest` once included in a sealed block (~3 s), and becomes `finalized` once validators attest to it (~1 block later on Mainnet), meaning it cannot be reverted without slashing.
 
 ## Cadence and capacity
 

@@ -3,5 +3,5 @@
   "description": "Mainnet launch & operations",
   "icon": "ShieldCheck",
   "root": true,
-  "pages": ["mainnet-checklist", "deploy-to-mainnet", "---Operations---", "rpc-reliability", "monitoring"]
+  "pages": ["mainnet-checklist", "deploy-to-mainnet", "---Operations---", "rpc-reliability", "monitoring", "incident-response"]
 }

@@ -1,7 +1,10 @@
 {
-  "$comment": "HTTP 301 redirects for the 16 legacy Foundation pages (SRS Rule 6). Review the destinations, then they are applied automatically by next.config.mjs. Paths are relative to the docs domain.",
+  "$comment": "HTTP 301 redirects for legacy Foundation pages (SRS Rule 6). Review the destinations, then they are applied automatically by next.config.mjs. Paths are relative to the docs domain.",
   "redirects": [
     { "source": "/developer-docs", "destination": "/docs/start-here" },
+    { "source": "/developer-docs/foundation/mst-blockchain-sdks", "destination": "/docs/reference/sdk-javascript" },
+    { "source": "/developer-docs/foundation/mst-blockchain-sdks/javascript-sdk", "destination": "/docs/reference/sdk-javascript" },
+    { "source": "/developer-docs/foundation/mst-blockchain-sdks/python-sdk", "destination": "/docs/reference/sdk-python" },
     { "source": "/developer-docs/foundation/web2-and-web3", "destination": "/docs/build/blockchain-basics" },
     { "source": "/docs/understand/blockchain-basics", "destination": "/docs/build/blockchain-basics" },
     { "source": "/developer-docs/foundation/introduction-of-mst-chain", "destination": "/docs/understand/architecture" },

@@ -3,7 +3,7 @@ title: MSTC, the native coin
 description: What MSTC is used for, its denominations, supply history and the validator block-reward halving schedule.
 type: explanation
 icon: Coins
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 **MSTC** is MST Chain's native coin. Like ETH on Ethereum, it isn't an ERC-20 contract. It lives in account balances and is read with `eth_getBalance`.
@@ -15,20 +15,28 @@ lastReviewed: "2026-12-11"
 | **Gas** | Every transaction pays `gasUsed × gasPrice` in MSTC |
 | **Security** | Validators stake MSTC. Misbehavior is slashed. |
 | **Rewards** | Validators earn block rewards plus fees |
-| **Governance** | Staked MSTC carries voting power in on-chain governance |
+| **Governance** | Held/staked MSTC carries voting power in MST DAO proposals (protocol upgrades and ChainBuilders grants) |
 | **Payments** | dApps, marketplaces and DeFi protocols use it as a settlement asset |
 
-On testnets the equivalent is **tMSTC**, which has no market value.
+On testnets the equivalent is **tMSTC**, which has no market value. Unlike `MEP-20` tokens stored inside smart contracts, `MSTC` is required to pay gas for every action, including sending tokens or minting NFTs.
 
 ## Denominations
 
-MSTC has **18 decimals**, the same as ETH, so ethers/viem helpers like `parseEther` and `formatEther` work unchanged.
+Blockchains avoid floating-point numbers so arithmetic stays deterministic on every node, so all amounts on-chain are stored as exact whole integers. MSTC has **18 decimals**, the same as ETH, so ethers/viem helpers like `parseEther` and `formatEther` work unchanged.
 
 | Unit | Value in MSTC | Typical use |
 | --- | --- | --- |
-| wei | 10⁻¹⁸ | Raw on-chain amounts |
-| gwei | 10⁻⁹ | Gas prices (1 gwei on MST) |
-| MSTC | 1 | Balances and transfers |
+| **wei** | 10⁻¹⁸ | Raw on-chain amounts (1 quintillionth of an MSTC) |
+| Kwei | 10⁻¹⁵ | Rarely used |
+| Mwei | 10⁻¹² | Rarely used |
+| **gwei** | 10⁻⁹ | Gas prices (`1 gwei` on MST) |
+| Micro | 10⁻⁶ | Micropayments |
+| Milli | 10⁻³ | Small transfers |
+| **MSTC** | 1 | Standard balances and transfers |
+| KiloMSTC | 1,000 | Large amounts |
+| MegaMSTC | 1,000,000 | Institutional / treasury holdings |
+
+In day-to-day code, developers almost exclusively use **`wei`**, **`gwei`**, and **`MSTC`**.
 
 ```ts
 import { parseEther, formatGwei } from 'viem';

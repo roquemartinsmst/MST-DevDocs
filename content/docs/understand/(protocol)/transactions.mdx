@@ -3,7 +3,7 @@ title: Transactions
 description: Transaction types MST accepts, every field you set, how signing and replay protection work, and the full lifecycle from signature to finality.
 type: explanation
 icon: ArrowRightLeft
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 A **transaction** is a message signed by an externally-owned account (EOA) that changes state. It can transfer MSTC, deploy a contract, or call one. Transactions are atomic: they either fully succeed or revert, though gas is still charged when they revert.
@@ -45,6 +45,14 @@ Most libraries choose a type automatically. Both legacy and type-2 transactions 
   "maxPriorityFeePerGas": "0x3b9aca00"
 }
 ```
+
+### Why nonces must be sequential
+
+Every EOA starts at `nonce: 0` and increments by `1` for each confirmed transaction:
+
+- **Prevents replay attacks:** Once a transaction with `nonce: 5` is included, nodes reject any copy of that signed transaction; otherwise anyone watching the network could re-broadcast your `10 MSTC` transfer repeatedly.
+- **Strict ordering:** Nodes execute transactions in exact nonce order. If `nonce: 5` is missing or stuck (for example due to an underpriced replacement), `nonce: 6` and higher wait in `pending` until `5` confirms.
+- **Concurrent scripts:** If two backend scripts send from the same address at once without managing nonces, both read the same `nonce` and one fails or replaces the other.
 
 ## Three kinds of transaction
 

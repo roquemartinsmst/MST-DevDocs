@@ -4,15 +4,20 @@ description: Read balances, send native MSTC, approve allowances and transfer ME
 type: how-to
 icon: ArrowLeftRight
 networks: [coral, mainnet]
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 Most applications interact with two kinds of assets: the native coin (**MSTC** / `tMSTC`) and **MEP-20** (ERC-20) tokens.
 
+### Why you still need `MSTC` to send tokens
+
+Native `MSTC` lives at the protocol level on every account, whereas an `MEP-20` token is a balance table (`mapping(address => uint256)`) stored inside a smart contract. Sending or approving an `MEP-20` token executes that contract's code, so your wallet always needs a small amount of `MSTC` (`tMSTC` on testnet) to pay transaction gas, even when transferring zero `MSTC`.
+
 ## Units and decimals
 
+- **Why integer units (`wei`) exist:** The EVM has no floating-point numbers (`0.5` cannot be represented directly on-chain because floating-point rounding varies across CPUs). Every balance is stored as an exact whole integer, and `decimals()` tells apps where to display the decimal point.
 - **Native `MSTC`**: always uses **18 decimals** (`1 MSTC = 10¹⁸ wei`).
-- **MEP-20 tokens**: usually 18 decimals, though stablecoins often use **6** (`USDC`/`USDT`). Always read `decimals()` from the token contract before formatting or parsing user input.
+- **MEP-20 tokens**: usually 18 decimals, though stablecoins often use **6** (`USDC`/`USDT`). Always read `decimals()` from the token contract and pass `parseUnits(...)` rather than raw numbers (`100` raw equals `0.0000000000000001` 18-decimal tokens, not `100` tokens).
 
 ## Native MSTC balance and transfer
 
@@ -89,7 +94,7 @@ Never put `PRIVATE_KEY` in browser code. In a React/Next.js frontend, use the us
 
 ## MEP-20 balance, approve and transfer
 
-Spender contracts (such as vaults, DEXs or escrows) cannot pull your MEP-20 tokens until you grant an **allowance** with `approve(spender, amount)`.
+Smart contracts (such as vaults, DEXs or escrows) cannot pull `MEP-20` tokens out of your wallet automatically. Transferring tokens into a contract takes two steps: first call `approve(spender, amount)` to grant a spending allowance, and then the contract pulls up to that limit via `transferFrom`. (Direct wallet-to-wallet sends only need a single `transfer(to, amount)` call.)
 
 <Tabs items={['viem', 'ethers v6']} groupId="client" persist>
 <Tab value="viem">

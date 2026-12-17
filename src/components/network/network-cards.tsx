@@ -40,7 +40,6 @@ export function NetworkCard({ network: n }: { network: Network }) {
             <h3 className="font-display text-lg font-semibold">{n.name}</h3>
             {n.status === 'pending' && <Badge tone="warn">Details pending</Badge>}
           </div>
-          <p className="mt-1 text-sm text-fd-muted-foreground">{n.purpose}</p>
           <LiveBlock network={n.id} className="mt-2 inline-block text-xs text-fd-muted-foreground" />
         </div>
         <div className="shrink-0">

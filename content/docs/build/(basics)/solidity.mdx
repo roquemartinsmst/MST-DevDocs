@@ -4,7 +4,7 @@ description: Solidity fundamentals for MST Chain, covering file and contract str
 type: how-to
 icon: FileCodeCorner
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-12-15"
+lastReviewed: "2026-12-16"
 ---
 
 **Solidity** is the primary smart contract language on MST Chain. It is a statically typed, object-oriented language that compiles to **EVM bytecode**, so any Solidity 0.8.x contract and OpenZeppelin v5 library that runs on Ethereum works on MST.
@@ -15,11 +15,11 @@ Mainnet and Coral Testnet run the **Osaka** EVM (`evmVersion: "osaka"`), while L
 
 A `.sol` file follows a predictable top-to-bottom layout so contracts are easy to audit and read:
 
-1. **SPDX license identifier** (`// SPDX-License-Identifier: MIT`) — required by `solc`; tools and explorers use it for source verification.
-2. **Compiler pragma** (`pragma solidity ^0.8.31;`) — restricts which compiler versions can build the file. Use `^0.8.31` (or pin `0.8.31` without `^`) for Osaka support out of the box.
-3. **Imports** — prefer named imports (`import {ERC20} from "...";`) over importing a whole file into the global namespace.
-4. **Interfaces and libraries** — external contract signatures or stateless helpers used by your contract.
-5. **Contract body** — recommended section order inside `contract { ... }`:
+1. **SPDX license identifier** (`// SPDX-License-Identifier: MIT`): required by `solc`; tools and explorers use it for source verification.
+2. **Compiler pragma** (`pragma solidity ^0.8.31;`): restricts which compiler versions can build the file. Use `^0.8.31` (or pin `0.8.31` without `^`) for Osaka support out of the box.
+3. **Imports**: prefer named imports (`import {ERC20} from "...";`) over importing a whole file into the global namespace.
+4. **Interfaces and libraries**: external contract signatures or stateless helpers used by your contract.
+5. **Contract body**: recommended section order inside `contract { ... }`:
    - Type declarations (`struct`, `enum`, `using ... for ...`)
    - State variables (`constant`, `immutable`, then storage slots)
    - Events and custom errors
@@ -101,7 +101,7 @@ Solidity splits types into **value types** (copied on assignment) and **referenc
 | `string`, `bytes` | Dynamic UTF-8 text / raw byte arrays | `string` has no `.length` or indexing directly; cast to `bytes(s).length` when checking emptiness. |
 | `T[]`, `T[N]` | Dynamic or fixed-size arrays | Avoid looping over unbounded dynamic storage arrays so transactions never hit MST's 16,777,216 gas cap. |
 | `struct` | Grouped fields | Pack smaller fields (`uint64`, `bool`, `address`) consecutively to share 32-byte storage slots. |
-| `mapping(K => V)` | Key-value hash table | Every possible key defaults to all zeros. **Not iterable** and has no `.length`—track keys in an array or emit events for indexers if you need a list. |
+| `mapping(K => V)` | Key-value hash table | Every possible key defaults to all zeros. **Not iterable** and has no `.length`; track keys in an array or emit events for indexers if you need a list. |
 
 <Callout title="Key rules in Solidity 0.8+">
 - **No `null` or `undefined`:** Every uninitialized variable starts at its zero value (`0`, `false`, `address(0)`, `""`). `delete x` resets `x` back to zero.
@@ -164,9 +164,22 @@ See [Smart contract basics](/docs/build/smart-contract-basics#visibility-and-acc
 | `address(this)` | The contract's own deployed address | `address(this).balance` returns the contract's current `MSTC` balance. |
 
 <Callout type="warn" title="Do not use block.prevrandao or tx.origin">
-- **`block.prevrandao`** returns `2` on in-turn blocks under MST's Parlia PoSA consensus—it is **not** random. Use a commit-reveal scheme or an external VRF oracle for randomness.
+- **`block.prevrandao`** returns `2` on in-turn blocks under MST's Parlia PoSA consensus; it is **not** random. Use a commit-reveal scheme or an external VRF oracle for randomness.
 - **`tx.origin`** points to the original wallet that signed the transaction, making contracts vulnerable to phishing relays. Always check `msg.sender`.
 </Callout>
+
+## Control flow
+
+Solidity supports standard `if` / `else` conditionals and `for` / `while` loops. Because every instruction costs gas (and transactions on Mainnet and Coral cannot exceed **16,777,216 gas**), never loop over arrays that can grow without bounds:
+
+```solidity
+function sumBounded(uint256[] calldata values) external pure returns (uint256 total) {
+    if (values.length > 100) revert("Batch too large");
+    for (uint256 i = 0; i < values.length; i++) {
+        total += values[i];
+    }
+}
+```
 
 ## Modifiers, custom errors, and events
 

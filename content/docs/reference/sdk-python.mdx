@@ -3,8 +3,8 @@ title: Python SDK
 description: Reference for mst-sdk-python, a client, provider and signer for MST built on web3.py and eth-account with built-in network selection.
 type: reference
 icon: FileCodeCorner
-networks: [mainnet, legacy]
-lastReviewed: "2026-12-11"
+networks: [mainnet, coral, legacy]
+lastReviewed: "2026-12-16"
 ---
 
 | | |
@@ -47,12 +47,47 @@ tx_hash = client.signer.send_native(to, amount)
 receipt = client.provider.wait_for_transaction(tx_hash)
 ```
 
-### Deploy a contract
+### Send an MEP-20 token
 
 ```python
-tx_hash = client.signer.deploy(abi, bytecode, ["constructor arg"])
+token_address = "0x…"
+to = "0x…"
+amount = "100000000000000000000"  # 100 tokens (assuming 18 decimals)
+
+gas = client.signer.estimate_gas("sendToken", [token_address, to, amount])
+tx_hash = client.signer.send_token(token_address, to, amount)
+receipt = client.provider.wait_for_transaction(tx_hash)
+```
+
+### Deploy a contract
+
+Load `abi` and `bytecode` from your compiled Hardhat or Foundry artifact JSON:
+
+```python
+import json
+
+with open("artifacts/contracts/MyContract.sol/MyContract.json", encoding="utf-8") as f:
+    artifact = json.load(f)
+
+tx_hash = client.signer.deploy(
+    artifact["abi"],
+    artifact["bytecode"],
+    ["constructor arg"],
+)
 receipt = client.provider.wait_for_transaction(tx_hash)
 print("Deployed at", receipt.contractAddress)
+```
+
+### Error handling
+
+Wrap RPC and transaction calls in `try / except` and inspect error types (`ProviderError`, `TransactionError`, `WalletError`) and messages (see the [Error code reference](/docs/reference/error-codes)):
+
+```python
+try:
+    tx_hash = client.signer.send_native(to, amount)
+    receipt = client.provider.wait_for_transaction(tx_hash)
+except Exception as err:
+    print(f"{type(err).__name__}: {err}")
 ```
 
 ## Networks
@@ -65,8 +100,22 @@ print("Deployed at", receipt.contractAddress)
 | `"mainnet"` | `{{mainnet.rpc}}` |
 
 <Callout type="info" title="Coral support">
-The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Until an SDK release adds `"coral"` as a named preset, pass `{{coral.rpc}}` directly with `web3.py`.
+The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Until an SDK release adds `"coral"` as a named preset, use `web3.py` directly with `{{coral.rpc}}` when testing Osaka features.
 </Callout>
+
+### Using Coral Testnet or calling contracts with `web3.py`
+
+Since `mst-sdk-python` wraps `web3.py`, you can connect straight to Coral Testnet (`{{coral.chainId}}`), and call view functions on deployed contracts, using `Web3`:
+
+```python
+from web3 import Web3
+
+w3 = Web3(Web3.HTTPProvider("{{coral.rpc}}"))
+assert w3.eth.chain_id == {{coral.chainId}}
+
+balance_wei = w3.eth.get_balance("0x…")
+print("Latest block:", w3.eth.block_number)
+```
 
 ## API
 
@@ -98,8 +147,16 @@ The SDK's built-in `"testnet"` currently points at **Legacy Testnet**. Until an 
 | `send_token(token, to, amount)` | Transfer an ERC-20 / MEP-20 token |
 | `deploy(abi, bytecode, args)` | Deploy a contract |
 | `send_transaction(tx)` | Sign and broadcast a transaction |
+| `get_address()` | Signer's address |
 | `get_private_key()` | Returns the key. Avoid logging it. |
 
 Errors mirror the JavaScript SDK: `ProviderError`, `TransactionError`, `WalletError`.
+
+## When to use the SDK vs web3.py
+
+| Use `mst-sdk-python` | Use `web3.py` directly |
+| --- | --- |
+| Simple Mainnet/Legacy scripts, payouts, and contract deployments | Targeting **Coral Testnet** (`{{coral.rpc}}`) or custom fallback RPCs |
+| Minimal wrapper over `send_native` / `send_token` | Calling arbitrary contract read/write methods, querying `eth_getLogs`, or checking `finalized` blocks |
 
 Links: [PyPI](https://pypi.org/project/mst-sdk-python/) · [GitHub](https://github.com/Masterstroke-technosoft/mst-sdk-python) · [Issues](https://github.com/Masterstroke-technosoft/mst-sdk-python/issues)

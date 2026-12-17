@@ -4,7 +4,7 @@ description: Deploy and verify a Solidity contract on the MST testnet with Hardh
 type: tutorial
 icon: Hammer
 networks: [coral, mainnet]
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 **You'll build:** a `Counter` contract deployed to the testnet and verified on MSTScan.
@@ -85,7 +85,11 @@ module.exports = {
 };
 ```
 
-Create `.env` and make sure Git ignores it:
+Create `.env` and make sure Git ignores it. If you don't have a throwaway testnet key yet, generate one locally (keep the `0x` prefix) or create a dedicated test account in BridgeKey/MetaMask:
+
+```bash title="Generate a fresh throwaway key (optional)"
+node -e "console.log('0x' + require('crypto').randomBytes(32).toString('hex'))"
+```
 
 ```bash title=".env"
 PRIVATE_KEY=0xYOUR_TESTNET_ONLY_KEY
@@ -155,7 +159,7 @@ npx hardhat run scripts/deploy.js --network coral
 npx hardhat verify --network coral <DEPLOYED_ADDRESS>
 ```
 
-Open `{{coral.explorer}}/address/<DEPLOYED_ADDRESS>`. The **Contract** tab shows your verified source.
+Open `{{coral.explorer}}/address/<DEPLOYED_ADDRESS>`. The **Contract** tab shows your verified source. See [Reading a transaction on MSTScan](/docs/build/verify-contracts#reading-a-transaction-on-mstscan) to inspect inputs, fees, and emitted logs.
 
 </Step>
 <Step>

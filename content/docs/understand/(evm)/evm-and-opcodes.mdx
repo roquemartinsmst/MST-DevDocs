@@ -3,7 +3,7 @@ title: The EVM and opcodes
 description: How the Ethereum Virtual Machine executes contracts on MST, its memory model, and the opcodes and gas costs that matter most.
 type: explanation
 icon: Binary
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
 The **Ethereum Virtual Machine (EVM)** is a deterministic, sandboxed stack machine. Every MST node runs the same bytecode against the same state and must reach the same result. That shared execution is how the network agrees on contract outcomes.
@@ -56,3 +56,5 @@ Exact costs depend on warm/cold access and memory expansion. Use `eth_estimateGa
 - **`BASEFEE` returns 0**, because `baseFeePerGas` is 0.
 - **`PREVRANDAO` (formerly `DIFFICULTY`) returns `2`** on in-turn blocks. **It isn't randomness.** Never use it, or `blockhash`, for lotteries or games. Use commit-reveal or an oracle VRF.
 - **`CHAINID`** returns `{{mainnet.chainId}}` on Mainnet. Use it to guard signatures against cross-chain replay.
+
+Because MST runs standard EVM bytecode, the same execution environment powers DeFi, tokenization, decentralized identity, and MST-native protocols such as `SatvaShuffle` and `Klesthesia`.

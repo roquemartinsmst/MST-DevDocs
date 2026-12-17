@@ -4,7 +4,7 @@ description: Publish your contract source on MSTScan (Blockscout) with Hardhat, 
 type: how-to
 icon: BadgeCheck
 networks: [mainnet, coral, legacy]
-lastReviewed: "2026-12-08"
+lastReviewed: "2026-12-16"
 ---
 
 Verification proves the bytecode on-chain was compiled from your published source. It unlocks **Read/Write Contract** tabs on the explorer and builds user trust. MSTScan runs **Blockscout**, so verification doesn't need an API key.
@@ -89,6 +89,19 @@ For UUPS or Transparent proxies, verify the **implementation** contract first, t
 | Contract not found | Explorer hasn't indexed the deployment yet | Wait a few blocks and retry (`--watch` retries automatically) |
 | Library address missing | Contract links external libraries | Provide the linked library addresses |
 | Hardhat says "chain not supported" | Missing `customChains` entry | Add the block above. Network names must match. |
+
+## Reading a transaction on MSTScan
+
+After deploying or calling a contract, paste the transaction hash into MSTScan (`{{coral.explorer}}` or `{{mainnet.explorer}}`) to verify what happened:
+
+| Field | What it tells you |
+| --- | --- |
+| **Status** | `Success` (`0x1`) means all state changes committed; `Reverted` (`0x0`) means the call rolled back (you still paid gas executed up to the revert). |
+| **Block** | Which block included the transaction and whether it has reached `finalized` status (~1 block behind head on Mainnet and Coral). |
+| **From / Interacted With (To)** | The EOA that signed (`From`) and the recipient or contract address (`To`, or `[Contract Created]` on deployments). |
+| **Value & Transaction Fee** | Native `MSTC` sent (`0` for most token or contract calls) and the fee paid (`gasUsed × gasPrice`). |
+| **Input Data** | Raw ABI-encoded hex sent to the contract. Once the contract is verified, MSTScan decodes the function name and arguments automatically. |
+| **Logs** | Events emitted during execution (for example `Transfer` or `NumberChanged`), useful for confirming what state updated. |
 
 ## What's next
 

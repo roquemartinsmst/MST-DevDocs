@@ -1,0 +1,50 @@
+---
+title: Web3 and MST glossary
+description: Plain-English definitions of the core blockchain, EVM, and MST Chain terms you will see across the developer docs.
+type: reference
+icon: BookOpen
+lastReviewed: "2026-12-16"
+---
+
+Quick reference for terms used across MST Chain guides. Each row links to the page that explains the concept in full.
+
+## Accounts, wallets, and signing
+
+| Term | Plain-English meaning | Learn more |
+| --- | --- | --- |
+| **Address** | Your public `0x…` identifier (42 characters) derived from the public key. Safe to share to receive `MSTC` or tokens. | [Accounts](/docs/understand/accounts) |
+| **EOA** | Externally-owned account controlled by a private key or wallet extension (MetaMask, BridgeKey). Only EOAs can initiate transactions. | [Accounts](/docs/understand/accounts) |
+| **Contract account** | An address controlled by immutable deployed Solidity bytecode rather than a private key. | [Accounts](/docs/understand/accounts) |
+| **Seed phrase / private key** | Your secret 12/24-word recovery phrase (or 64-hex-char key) that signs transactions. Never share or paste it into any site. | [Accounts](/docs/understand/accounts) |
+| **Nonce** | Sequential counter (`0, 1, 2…`) on every transaction sent by an EOA to prevent replay attacks. | [Transactions](/docs/understand/transactions) |
+
+## Networks, blocks, and explorers
+
+| Term | Plain-English meaning | Learn more |
+| --- | --- | --- |
+| **Mainnet** | Live production MST Chain (`{{mainnet.chainId}}`) where `MSTC` has real economic value. | [Network settings](/docs/start-here/networks) |
+| **Coral Testnet** | Current recommended testnet (`{{coral.chainId}}`). Mirrors Mainnet's Osaka EVM rules using free `tMSTC`. | [Network settings](/docs/start-here/networks) |
+| **Legacy Testnet** | Older pre-Osaka testnet (`{{legacy.chainId}}`). Use Coral for all new development. | [Network settings](/docs/start-here/networks) |
+| **RPC endpoint** | The HTTP or WebSocket URL (`mariorpc`, `coralrpc`) your app or CLI calls to read state and broadcast signed transactions. | [JSON-RPC](/docs/reference/json-rpc) |
+| **Finality (`finalized`)** | Once validators attest to a block (~1 block / ~3–6 s behind `latest` on Mainnet), it cannot be reverted without slashing. | [Consensus](/docs/understand/consensus) |
+| **MSTScan** | Blockscout-based block explorer for inspecting transactions, logs, balances, and verified contract source code. | [Verify contracts](/docs/build/verify-contracts) |
+
+## Contracts, EVM, and gas
+
+| Term | Plain-English meaning | Learn more |
+| --- | --- | --- |
+| **EVM** | Ethereum Virtual Machine, the deterministic runtime that executes smart contract bytecode identically on every MST node. | [The EVM & opcodes](/docs/understand/evm-and-opcodes) |
+| **Osaka** | The EVM rule set running on Mainnet and Coral, adding the `16,777,216` gas-per-tx cap, `CLZ`, `P256VERIFY` passkeys, and EIP-7702. | [Osaka changes](/docs/understand/osaka) |
+| **Bytecode** | Compiled machine instructions stored on-chain when a contract is deployed. | [Smart contract basics](/docs/build/smart-contract-basics) |
+| **ABI** | JSON interface describing a contract's functions, arguments, events, and custom errors so apps and explorers can talk to it. | [Smart contract basics](/docs/build/smart-contract-basics) |
+| **Gas (`gasLimit` / `gasUsed`)** | Unit measuring EVM work. `gasLimit` is your max budget; you only pay `gasUsed × gasPrice` (unused gas is refunded on success). | [Gas model](/docs/understand/gas) |
+| **Wei / gwei** | Integer denominations of `MSTC` (`1 MSTC = 10¹⁸ wei`, `1 gwei = 10⁹ wei`). MST gas prices are `1 gwei`. | [MSTC](/docs/understand/mstc) |
+
+## Tokens and standards
+
+| Term | Plain-English meaning | Learn more |
+| --- | --- | --- |
+| **`MSTC` / `tMSTC`** | Native gas coin of MST Chain (`tMSTC` has no market value and works only on testnets). | [MSTC](/docs/understand/mstc) |
+| **MEP-20 (ERC-20)** | Standard fungible token contract interface on MST (`transfer`, `approve`, `balanceOf`). | [Deploy an MEP-20 token](/docs/build/deploy-a-token) |
+| **ERC-721 / ERC-1155** | Non-fungible token (unique items/credentials) and semi-fungible batch token standards. | [Deploy an NFT](/docs/build/deploy-an-nft) |
+| **`approve` / allowance** | Permission you grant before a smart contract can pull `MEP-20` tokens on your behalf via `transferFrom`. | [Tokens & transfers](/docs/build/tokens-and-transfers) |

@@ -502,6 +502,7 @@ export default function HomePage() {
               [
                 ['mstblockchain.com', external.website],
                 ['Ecosystem projects', external.ecosystem],
+                ['ChainBuilders grants', external.chainBuilders],
                 ['BridgeKey wallet', external.bridgekey],
                 ['Validator portal', external.validatorPortal],
               ],
@@ -514,7 +515,9 @@ export default function HomePage() {
                 ['Developer updates', '/docs/start-here/updates'],
                 ['Network changelog', '/docs/start-here/changelog'],
                 ['llms.txt', '/llms.txt'],
+                ['GitHub', external.githubOrg],
                 ['Telegram', external.telegram],
+                ['WhatsApp', external.whatsapp],
               ],
             ],
           ].map(([title, links]) => (

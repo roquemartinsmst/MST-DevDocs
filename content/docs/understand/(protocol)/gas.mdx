@@ -1,12 +1,21 @@
 ---
 title: Gas model and fee optimization
-description: How MST prices computation in MSTC, why the base fee is zero, how to estimate gas, and how to make contracts cheaper to use.
+description: What gas is, why MST needs it, how fees are calculated with a zero base fee, gasLimit vs gasUsed, estimation, and making contracts cheaper.
 type: explanation
 icon: Fuel
-lastReviewed: "2026-12-11"
+lastReviewed: "2026-12-16"
 ---
 
-**Gas** measures computational work. Every opcode costs gas, and every transaction pays for the gas it uses in **MSTC**. Gas keeps the network spam-resistant and pays validators.
+**Gas** is the unit used to measure computational and storage work in the EVM. Every instruction and byte of transaction data has a fixed gas weight, and every transaction pays for the gas it uses in **MSTC**.
+
+## What gas is and why it is needed
+
+Think of **gas** like kilowatt-hours of work and **gwei** as the price per unit in **MSTC**:
+
+- **Measures real execution work:** Simple operations like adding two numbers cost minimal gas (`3` gas), while writing a new 32-byte storage slot (`SSTORE`) costs `20,000` gas because every full node must store that state permanently.
+- **Halts infinite loops:** Smart contracts can contain arbitrary loops. Requiring an upfront `gasLimit` budget guarantees every execution terminates (`Out of Gas`) instead of stalling validator nodes forever.
+- **Prevents spam and disk bloat:** Pricing calldata bytes and storage writes in real `MSTC` makes flooding blocks or inflating chain state costly.
+- **Compensates validator nodes:** Fees pay active validator nodes for the CPU, memory, bandwidth, and disk space required to execute and seal blocks. Because `baseFeePerGas` is `0` on MST, **100% of every transaction fee goes to the block validator** (nothing is burned).
 
 ## Fees on MST today
 
@@ -22,16 +31,26 @@ fee = gasUsed × effectiveGasPrice
 | Block gas limit | `{{mainnet.blockGasLimit}}` | Capacity per 3-second block |
 | Per-transaction cap | `{{mainnet.txGasCap}}` | Osaka limit ([EIP-7825](https://eips.ethereum.org/EIPS/eip-7825)) |
 
-**Example: a plain MSTC transfer**
-
-```text
-21,000 gas × 1 gwei = 21,000 gwei = 0.000021 MSTC
-```
-
 Both transaction formats are accepted:
 
 - **Legacy (type 0)**: set `gasPrice` (for example `1 gwei`).
-- **EIP-1559 (type 2)**: set `maxFeePerGas` and `maxPriorityFeePerGas` (for example both `1 gwei`). With `baseFee = 0` you pay the priority fee.
+- **EIP-1559 (type 2)**: set `maxFeePerGas` and `maxPriorityFeePerGas` (for example both `1 gwei`). With `baseFee = 0` you pay the priority fee. If blocks ever fill past capacity, raising `maxPriorityFeePerGas` prioritizes inclusion; at normal utilization `1 gwei` clears in the next block.
+
+### Typical operation costs at 1 gwei
+
+| Operation | Typical gas | Cost at 1 gwei |
+| --- | --- | --- |
+| Plain `MSTC` transfer | `21,000` | `0.000021 MSTC` |
+| `MEP-20` token transfer | ~`50,000`–`65,000` | ~`0.00005`–`0.000065 MSTC` |
+| `ERC-721` NFT mint | ~`70,000`–`120,000` | ~`0.00007`–`0.00012 MSTC` |
+| Medium contract deployment | ~`500,000`–`1,500,000` | ~`0.0005`–`0.0015 MSTC` |
+
+## `gasLimit` vs `gasUsed` and intrinsic gas
+
+- **`gasLimit` is a ceiling, not a flat fee:** You authorize the maximum gas a transaction may spend. When it finishes using less, **unused gas is refunded**, so adding a 10–20% buffer above `estimateGas` costs nothing on success.
+- **Failed transactions still pay:** If a transaction reverts or hits `Out of Gas`, state changes roll back, **but you still pay for all gas executed up to the failure** because validator nodes already performed that work.
+- **Intrinsic gas:** Every transaction starts with a **`21,000` gas** base fee plus `4` gas per zero byte and `16` gas per non-zero byte of `calldata` before contract code even begins running (contract deployments add creation overhead). Setting `gasLimit` below this triggers `intrinsic gas too low`.
+- **Storage refunds:** Clearing non-zero storage slots (`SSTORE` back to zero) earns a gas refund capped at **20% (`1/5`) of `gasUsed`**.
 
 ## Estimating gas
 
