@@ -1,21 +1,26 @@
 ---
 title: FortunX overview
-description: FortunX provides signed oracle randomness for smart contracts on MST Chain with asynchronous callbacks, one-hour timeout protection, and on-chain verification.
+description: FortunX is MST Chain's trustless, on-chain verifiable randomness (VRF) protocol. Smart contracts get tamper-proof random numbers with cryptographic proof, asynchronous callbacks and one-hour timeout protection.
 type: explanation
 icon: Dices
 networks: [mainnet, legacy]
 lastReviewed: "2026-12-17"
 ---
 
-**FortunX** provides **signed oracle randomness** for smart contracts on MST Chain. Every node on a blockchain must compute the same deterministic result, so contracts cannot generate unpredictable random numbers natively. Values that look random are unsafe on MST Chain too: `block.prevrandao` returns `2` on in-turn blocks, and block hashes or timestamps can be predicted or influenced.
+**FortunX** is MST Chain's **trustless, on-chain verifiable randomness (VRF) protocol**. Any smart contract or dApp can use it to get cryptographically secure, tamper-proof random numbers, with a proof for every result stored permanently on-chain.
 
-FortunX brings random numbers in from an off-chain oracle, verifies the oracle's cryptographic signature on-chain, and delivers the verified result to your contract in a callback while recording the request, values, and signature hash on-chain.
+It solves a basic problem in blockchain development: every node must compute the same deterministic result, and all on-chain data is public, so contracts cannot produce unpredictable random numbers on their own. Values that look random are unsafe on MST Chain too: `block.prevrandao` returns `2` on in-turn blocks, and block hashes or timestamps can be predicted or influenced.
+
+Your contract sends a request to the FortunX `VRFCoordinator`. The FortunX oracle generates the random numbers and signs them, and the coordinator verifies that cryptographic proof on-chain before your contract receives the result in a callback. A result that doesn't match its proof is rejected, so nobody can tamper with the numbers on their way to your contract.
 
 ## Key properties
 
-- **Verifiable on-chain:** Every request, answer, and signature hash is logged on-chain so anyone can verify the oracle's signature independently.
-- **Asynchronous callback delivery:** Results arrive in a follow-up transaction through `rawFulfillRandomness`.
-- **One-hour timeout protection:** Unanswered requests expire after 1 hour (`3600` seconds), preventing contracts from getting stuck indefinitely.
+- **Verifiable:** Every random output is tied to a cryptographic proof stored permanently on-chain. Anyone can check independently that a result was produced honestly.
+- **Trustless delivery:** The oracle must produce a valid ECDSA signature over the exact request ID, seed and random words. Any deviation is rejected on-chain.
+- **Tamper-resistant:** Each request is answered once. Already-fulfilled requests are rejected, so previous proofs can't be replayed.
+- **Timeout protected:** Requests expire after 1 hour (`3600` seconds) if they aren't fulfilled, so contracts never get stuck waiting.
+- **Callback-based:** Results arrive asynchronously through `rawFulfillRandomness`, which fits into any contract design.
+- **Public infrastructure:** FortunX is already deployed on MST Chain. There's no setup and no API key: inherit `VRFConsumerBase`, request randomness and handle the callback.
 
 ## What you can use it for
 
@@ -32,8 +37,8 @@ FortunX brings random numbers in from an off-chain oracle, verifies the oracle's
 1. **Your contract asks:** It calls `requestRandomness` with a unique seed, how many `uint256` numbers it needs, and the callback contract address.
 2. **The coordinator records the request:** It assigns a sequential request ID and emits `RandomnessRequested`.
 3. **The oracle generates the numbers:** The off-chain oracle watches the event and picks the requested values.
-4. **The oracle signs the answer:** It signs the request ID, seed, and hashed output words.
-5. **The coordinator checks the signature:** Wrong signatures, already-fulfilled requests, and requests older than 1 hour are rejected.
+4. **The oracle signs a proof:** It signs the request ID, seed, and hashed output words.
+5. **The coordinator verifies the proof:** Invalid proofs, already-fulfilled requests, and requests older than 1 hour are rejected.
 6. **Your contract receives the numbers:** The coordinator delivers the array through `rawFulfillRandomness`.
 
 Because delivery happens in a **later transaction** (usually within a few blocks), your contract should hold a waiting state between requesting and receiving randomness.

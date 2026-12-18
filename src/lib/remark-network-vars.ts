@@ -12,7 +12,7 @@ import { getNetwork, valueOrPending } from './networks';
  */
 const TOKEN = /\{\{\s*([a-z]+)\.([a-zA-Z]+)\s*\}\}/g;
 
-function replace(value: string, file: string): string {
+export function replaceNetworkTokens(value: string, file = 'unknown'): string {
   return value.replace(TOKEN, (_m, net: string, field: string) => {
     if (!getNetwork(net)) throw new Error(`[network-vars] Unknown network "${net}" in ${file}`);
     return valueOrPending(net, field);
@@ -23,10 +23,10 @@ export function remarkNetworkVars() {
   return (tree: Root, file: { path?: string }) => {
     visit(tree, (node) => {
       if ((node.type === 'code' || node.type === 'inlineCode') && 'value' in node) {
-        node.value = replace(node.value, file.path ?? 'unknown');
+        node.value = replaceNetworkTokens(node.value, file.path ?? 'unknown');
       }
       if (node.type === 'link' && 'url' in node) {
-        node.url = replace(decodeURI(node.url), file.path ?? 'unknown');
+        node.url = replaceNetworkTokens(decodeURI(node.url), file.path ?? 'unknown');
       }
     });
   };

@@ -1,6 +1,6 @@
 ---
 title: FortunX contract reference
-description: Functions, events, errors and data types of the FortunX randomness coordinator, with a script for checking the oracle's signature yourself.
+description: Functions, events, errors and data types of the FortunX VRFCoordinator, with a script for verifying a randomness proof yourself.
 type: reference
 icon: FileCode
 networks: [mainnet, legacy]
@@ -111,7 +111,7 @@ The numbers stay available from `getRequest`, so you can add a function to your 
 
 `Only coordinator` comes from the receiving contract. The rest apply to the oracle and the owner, so your contract won't hit them when it makes a request.
 
-## Check a signature yourself
+## Verify a proof yourself
 
 The oracle signs this message, using the standard Ethereum signed-message prefix:
 
@@ -162,4 +162,4 @@ export async function verifyAnswer(coordinator: Address, fulfillTx: Hash) {
 }
 ```
 
-A `true` result means the authorized oracle signed those numbers for that request. Older answers can return `false` if the signing key has changed since.
+A `true` result proves the numbers were produced by the FortunX oracle for that exact request and weren't altered on the way to your contract.

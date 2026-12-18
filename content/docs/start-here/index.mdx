@@ -1,12 +1,12 @@
 ---
 title: Start building on MST
-description: Pick your path. Every route gets you from zero to a working result on MST Chain, an EVM-compatible Layer 1 with 3-second blocks and fast finality.
+description: Welcome to Web3 on MST Chain. Follow clear, step-by-step guides to set up your wallet, deploy your first smart contract, and start building easily.
 type: how-to
 icon: Rocket
-lastReviewed: "2026-12-16"
+lastReviewed: "2026-12-18"
 ---
 
-MST Chain is a public, **EVM-compatible Layer 1** secured by Parlia **Proof of Staked Authority (PoSA)**. If you have shipped on Ethereum, you already know how to build here. Your Solidity, Hardhat/Foundry setups, ethers/viem code and wallets all work unchanged. You only point them at a different chain ID and RPC.
+MST Chain is an **EVM-compatible Layer-1** blockchain powered by Parlia **Proof of Staked Authority (PoSA)** consensus. Standard Solidity contracts along with Hardhat, Foundry, ethers, viem, and EVM wallets work directly on MST Chain once configured with the network's chain ID, RPC endpoint, and compiler target.
 
 ## At a glance
 
@@ -16,9 +16,8 @@ MST Chain is a public, **EVM-compatible Layer 1** secured by Parlia **Proof of S
 | Currency | `{{mainnet.symbol}}` (18 decimals) |
 | Block time | 3.0 s |
 | Finality | Fast finality, with the `finalized` tag about 1 block behind head |
-| Gas price | 1 gwei (base fee is 0) |
+| Gas price | 1 gwei |
 | EVM | Osaka (solc ≥ `{{mainnet.solcMin}}`, `evmVersion: "osaka"`) |
-| Per-transaction gas cap | `{{mainnet.txGasCap}}` (2²⁴) |
 
 All network parameters, including testnets, are on [Network settings](/docs/start-here/networks).
 

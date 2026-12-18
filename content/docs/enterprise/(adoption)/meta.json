@@ -1,0 +1,8 @@
+{
+  "title": "Adoption",
+  "defaultOpen": false,
+  "pages": [
+    "migrate-from-ethereum",
+    "audit-readiness"
+  ]
+}

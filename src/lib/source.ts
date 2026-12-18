@@ -1,6 +1,7 @@
 import { llms, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsRoute } from './shared';
+import { replaceNetworkTokens } from './remark-network-vars';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
@@ -37,8 +38,9 @@ export const source = loader({
   plugins: [lucideIconsPlugin()],
 });
 
+// Processed Markdown keeps the raw {{network.field}} tokens, so resolve them here too.
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})
 
-${await page.data.getText('processed')}`,
+${replaceNetworkTokens(await page.data.getText('processed'), page.path)}`,
 });

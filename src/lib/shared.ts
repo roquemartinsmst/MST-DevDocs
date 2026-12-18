@@ -20,7 +20,7 @@ export const githubRepoUrl = gitConfig.user
   : undefined;
 
 export const external = {
-  website: 'https://mstblockchain.com',
+  website: 'https://mstchain.com',
   whitepaper: 'https://github.com/mst-chain/whitepaper/blob/main/WHITEPAPER.md',
   ecosystem: 'https://build.mstblockchain.com',
   chainBuilders: 'https://mstblockchain.com/build-with-mst',
@@ -29,6 +29,9 @@ export const external = {
   buddy: 'https://buddy.mstblockchain.com/',
   telegram: 'https://t.me/s/mstblockchain',
   whatsapp: 'https://whatsapp.com/channel/0029Vb6jTUk0VycBIjCEe11x',
+  x: 'https://x.com/MSTChain',
+  linkedin: 'https://www.linkedin.com/company/mstchain/',
+  youtube: 'https://www.youtube.com/@MST_Blockchain',
   githubOrg: 'https://github.com/mst-chain',
   vibeKitNpm: 'https://www.npmjs.com/package/@mstblockchain/mst-vibe-kit',
   sdkNpm: 'https://www.npmjs.com/package/@mstblockchain/mst-sdk',

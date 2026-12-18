@@ -150,7 +150,7 @@ function PosaArchitectureDoc() {
       h(
         Text,
         { style: s.foot },
-        'MST Chain Developer Portal · docs.mstblockchain.com · Architecture reference derived from live Mainnet RPC verification.',
+        'MST Chain Developer Portal · docs.mstchain.com · Architecture reference derived from live Mainnet RPC verification.',
       ),
     ),
   );
@@ -268,7 +268,7 @@ function DataPrivacyChecklistDoc() {
       h(
         Text,
         { style: s.foot },
-        'MST Chain Developer Portal · docs.mstblockchain.com · Enterprise Audit Readiness Pack v1.0',
+        'MST Chain Developer Portal · docs.mstchain.com · Enterprise Audit Readiness Pack v1.0',
       ),
     ),
   );

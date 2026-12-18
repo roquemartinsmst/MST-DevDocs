@@ -27,7 +27,6 @@ function Hero() {
 
       <div className="relative mx-auto grid w-full max-w-(--fd-layout-width) gap-10 px-4 py-12 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-12 xl:px-16">
         <div className="min-w-0">
-          <p className="mb-3 text-sm font-medium text-fd-primary">MST Chain Developer Portal</p>
           <h1 className="text-3xl font-semibold leading-[1.15] tracking-tight text-fd-foreground sm:text-5xl">
             Build on MST Chain
           </h1>
@@ -264,6 +263,39 @@ const aiAndMcpTools = [
   },
 ];
 
+const socialLogos = [
+  {
+    name: 'X',
+    href: external.x,
+    path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z',
+  },
+  {
+    name: 'LinkedIn',
+    href: external.linkedin,
+    path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  },
+  {
+    name: 'YouTube',
+    href: external.youtube,
+    path: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+  },
+  {
+    name: 'GitHub',
+    href: external.githubOrg,
+    path: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+  },
+  {
+    name: 'Telegram',
+    href: external.telegram,
+    path: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+  },
+  {
+    name: 'WhatsApp',
+    href: external.whatsapp,
+    path: 'M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2Zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.31a8.264 8.264 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24Zm4.53 10.2c-.25-.13-1.47-.73-1.7-.81-.23-.08-.39-.13-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.09-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.13.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.17-.48-.3Z',
+  },
+];
+
 export default function HomePage() {
   const mainnet = getNetwork('mainnet')!;
 
@@ -432,10 +464,31 @@ export default function HomePage() {
       <footer className="border-t border-fd-border bg-fd-muted/25">
         <div className="mx-auto grid w-full max-w-(--fd-layout-width) gap-8 px-4 py-10 text-sm sm:px-8 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12 lg:px-12 xl:px-16">
           <div>
-            <p className="font-semibold">MST Chain</p>
-            <p className="mt-2 leading-relaxed text-fd-muted-foreground">
-              Enterprise-ready, EVM-compatible Layer 1 by Masterstroke Technosoft.
+            <p className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/MST-Logo-Official.png" alt="" width={30} height={28} className="h-7 w-auto object-contain" />
+              <span>MST Chain</span>
             </p>
+            <p className="mt-2 leading-relaxed text-fd-muted-foreground">
+              Enterprise-ready, Make-In-India, EVM-compatible Layer-1 by Masterstroke Technosoft Pvt. Ltd.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {socialLogos.map((s) => (
+                <a
+                  key={s.name}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={s.name}
+                  title={s.name}
+                  className="inline-flex size-8 items-center justify-center rounded-md border border-fd-border bg-fd-background text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground"
+                >
+                  <svg viewBox="0 0 24 24" className="size-4 fill-current" fillRule="evenodd" aria-hidden>
+                    <path d={s.path} />
+                  </svg>
+                </a>
+              ))}
+            </div>
           </div>
           {[
             [
@@ -451,11 +504,10 @@ export default function HomePage() {
             [
               'Ecosystem',
               [
-                ['mstblockchain.com', external.website],
+                ['mstchain.com', external.website],
                 ['Ecosystem projects', external.ecosystem],
                 ['ChainBuilders grants', external.chainBuilders],
                 ['BridgeKey wallet', external.bridgekey],
-                ['Validator portal', external.validatorPortal],
               ],
             ],
             [
@@ -464,9 +516,6 @@ export default function HomePage() {
                 ['MSTScan', mainnet.explorer!.url],
                 ['White paper', '/docs/understand/whitepaper'],
                 ['llms.txt', '/llms.txt'],
-                ['GitHub', external.githubOrg],
-                ['Telegram', external.telegram],
-                ['WhatsApp', external.whatsapp],
               ],
             ],
           ].map(([title, links]) => (
@@ -485,7 +534,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="border-t border-fd-border px-4 py-4 text-center text-xs text-fd-muted-foreground">
-          Non-custodial by design. This portal never asks for private keys, seed phrases, or signatures.
+          © 2026 MST Chain. All rights reserved.
         </div>
       </footer>
     </div>

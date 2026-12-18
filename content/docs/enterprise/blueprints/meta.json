@@ -1,5 +1,6 @@
 {
-  "title": "Blueprints",
+  "title": "Solution blueprints",
+  "defaultOpen": false,
   "pages": [
     "index",
     "real-estate-tokenization",

@@ -1,4 +1,4 @@
-# MST Developer Docs (docs.mstblockchain.com)
+# MST Developer Docs (docs.mstchain.com)
 
 The developer portal for MST Chain. It's built with **Next.js (App Router) + Fumadocs**, following the SRS v2.0 developer-journey architecture.
 
