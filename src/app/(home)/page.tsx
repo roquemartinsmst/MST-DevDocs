@@ -506,7 +506,7 @@ export default function HomePage() {
               [
                 ['mstchain.com', external.website],
                 ['Ecosystem projects', external.ecosystem],
-                ['ChainBuilders grants', external.chainBuilders],
+                ['Build grants', external.buildGrants],
                 ['BridgeKey wallet', external.bridgekey],
               ],
             ],

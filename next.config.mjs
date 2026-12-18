@@ -11,7 +11,7 @@ const config = {
     return [
       { source: '/docs', destination: '/docs/start-here', permanent: false },
       // Ecosystem examples are never duplicated in the docs (SRS Rule 9)
-      { source: '/docs/ecosystem', destination: 'https://build.mstblockchain.com', statusCode: 301 },
+      { source: '/docs/ecosystem', destination: 'https://build.mstchain.com', statusCode: 301 },
       ...legacy.redirects.flatMap((r) => [
         { source: r.source, destination: r.destination, statusCode: 301 },
         { source: `${r.source}.md`, destination: `${r.destination}.md`, statusCode: 301 },

@@ -10,6 +10,7 @@
     "(core-workflow)",
     "(applications)",
     "(advanced)",
-    "(help)"
+    "troubleshooting",
+    "external:[Ecosystem examples](https://build.mstchain.com)"
   ]
 }

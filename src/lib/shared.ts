@@ -22,8 +22,8 @@ export const githubRepoUrl = gitConfig.user
 export const external = {
   website: 'https://mstchain.com',
   whitepaper: 'https://github.com/mst-chain/whitepaper/blob/main/WHITEPAPER.md',
-  ecosystem: 'https://build.mstblockchain.com',
-  chainBuilders: 'https://mstblockchain.com/build-with-mst',
+  ecosystem: 'https://build.mstchain.com',
+  buildGrants: 'https://build.mstchain.com/?view=grants&grant=build',
   validatorPortal: 'https://mstblockchain.com/portal/',
   bridgekey: 'https://bridgekey.io/',
   buddy: 'https://buddy.mstblockchain.com/',
